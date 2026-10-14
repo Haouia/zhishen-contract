@@ -44,6 +44,7 @@ class MysqlModelReviewTest {
         calls.set(0);delayMs=0;badEvidence=false;invalidJson=false;
         assertEquals("zhishen_test",db.one("SELECT DATABASE() name").get("name"));
         db.update("DELETE FROM review_worker_health");
+        db.update("DELETE FROM model_bill_records");db.update("DELETE FROM model_cost_ledger");
         for(String table:List.of("review_attempts","model_daily_usage","favorites","audit","sessions","notifications","comments","tasks","review_requests","reports","versions","contracts","projects","users")){
             db.update("DELETE FROM "+table);if(!Set.of("model_daily_usage","favorites","sessions").contains(table))db.update("ALTER TABLE "+table+" AUTO_INCREMENT=1");
         }

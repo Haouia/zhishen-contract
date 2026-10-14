@@ -16,30 +16,38 @@ public class ContractService {
         if(!allowed&&!edit) {
             // Current locking reads for mutations: never reuse a pre-revocation MVCC snapshot.
             String suffix=lock?" FOR UPDATE":"";
-            allowed=db.one("SELECT user_id FROM contract_members WHERE contract_id=? AND user_id=? AND active=1"+suffix,cid,uid)!=null
+            allowed=db.one("SELECT user_id FROM contract_members WHERE contract_id=? AND user_id=? AND active=1 AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP())"+suffix,cid,uid)!=null
                 ||db.one("SELECT id FROM tasks WHERE contract_id=? AND assignee_id=? AND status='pending'"+suffix,cid,uid)!=null;
         }
         if(!allowed)throw new ApiException(404,"NOT_FOUND","合同不存在或无权访问");return c;
     }
     /** Trusted alias c only; bind the current user id three times. */
     public static String readScope() {
-        return "(c.owner_id=? OR EXISTS(SELECT 1 FROM contract_members m WHERE m.contract_id=c.id AND m.user_id=? AND m.active=1) OR EXISTS(SELECT 1 FROM tasks rt WHERE rt.contract_id=c.id AND rt.assignee_id=? AND rt.status='pending'))";
+        return "(c.owner_id=? OR EXISTS(SELECT 1 FROM contract_members m WHERE m.contract_id=c.id AND m.user_id=? AND m.active=1 AND (m.expires_at IS NULL OR m.expires_at>UTC_TIMESTAMP())) OR EXISTS(SELECT 1 FROM tasks rt WHERE rt.contract_id=c.id AND rt.assignee_id=? AND rt.status='pending'))";
     }
     public Map<String,Object> members(Map<String,Object>u,long cid) {
         access(u,cid,true,false);
-        return Map.of("members",db.all("SELECT m.user_id,m.role,m.active,m.granted_by,m.granted_at,m.revoked_by,m.revoked_at,u.username,u.name,u.active user_active FROM contract_members m JOIN users u ON u.id=m.user_id WHERE m.contract_id=? ORDER BY m.active DESC,m.user_id",cid));
+        return Map.of("members",db.all("SELECT m.user_id,m.role,m.active,m.granted_by,m.granted_at,m.expires_at,m.revoked_by,m.revoked_at,u.username,u.name,u.active user_active FROM contract_members m JOIN users u ON u.id=m.user_id WHERE m.contract_id=? ORDER BY m.active DESC,m.user_id",cid));
     }
     public Map<String,Object> grantMember(Map<String,Object>u,long cid,Map<String,Object>d) {
         var c=access(u,cid,true,true);
         String username=text(d,"username",40,true);
+        Object expiry=null;
+        if(d.get("expires_at")!=null && !"".equals(d.get("expires_at"))) {
+            try {var instant=Instant.parse(text(d,"expires_at",40,true));
+                if(!instant.isAfter(Instant.now()) || instant.isAfter(Instant.now().plus(366,java.time.temporal.ChronoUnit.DAYS)))throw new IllegalArgumentException();
+                expiry=java.sql.Timestamp.from(instant.truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
+            } catch(Exception e) {throw new ApiException(400,"有效期须为未来一年内的 UTC 时间");}
+        }
         if(d.containsKey("role"))choice(d,"role","viewer");
         var target=db.one("SELECT id,role FROM users WHERE username=? AND active=1 FOR UPDATE",username);
         if(target==null)throw new ApiException(400,"请输入启用用户的准确账号");
         long uid=num(target.get("id")),actor=num(u.get("id"));
         if(uid==num(c.get("owner_id"))||"admin".equals(target.get("role")))throw new ApiException(400,"所有者和管理员已具备权限，无需单独授权");
-        var member=db.one("SELECT active FROM contract_members WHERE contract_id=? AND user_id=? FOR UPDATE",cid,uid);
-        if(member!=null&&num(member.get("active"))==1)return ok();
-        db.update("INSERT INTO contract_members(contract_id,user_id,role,active,granted_by,granted_at) VALUES(?,?,'viewer',1,?,?) ON DUPLICATE KEY UPDATE active=1,role='viewer',granted_by=VALUES(granted_by),granted_at=VALUES(granted_at),revoked_by=NULL,revoked_at=NULL",cid,uid,actor,Db.now());
+        var member=db.one("SELECT active,expires_at FROM contract_members WHERE contract_id=? AND user_id=? FOR UPDATE",cid,uid);
+        String expiryString=expiry==null?null:((java.sql.Timestamp)expiry).toInstant().toString();
+        if(member!=null&&num(member.get("active"))==1&&Objects.equals(member.get("expires_at"),expiryString))return ok();
+        db.update("INSERT INTO contract_members(contract_id,user_id,role,active,granted_by,granted_at,expires_at) VALUES(?,?,'viewer',1,?,?,?) ON DUPLICATE KEY UPDATE active=1,role='viewer',granted_by=VALUES(granted_by),granted_at=VALUES(granted_at),revoked_by=NULL,revoked_at=NULL,expires_at=VALUES(expires_at)",cid,uid,actor,Db.now(),expiry);
         db.audit(actor,"授权合同成员",cid+":"+uid);db.notify(uid,cid,"你获得了一份合同的协作查看权限");return ok();
     }
     public Map<String,Object> revokeMember(Map<String,Object>u,long cid,long uid) {
@@ -47,7 +55,7 @@ public class ContractService {
         var target=db.one("SELECT role FROM users WHERE id=?",uid);
         if(uid==num(c.get("owner_id"))||(target!=null&&"admin".equals(target.get("role"))))throw new ApiException(400,"不能通过成员管理撤销所有者或管理员权限");
         if(db.one("SELECT id FROM tasks WHERE contract_id=? AND assignee_id=? AND status='pending' FOR UPDATE",cid,uid)!=null)
-            throw new ApiException(409,"该成员仍有待处理复核任务，请先完成复核，再撤销访问权限");
+            throw new ApiException(409,"该成员仍有待处理复核任务，请先完成、取消或转派复核，再撤销访问权限");
         long actor=num(u.get("id"));
         if(db.update("UPDATE contract_members SET active=0,revoked_by=?,revoked_at=? WHERE contract_id=? AND user_id=? AND active=1",actor,Db.now(),cid,uid)>0)
             db.audit(actor,"撤销合同成员",cid+":"+uid);
@@ -75,7 +83,7 @@ public class ContractService {
     public void parseReports(List<Map<String,Object>>reports) {reports.forEach(r->r.put("output",review.parse((String)r.get("output"))));}
     public Map<String,Object> detail(Map<String,Object>u,long cid) {
         var c=access(u,cid,false,false);var reports=db.all("SELECT * FROM reports WHERE contract_id=? ORDER BY id DESC",cid);parseReports(reports);
-        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? ORDER BY id DESC",cid),"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
+        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? ORDER BY id DESC",cid),"tasks",db.all("SELECT t.*,u.name assignee_name FROM tasks t JOIN users u ON u.id=t.assignee_id WHERE contract_id=? ORDER BY t.id DESC",cid),"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
     }
     public Map<String,Object> remove(Map<String,Object>u,long cid) {
         var c=access(u,cid,true,true);if("in_review".equals(c.get("status")))throw new ApiException(409,"请先完成人工复核，再删除合同");
@@ -107,12 +115,46 @@ public class ContractService {
                 if(!Set.of("draft","reviewed","changes_requested").contains(c.get("status")))throw new ApiException(409,"此版本已提交或完成复核；需要修改时请创建新版本");
                 long assignee=id(d.get("assignee_id"));if(db.one("SELECT id FROM users WHERE id=? AND active=1 AND role IN ('admin','reviewer') FOR UPDATE",assignee)==null)throw new ApiException(400,"请选择启用的管理员或复核员");
                 String due=text(d,"due_date",10,true);try{if(!due.matches("\\d{4}-\\d{2}-\\d{2}")||LocalDate.parse(due).isBefore(LocalDate.now(ZoneId.of("Asia/Shanghai"))))throw new IllegalArgumentException();}catch(Exception e){throw new ApiException(400,"截止日期必须是今天或未来的有效日期");}
-                if(db.count("SELECT COUNT(*) FROM tasks WHERE version_id=?",v.get("id"))>0)throw new ApiException(409,"同一版本只能提交一次复核");
-                db.insert("INSERT INTO tasks(contract_id,version_id,assignee_id,creator_id,title,due_date,created_at) VALUES(?,?,?,?,?,?,?)",cid,v.get("id"),assignee,uid,text(d,"title",150,true),due,Db.now());
+                if(db.count("SELECT COUNT(*) FROM tasks WHERE version_id=? AND status<>'cancelled'",v.get("id"))>0)throw new ApiException(409,"同一版本只能提交一次复核");
+                db.insert("INSERT INTO tasks(contract_id,version_id,assignee_id,creator_id,title,due_date,created_at,prior_status) VALUES(?,?,?,?,?,?,?,?)",cid,v.get("id"),assignee,uid,text(d,"title",150,true),due,Db.now(),c.get("status"));
                 db.update("UPDATE contracts SET status='in_review',updated_at=? WHERE id=?",Db.now(),cid);db.notify(assignee,cid,"你收到一项新的人工复核任务");db.audit(uid,"提交人工复核",cid);return ok();
             }
             default: throw new ApiException(404,"接口不存在");
         }
+    }
+    /** Contract -> task -> user locking order also used by completion and sharing. */
+    public Map<String,Object> manageTask(Map<String,Object>u,long tid,String action,Map<String,Object>d) {
+        var hint=db.one("SELECT contract_id FROM tasks WHERE id=?",tid);
+        if(hint==null)throw new ApiException(404,"任务不存在或无权访问");
+        long cid=num(hint.get("contract_id"));var c=access(u,cid,true,true);
+        var task=db.one("SELECT * FROM tasks WHERE id=? FOR UPDATE",tid);
+        if(task==null || !"pending".equals(task.get("status")))throw new ApiException(409,"只能管理待处理任务");
+        if(!"in_review".equals(c.get("status")))throw new ApiException(409,"合同状态已变化");
+        String reason=text(d,"reason",500,true);long actor=num(u.get("id"));
+        if("cancel".equals(action)) {
+            db.update("UPDATE tasks SET status='cancelled',decision=?,completed_at=? WHERE id=?",reason,Db.now(),tid);
+            db.update("UPDATE contracts SET status=?,updated_at=? WHERE id=?",task.get("prior_status"),Db.now(),cid);
+            db.notify(num(task.get("assignee_id")),cid,"人工复核任务已取消");
+            db.audit(actor,"取消复核任务",tid);
+        } else {
+            long next=id(d.get("assignee_id"));
+            if(next==num(task.get("assignee_id")))throw new ApiException(409,"请选择不同的复核负责人");
+            if(db.one("SELECT id FROM users WHERE id=? AND active=1 AND role IN ('admin','reviewer') FOR UPDATE",next)==null)throw new ApiException(400,"请选择启用的复核员或管理员");
+            db.update("UPDATE tasks SET assignee_id=? WHERE id=?",next,tid);
+            db.notify(num(task.get("assignee_id")),cid,"人工复核任务已转派");db.notify(next,cid,"你收到转派的人工复核任务");
+            db.audit(actor,"转派复核任务",tid+":"+task.get("assignee_id")+":"+next);
+        }
+        // Reason stays in the authorized task history, never in generic logs.
+        db.update("INSERT INTO task_events(task_id,actor_id,action,reason,created_at) VALUES(?,?,?,?,?)",tid,actor,action,reason,Db.now());
+        return ok();
+    }
+    public Map<String,Object> grantMembers(Map<String,Object>u,long cid,Map<String,Object>d) {
+        access(u,cid,true,true);
+        if(!(d.get("usernames") instanceof List<?> names)||names.isEmpty()||names.size()>20)throw new ApiException(400,"每次批量授权 1–20 个账号");
+        Set<String> unique=new TreeSet<>();
+        for(Object value:names){if(!(value instanceof String name)||!unique.add(name.strip()))throw new ApiException(400,"账号须为字符串且不可重复");}
+        for(String name:unique){var data=new HashMap<>(d);data.put("username",name);grantMember(u,cid,data);}
+        return Map.of("ok",true,"granted",unique.size());
     }
     public Map<String,Object> processTask(Map<String,Object>u,long tid,Map<String,Object>d) {
         var hint=db.one("SELECT contract_id FROM tasks WHERE id=?",tid);if(hint==null)throw new ApiException(404,"任务不存在或无权处理");

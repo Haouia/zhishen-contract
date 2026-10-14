@@ -12,8 +12,10 @@ public class ApiService {
     private final AuthService auth;private final WorkspaceService workspace;private final ContractService contracts;
     private final ReviewApplicationService reviews;
     private final ReviewOperations operations;
+    private final CatalogService catalog;
+    private final ModelCostService costs;
     private final TransactionTemplate tx;
-    public ApiService(AuthService auth,WorkspaceService workspace,ContractService contracts,ReviewApplicationService reviews,ReviewOperations operations,PlatformTransactionManager manager){this.operations=operations;this.auth=auth;this.workspace=workspace;this.contracts=contracts;this.reviews=reviews;this.tx=new TransactionTemplate(manager);}
+    public ApiService(AuthService auth,WorkspaceService workspace,ContractService contracts,ReviewApplicationService reviews,ReviewOperations operations,CatalogService catalog,ModelCostService costs,PlatformTransactionManager manager){this.costs=costs;this.catalog=catalog;this.operations=operations;this.auth=auth;this.workspace=workspace;this.contracts=contracts;this.reviews=reviews;this.tx=new TransactionTemplate(manager);}
     public Map<String,Object> handle(String method,String path,Map<String,Object>d,String token,String csrf,String format) {
         var reviewPath=Pattern.compile("/api/contracts/(\\d+)/review").matcher(path);
         if(method.equals("POST") && reviewPath.matches())
@@ -36,6 +38,7 @@ public class ApiService {
             case "POST /api/password": return auth.password(u,d);
             case "GET /api/users": return workspace.users(u);
             case "POST /api/users": return workspace.createUser(u,d);
+            case "GET /api/admin/model-costs": return costs.summary(u);
             case "GET /api/admin/model-status": {
                 var result=reviews.adminStatus(u); // Authorize before reading any operational metadata.
                 result.put("operations",operations.snapshot("async".equals(reviews.publicConfiguration().get("processing"))));
@@ -43,6 +46,14 @@ public class ApiService {
             }
             case "GET /api/audit": return workspace.audit(u);
         }
+        var billPath=Pattern.compile("/api/admin/model-costs/(\\d+)/reconcile").matcher(path);
+        if(method.equals("POST")&&billPath.matches())return costs.reconcile(u,parseId(billPath.group(1)),d);
+        var listPath=Pattern.compile("/api/lists/(contracts|tasks|reports)").matcher(path);
+        if(method.equals("GET")&&listPath.matches())return catalog.list(u,listPath.group(1),d);
+        var manageTask=Pattern.compile("/api/tasks/(\\d+)/(cancel|reassign)").matcher(path);
+        if(method.equals("POST")&&manageTask.matches())return contracts.manageTask(u,parseId(manageTask.group(1)),manageTask.group(2),d);
+        var bulk=Pattern.compile("/api/contracts/(\\d+)/members/batch").matcher(path);
+        if(method.equals("POST")&&bulk.matches())return contracts.grantMembers(u,parseId(bulk.group(1)),d);
         var requestPath=Pattern.compile("/api/review-requests/(\\d+)(?:/(resolve))?").matcher(path);
         if(requestPath.matches()) {
             long id=parseId(requestPath.group(1));

@@ -8,7 +8,7 @@ const dbUrl=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|l
 assert.ok(dbUrl,'TEST_DB_URL must point to local zhishen_test');
 assert.ok(process.env.DB_USER && process.env.DB_PASSWORD,'Set database credentials');
 const tables=['review_attempts','model_daily_usage','review_requests','favorites','audit','sessions','notifications','comments','tasks','reports','versions','contracts','projects','users'];
-const sql='DELETE FROM review_worker_health;\n'+tables.map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
+const sql='DELETE FROM review_worker_health;DELETE FROM model_bill_records;DELETE FROM model_cost_ledger;\n'+tables.map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
 const reset=require('node:child_process').spawnSync(process.env.MYSQL_BIN||'mysql',['--no-defaults','--protocol=TCP','-h',dbUrl[1],'-P',dbUrl[2],'-u',process.env.DB_USER,'zhishen_test'],{input:sql,encoding:'utf8',windowsHide:true,env:{...process.env,MYSQL_PWD:process.env.DB_PASSWORD}});
 assert.equal(reset.status,0,'Test schema reset failed: '+(reset.stderr||reset.error));
 const log=fs.createWriteStream(path.join(out,'browser-server.log'));

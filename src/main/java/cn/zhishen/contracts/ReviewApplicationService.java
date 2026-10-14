@@ -23,10 +23,12 @@ public class ReviewApplicationService {
     private final TransactionTemplate tx;
     private final Semaphore slots;
     private final ReviewPromptFactory prompts;
+    private final ModelCostService costs;
 
     public ReviewApplicationService(Db db,AuthService auth,ContractService contracts,ReviewService text,
                                     ReviewOutputValidator validator,ReviewProvider provider,ModelSettings settings,
-                                    ReviewRuntimeSettings runtime,PlatformTransactionManager transactions,ReviewPromptFactory prompts) {
+                                    ReviewRuntimeSettings runtime,PlatformTransactionManager transactions,ReviewPromptFactory prompts,ModelCostService costs) {
+        this.costs=costs;
         this.db=db;this.auth=auth;this.contracts=contracts;this.text=text;this.validator=validator;
         this.provider=provider;this.settings=settings;this.runtime=runtime;this.tx=new TransactionTemplate(transactions);
         this.slots=new Semaphore(runtime.maxConcurrent());this.prompts=prompts;
@@ -190,6 +192,7 @@ public class ReviewApplicationService {
         Timestamp lease=Timestamp.from(Instant.now().plus(runtime.leaseDuration()).truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
         long attemptId=db.insert("INSERT INTO review_attempts(request_id,contract_id_snapshot,version_id_snapshot,user_id,attempt_no,invocation_id,provider,model_name,worker_id,status,reserved_tokens,usage_date,claimed_at,lease_expires_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,'CLAIMED',?,?,?,?,?,?)",
                 requestId,request.get("contract_id"),request.get("version_id"),request.get("user_id"),request.get("attempt_count"),UUID.randomUUID().toString(),request.get("provider"),request.get("model_name"),workerId,reservation,day,now,lease,now,now);
+        costs.reserve(attemptId,num(request.get("user_id")),day,reservation,"http".equals(provider.mode()));
         db.update("UPDATE review_requests SET status='RUNNING',lease_owner=?,lease_expires_at=?,last_heartbeat_at=?,started_at=?,updated_at=? WHERE id=? AND status='QUEUED'",
                 workerId,lease,now,now,now,requestId);
         return new Claimed(requestId,attemptId,num(request.get("contract_id")),num(request.get("version_id")),num(request.get("user_id")),body,String.valueOf(request.get("input_hash")));
@@ -210,6 +213,7 @@ public class ReviewApplicationService {
     private void settleBudget(long attemptId,Long total,boolean ambiguous) {
         var a=db.one("SELECT * FROM review_attempts WHERE id=? FOR UPDATE",attemptId);
         if(a==null || db.update("UPDATE review_attempts SET budget_settled=TRUE WHERE id=? AND budget_settled=FALSE",attemptId)==0) return;
+        costs.settle(attemptId,ambiguous);
         long reservation=num(a.get("reserved_tokens"));
         if(reservation==0) return;
         db.update("UPDATE model_daily_usage SET reserved_tokens=reserved_tokens-?,consumed_tokens=consumed_tokens+?,uncertain_tokens=uncertain_tokens+? WHERE user_id=? AND usage_date=?",

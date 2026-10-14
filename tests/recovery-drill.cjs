@@ -9,7 +9,7 @@ assert.equal(process.env.RUN_RECOVERY_TESTS,'true','Set RUN_RECOVERY_TESTS=true 
 const match=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|localhost):(\d+)\/zhishen_test(?:\?.*)?$/);
 assert.ok(match,'TEST_DB_URL must name local zhishen_test');
 assert.ok(process.env.DB_USER && process.env.DB_PASSWORD,'Database credentials required');
-const sql="DELETE FROM review_worker_health;"+['review_attempts','model_daily_usage','review_requests','favorites','audit','sessions','notifications','comments','tasks','reports','versions','contracts','projects','users'].map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
+const sql="DELETE FROM review_worker_health;DELETE FROM model_bill_records;DELETE FROM model_cost_ledger;"+['review_attempts','model_daily_usage','review_requests','favorites','audit','sessions','notifications','comments','tasks','reports','versions','contracts','projects','users'].map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
 const reset=spawnSync(process.env.MYSQL_BIN||'mysql',['--no-defaults','--protocol=TCP','-h',match[1],'-P',match[2],'-u',process.env.DB_USER,'zhishen_test'],{input:sql,encoding:'utf8',windowsHide:true,env:{...process.env,MYSQL_PWD:process.env.DB_PASSWORD}});
 assert.equal(reset.status,0,'Unable to reset zhishen_test; apply migrations with the test build first');
 const results=[],children=new Set(),sockets=new Set();let model,proxy,calls=0,hold=true,outage=false,base,child,seq=0;

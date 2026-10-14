@@ -23,6 +23,13 @@ public class ApiController {
             try {var tree=mapper.readTree(body);if(tree==null||!tree.isObject())throw new IllegalArgumentException();data=mapper.convertValue(tree,new TypeReference<Map<String,Object>>(){});}
             catch(Exception e){throw new ApiException(400,"INVALID_JSON","请求必须是合法JSON对象");}
         }
+        if("GET".equals(request.getMethod())) {
+            data=new LinkedHashMap<>(data);
+            for(var entry:request.getParameterMap().entrySet()) {
+                if(entry.getValue().length!=1)throw new ApiException(400,"查询参数不可重复");
+                data.put(entry.getKey(),entry.getValue()[0]);
+            }
+        }
         String token="";if(request.getCookies()!=null)for(var c:request.getCookies())if(c.getName().equals("session"))token=c.getValue();
         Map<String,Object> result=new LinkedHashMap<>(api.handle(request.getMethod(),request.getRequestURI(),data,token,request.getHeader("X-CSRF-Token"),request.getParameter("format")));
         var response=ResponseEntity.status(Boolean.TRUE.equals(result.get("queued"))?202:200);

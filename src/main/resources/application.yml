@@ -40,6 +40,10 @@ logging:
 
 # Safe default: no model calls, no key needed. endpoint is the FULL chat/completions URL.
 review:
+  cost-enabled: ${MODEL_COST_ENABLED:false}
+  input-price-per-million: ${MODEL_INPUT_PRICE_PER_MILLION:0}
+  output-price-per-million: ${MODEL_OUTPUT_PRICE_PER_MILLION:0}
+  daily-amount-limit: ${MODEL_DAILY_AMOUNT_LIMIT:10}
   provider: ${REVIEW_PROVIDER:mock}
   external-enabled: ${REVIEW_EXTERNAL_ENABLED:false}
   endpoint: ${MODEL_ENDPOINT:}

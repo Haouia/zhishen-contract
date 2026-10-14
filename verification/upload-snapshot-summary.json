@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-14",
+  "timezone": "Asia/Shanghai",
+  "scope": "Upload snapshot: workflow, database pagination, expiring bulk viewer grants, initial opt-in model cost ledger; not final delivery",
+  "backend": {
+    "command": "mvn -B package",
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "finished_at": "2026-10-14T21:21:15+08:00",
+    "suites": [
+      {
+        "suite": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.MysqlModelReviewTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.MysqlWebsiteTest",
+        "tests": 43,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.ReviewServiceTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "cn.zhishen.contracts.ReviewWorkerTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "log": "verification/pre-upload-tests.log"
+  },
+  "python": {
+    "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0
+  },
+  "database": {
+    "schema": "zhishen_test",
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql",
+    "demo_database_migrated": false
+  },
+  "javascript_syntax_checks": {
+    "count": 4,
+    "passed": true,
+    "files": [
+      "src/main/resources/static/app.js",
+      "tests/browser-smoke.cjs",
+      "tests/browser-model.cjs",
+      "tests/recovery-drill.cjs"
+    ]
+  },
+  "current_browser_executed": false,
+  "current_recovery_executed": false,
+  "external_model_calls": 0,
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "uploaded": false,
+    "bytes": 25436714,
+    "sha256": "9c1375204084592382d7c86b3ef5eaeb83c1657cd320aa614da3037e5cf15def"
+  },
+  "limitations": [
+    "Cost-enabled integration and browser tests are not implemented",
+    "Offline quality evaluation tool and annotated acceptance set are not implemented",
+    "DOCX/PDF service-side ingestion and protected file storage are not implemented",
+    "Current browser interactions and recovery were not re-run in this upload",
+    "Demo database migration, updated source ZIP and production deployment remain pending"
+  ],
+  "handoff_document": "docs/10-当前代码上传清单与后续实施计划.md",
+  "secret_scan": {
+    "files": 98,
+    "matches": 0,
+    "configured_key_checked": true,
+    "configured_database_password_checked": true,
+    "scope": "All public Git tracked and nonignored untracked text candidates; local credentials and runtime excluded"
+  }
+}
