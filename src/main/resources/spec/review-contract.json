@@ -1,0 +1,130 @@
+{
+  "schema_version": "4.0.0",
+  "policy_version": "v4.0",
+  "normalization_version": "NORMALIZATION_V1",
+  "rule_codes": [
+    "PAYMENT_TIME",
+    "ACCEPTANCE",
+    "DELIVERY_SCOPE",
+    "IP_OWNERSHIP",
+    "LIABILITY_LIMIT"
+  ],
+  "rule_names": [
+    "付款时间",
+    "验收标准",
+    "交付范围",
+    "知识产权归属",
+    "责任限制"
+  ],
+  "outcomes": [
+    "RISK",
+    "MISSING",
+    "NO_ISSUE",
+    "UNCERTAIN"
+  ],
+  "risk_levels": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+  ],
+  "check_fields": [
+    "rule_code",
+    "outcome",
+    "risk_level",
+    "paragraph_no",
+    "evidence_text",
+    "reason",
+    "suggestion"
+  ],
+  "limits": {
+    "file_bytes": 2097152,
+    "multipart_bytes": 3145728,
+    "paragraphs": 120,
+    "characters": 6000,
+    "filename_characters": 255,
+    "evidence_characters": 300,
+    "explanation_characters": 800,
+    "zip_entry_bytes": 8388608,
+    "zip_total_bytes": 16777216,
+    "zip_entries": 200,
+    "min_inflate_ratio": 0.01,
+    "parse_seconds": 5,
+    "model_response_bytes": 131072,
+    "max_tokens": 4096,
+    "model_connect_seconds": 2,
+    "model_deadline_seconds": 60,
+    "application_seconds": 65,
+    "proxy_seconds": 70,
+    "browser_seconds": 75,
+    "global_active_calls": 2,
+    "user_active_calls": 1,
+    "contracts_per_user": 100,
+    "real_calls_per_utc_day": 20,
+    "page_size_default": 20,
+    "page_size_max": 100,
+    "retention_days": 30,
+    "backup_days": 7,
+    "tombstone_days": 8,
+    "security_log_days": 14,
+    "quota_retention_days": 30,
+    "session_idle_minutes": 30,
+    "session_absolute_hours": 8
+  },
+  "request_states": [
+    "RUNNING",
+    "SUCCEEDED",
+    "FAILED",
+    "UNCERTAIN"
+  ],
+  "normalization": {
+    "whitespace_ranges": [
+      [
+        9,
+        13
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        160,
+        160
+      ],
+      [
+        5760,
+        5760
+      ],
+      [
+        8192,
+        8202
+      ],
+      [
+        8232,
+        8233
+      ],
+      [
+        8239,
+        8239
+      ],
+      [
+        8287,
+        8287
+      ],
+      [
+        12288,
+        12288
+      ]
+    ],
+    "unicode_unit": "code_point",
+    "paragraph_join": "LF",
+    "hash_encoding": "UTF-8",
+    "hash_algorithm": "SHA-256",
+    "empty_paragraphs": "skip",
+    "nfkc": false
+  },
+  "notice_version": "2026-10-13"
+}

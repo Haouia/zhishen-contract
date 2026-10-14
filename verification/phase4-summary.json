@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-14",
+  "scope": "Worker health, administrator alerts, process and database-connection recovery",
+  "backend": {
+    "command": "mvn -B package",
+    "tests": 95,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "added_tests": 7,
+    "log": "verification/phase4-tests.log"
+  },
+  "browser": {
+    "model": 13,
+    "website": 25,
+    "errors": 0,
+    "model_evidence": "verification/phase4-model-browser-tests.json",
+    "website_evidence": "verification/phase4-website-browser-tests.json"
+  },
+  "recovery": {
+    "passed": 5,
+    "evidence": "verification/phase4-recovery-tests.json",
+    "fake_model_calls": 3,
+    "hard_killed_owned_jvms": 2,
+    "private_database_proxy_outage_seconds": 12.5,
+    "shared_mysql_stopped": false
+  },
+  "javascript_syntax_checks": 4,
+  "secret_scan": {
+    "files": 115,
+    "matches": 0,
+    "scope": "Public source, documentation, test scripts and text verification files; excludes private runtime config, binaries and old archives",
+    "configured_database_password_checked": true
+  },
+  "database": {
+    "schema": "zhishen_test",
+    "migrations_validated": 5,
+    "business_database_migrated": false
+  },
+  "external_model_calls": 0,
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "sha256": "dbdd53e88b726be347cf5c6368a2904f92f9b952e3a6983100a5dfa107c49349"
+  },
+  "limitations": [
+    "On-demand admin alerts, no external notification",
+    "Worker health heartbeat does not renew request leases",
+    "No multi-host, OS power loss or MySQL server crash drill",
+    "No billing integration, currency budget or legal quality certification",
+    "Real model app was not started; historical source ZIP unchanged"
+  ]
+}

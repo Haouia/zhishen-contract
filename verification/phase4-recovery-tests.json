@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-14T11:09:13.980Z",
+  "passed": 5,
+  "results": [
+    {
+      "name": "停止消费时入队持久化，强制终止 API JVM 不发送模型请求",
+      "status": "passed"
+    },
+    {
+      "name": "新 JVM 消费已有任务，发送后强制终止且保留 SENT 流水",
+      "status": "passed"
+    },
+    {
+      "name": "再次启动后租约到期转待核对，既不自动重发也不释放未知预算",
+      "status": "passed"
+    },
+    {
+      "name": "管理员核对后显式授权重试，新流水成功且旧账本保留",
+      "status": "passed"
+    },
+    {
+      "name": "仅中断测试 JVM 的数据库代理连接，恢复后扫描与新任务继续运行",
+      "status": "passed"
+    }
+  ],
+  "fake_model_calls": 3,
+  "external_model_calls": 0,
+  "database": "zhishen_test",
+  "drill": "hard termination of owned child JVMs; private TCP proxy outage, shared MySQL never stopped"
+}

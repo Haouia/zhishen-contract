@@ -1,0 +1,68 @@
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:8086}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 64KB
+    connection-timeout: 10s
+spring:
+  application:
+    name: zhishen-contracts
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/zhishen_contracts?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    username: ${DB_USER:zhishen}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 8
+      connection-timeout: 10000
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    deserialization:
+      fail-on-trailing-tokens: true
+    parser:
+      strict-duplicate-detection: true
+  mvc:
+    log-resolved-exception: false
+app:
+  demo:
+    enabled: ${DEMO_ENABLED:false}
+    password: ${DEMO_PASSWORD:}
+  session:
+    secure: ${SESSION_SECURE:false}
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN
+
+# Safe default: no model calls, no key needed. endpoint is the FULL chat/completions URL.
+review:
+  provider: ${REVIEW_PROVIDER:mock}
+  external-enabled: ${REVIEW_EXTERNAL_ENABLED:false}
+  endpoint: ${MODEL_ENDPOINT:}
+  api-key: ${MODEL_API_KEY:${DEEPSEEK_API_KEY:}}
+  model: ${MODEL_NAME:}
+  allow-local-http: ${MODEL_ALLOW_LOCAL_HTTP:false}
+  connect-timeout: ${MODEL_CONNECT_TIMEOUT:3s}
+  deadline: ${MODEL_DEADLINE:60s}
+  max-tokens: ${MODEL_MAX_TOKENS:4096}
+  max-response-bytes: ${MODEL_MAX_RESPONSE_BYTES:131072}
+
+  # Phase 3: HTTP providers default to durable asynchronous processing.
+  async-enabled: ${REVIEW_ASYNC_ENABLED:true}
+  worker-enabled: ${REVIEW_WORKER_ENABLED:true}
+  worker-poll-interval: ${REVIEW_WORKER_POLL_INTERVAL:1s}
+  worker-lease-duration: ${REVIEW_WORKER_LEASE_DURATION:90s}
+  max-concurrent: ${REVIEW_MAX_CONCURRENT:2}
+  daily-attempt-limit: ${MODEL_DAILY_ATTEMPT_LIMIT:20}
+  daily-token-limit: ${MODEL_DAILY_TOKEN_LIMIT:200000}
+
+  # Read-only admin alerts. Worker heartbeats do not renew model request leases.
+  ops:
+    worker-stale-after: ${REVIEW_OPS_WORKER_STALE_AFTER:30s}
+    queue-warning-after: ${REVIEW_OPS_QUEUE_WARNING_AFTER:60s}
+    failure-window: ${REVIEW_OPS_FAILURE_WINDOW:15m}
+    failure-threshold: ${REVIEW_OPS_FAILURE_THRESHOLD:3}

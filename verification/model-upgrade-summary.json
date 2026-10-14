@@ -1,0 +1,115 @@
+{
+  "verified_at": "2026-10-14T00:00:00+08:00",
+  "scope": "Phase 2 controlled DeepSeek business acceptance with synthetic contract; no production or legal-quality approval",
+  "java": {
+    "passed": 70,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": "phase2-mysql-regression.txt",
+    "suites": [
+      {
+        "name": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "cn.zhishen.contracts.MysqlModelReviewTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "cn.zhishen.contracts.MysqlWebsiteTest",
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "cn.zhishen.contracts.ReviewServiceTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "browser": {
+    "baseline_mock_steps_passed": 25,
+    "http_fake_steps_passed": 10,
+    "http_fake_external_vendor_calls": 0,
+    "deepseek_report_view_checks_passed": 5,
+    "deepseek_report_view_external_calls": 0,
+    "console_errors": [],
+    "evidence": [
+      "model-browser-tests.json",
+      "phase2-browser-model.txt",
+      "deepseek-view-tests.json",
+      "deepseek-business-report.png"
+    ]
+  },
+  "python": {
+    "passed": 6,
+    "evidence": "model-upgrade-python.txt",
+    "note": "optional client baseline; not required to run the website"
+  },
+  "real_vendor_called": true,
+  "tested_schema": "local loopback zhishen_test only",
+  "demo_schema_migrated_this_phase": false,
+  "deepseek_live": {
+    "date": "2026-10-14",
+    "endpoint_host": "api.deepseek.com",
+    "request_model": "deepseek-flash",
+    "response_model": "deepseek-flash",
+    "synthetic_contract_only": true,
+    "configured_max_tokens": 8192,
+    "protocol_success_history": {
+      "prompt_tokens": 826,
+      "completion_tokens": 3839,
+      "total_tokens": 4665,
+      "schema_and_evidence_validated": true,
+      "evidence": "deepseek-live-test.txt"
+    },
+    "incomplete_history": {
+      "max_tokens": 4096,
+      "accepted_into_reports": false,
+      "note": "response did not finish normally; may still be billable"
+    },
+    "phase2_business_flow": {
+      "new_vendor_requests": 1,
+      "total_tokens": 4264,
+      "report_provider": "deepseek",
+      "report_mode": "http",
+      "reused_on_second_submission": true,
+      "second_vendor_call": false,
+      "persisted_usage_rows": 1,
+      "evidence": "deepseek-business-flow.txt"
+    },
+    "startup_external_call": false
+  },
+  "limitations": [
+    "Only one Phase 2 DeepSeek synthetic-contract business call; no batch legal-quality evaluation",
+    "Automated screenshot checks passed, but no manual pixel-by-pixel visual design review",
+    "Synchronous request path only; no durable worker, attempt ledger, reconciliation/recovery UI, or distributed rate limit",
+    "No production security audit, capacity test, backup/restore drill, or deployment approval",
+    "Legacy source ZIP not refreshed"
+  ],
+  "next_phase": [
+    "durable asynchronous worker",
+    "per-attempt ledger and idempotency",
+    "timeout reconciliation and recovery",
+    "administrator model-status page",
+    "budget controls and distributed rate limiting"
+  ]
+}

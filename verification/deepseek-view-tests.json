@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-14T08:41:47.464Z",
+  "external_calls": 0,
+  "passed": 5,
+  "checks": [
+    "DeepSeek startup without request",
+    "provider shown in sidebar",
+    "report card provenance",
+    "five checks rendered",
+    "key absent from DOM"
+  ],
+  "errors": []
+}

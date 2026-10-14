@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-14",
+  "backend": "Java 21 / Spring Boot 3.5.0 / MySQL 8.0.26",
+  "java_full_run": {
+    "unit": 13,
+    "mysql_http": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "passed": 25,
+    "errors": []
+  },
+  "python_client_unit": {
+    "passed": 6
+  },
+  "python_live_api": {
+    "projects": 2,
+    "contracts": 4,
+    "tasks": 1,
+    "reports": 3
+  },
+  "limitations": [
+    "Synthetic mock review only",
+    "No public deployment/security audit/load test",
+    "No V5 user-data import",
+    "No manual pixel-by-pixel screenshot review"
+  ]
+}

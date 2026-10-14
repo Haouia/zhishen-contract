@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-14",
+  "scope": "Explicit contract viewer membership, revocation, unified authorization filtering, stale-page cleanup, concurrency fencing, and stable cross-JVM model consent fingerprint",
+  "backend": {
+    "command": "mvn -B package",
+    "tests": 106,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "mysql_website_tests": 38,
+    "flyway_migrations_validated": 6,
+    "log": "verification/phase5-tests.log"
+  },
+  "browser": {
+    "model": 13,
+    "website": 30,
+    "errors": 0,
+    "model_evidence": "verification/phase5-model-browser-tests.json",
+    "website_evidence": "verification/phase5-website-browser-tests.json",
+    "member_desktop_screenshot": "verification/phase5-members-desktop.png",
+    "member_mobile_screenshot": "verification/phase5-members-mobile.png"
+  },
+  "recovery": {
+    "passed": 5,
+    "evidence": "verification/phase5-recovery-tests.json",
+    "fake_model_calls": 3,
+    "external_model_calls": 0,
+    "hard_killed_owned_jvms": 2,
+    "private_database_proxy_outage_seconds": 12.5,
+    "shared_mysql_stopped": false,
+    "regression_fixed": "Queued consent fingerprint no longer depends on Map.of/Jackson iteration order across JVM restarts"
+  },
+  "javascript_syntax_checks": 5,
+  "secret_scan": {
+    "files": 112,
+    "matches": 0,
+    "scope": "Public source, documentation, tests, scripts and text verification evidence; excludes .runtime, .runtime-v6, target, binaries and archives",
+    "configured_deepseek_key_checked": true,
+    "configured_database_password_checked": true
+  },
+  "database": {
+    "schema": "zhishen_test",
+    "migrations_validated": 6,
+    "latest_migration": "V6__contract_members.sql",
+    "business_database_migrated": false
+  },
+  "external_model_calls": 0,
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25421546,
+    "sha256": "8E2ADC0E9897EED20D40B337BBCB5BB44E76501EC6CDCFF9B097C3794094CB38"
+  },
+  "limitations": [
+    "Pending review tasks must be completed before membership can be revoked; task cancellation and reassignment are not implemented",
+    "Previously returned, screenshotted or downloaded contract content cannot be recalled",
+    "No WebSocket revocation broadcast; an idle page learns of revocation on its next refresh or request",
+    "Only viewer membership is implemented; no editor role, tenant organization, bulk grant or scheduled expiry",
+    "Actual demo/business database was not migrated or deployed by this verification run",
+    "No production dependency audit, capacity test, backup restore, legal quality certification or real billing reconciliation",
+    "No DOCX/PDF/OCR/RAG ingestion; historical source ZIP remains unchanged"
+  ]
+}

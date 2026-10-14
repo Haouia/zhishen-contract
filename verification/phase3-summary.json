@@ -1,0 +1,39 @@
+{
+  "phase": 3,
+  "date": "2026-10-14",
+  "timezone": "Asia/Shanghai",
+  "backend": {
+    "command": "mvn -B package",
+    "tests": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "async_mysql_tests": 18,
+    "log": "verification/phase3-tests.log"
+  },
+  "browser": {
+    "model": 12,
+    "website": 25,
+    "errors": [],
+    "model_completed_at": "2026-10-14T10:46:02.487Z",
+    "website_completed_at": "2026-10-14T10:46:28.879Z"
+  },
+  "javascript_syntax_checks": "3 passed",
+  "secret_scan": {
+    "text_files": 101,
+    "matches": 0,
+    "excluded": "private runtime configuration, binaries, old source archive"
+  },
+  "database": "isolated zhishen_test on 127.0.0.1:13316",
+  "external_model_calls": 0,
+  "provider": "local fake HTTP only",
+  "artifact": "target/contract-site-6.0.0.jar",
+  "limitations": [
+    "No real model server started in this phase",
+    "Demo database migrates on next application start; only test schema migration verified here",
+    "No continuous lease heartbeat or currency budget",
+    "No multi-host or OS-crash validation",
+    "No production/legal quality certification",
+    "Existing source ZIP was not repackaged"
+  ]
+}
