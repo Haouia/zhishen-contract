@@ -34,10 +34,10 @@ public class ContractService {
         String username=text(d,"username",40,true);
         Object expiry=null;
         if(d.get("expires_at")!=null && !"".equals(d.get("expires_at"))) {
-            try {var instant=Instant.parse(text(d,"expires_at",40,true));
-                if(!instant.isAfter(Instant.now()) || instant.isAfter(Instant.now().plus(366,java.time.temporal.ChronoUnit.DAYS)))throw new IllegalArgumentException();
-                expiry=java.sql.Timestamp.from(instant.truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
-            } catch(Exception e) {throw new ApiException(400,"有效期须为未来一年内的 UTC 时间");}
+            try {var now=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);var instant=Instant.parse(text(d,"expires_at",40,true)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+                if(!instant.isAfter(now) || instant.isAfter(now.plus(366,java.time.temporal.ChronoUnit.DAYS)))throw new IllegalArgumentException();
+                expiry=java.sql.Timestamp.from(instant);
+            } catch(Exception e) {throw new ApiException(400,"有效期须为未来 366 天内的 UTC 时间");}
         }
         if(d.containsKey("role"))choice(d,"role","viewer");
         var target=db.one("SELECT id,role FROM users WHERE username=? AND active=1 FOR UPDATE",username);
@@ -83,7 +83,9 @@ public class ContractService {
     public void parseReports(List<Map<String,Object>>reports) {reports.forEach(r->r.put("output",review.parse((String)r.get("output"))));}
     public Map<String,Object> detail(Map<String,Object>u,long cid) {
         var c=access(u,cid,false,false);var reports=db.all("SELECT * FROM reports WHERE contract_id=? ORDER BY id DESC",cid);parseReports(reports);
-        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? ORDER BY id DESC",cid),"tasks",db.all("SELECT t.*,u.name assignee_name FROM tasks t JOIN users u ON u.id=t.assignee_id WHERE contract_id=? ORDER BY t.id DESC",cid),"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
+        var tasks=db.all("SELECT t.*,u.name assignee_name FROM tasks t JOIN users u ON u.id=t.assignee_id WHERE contract_id=? ORDER BY t.id DESC",cid);
+        var events=db.all("SELECT e.id,e.task_id,e.actor_id,e.action,e.reason,e.created_at,u.name actor_name,t.title task_title FROM task_events e JOIN tasks t ON t.id=e.task_id JOIN users u ON u.id=e.actor_id WHERE t.contract_id=? ORDER BY e.id DESC",cid);
+        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? ORDER BY id DESC",cid),"tasks",tasks,"task_events",events,"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
     }
     public Map<String,Object> remove(Map<String,Object>u,long cid) {
         var c=access(u,cid,true,true);if("in_review".equals(c.get("status")))throw new ApiException(409,"请先完成人工复核，再删除合同");
@@ -132,6 +134,8 @@ public class ContractService {
         if(!"in_review".equals(c.get("status")))throw new ApiException(409,"合同状态已变化");
         String reason=text(d,"reason",500,true);long actor=num(u.get("id"));
         if("cancel".equals(action)) {
+            if(!Set.of("draft","reviewed","changes_requested").contains(task.get("prior_status")))
+                throw new ApiException(409,"历史任务缺少可信的提交前状态，请先核对后再取消");
             db.update("UPDATE tasks SET status='cancelled',decision=?,completed_at=? WHERE id=?",reason,Db.now(),tid);
             db.update("UPDATE contracts SET status=?,updated_at=? WHERE id=?",task.get("prior_status"),Db.now(),cid);
             db.notify(num(task.get("assignee_id")),cid,"人工复核任务已取消");
@@ -151,8 +155,8 @@ public class ContractService {
     public Map<String,Object> grantMembers(Map<String,Object>u,long cid,Map<String,Object>d) {
         access(u,cid,true,true);
         if(!(d.get("usernames") instanceof List<?> names)||names.isEmpty()||names.size()>20)throw new ApiException(400,"每次批量授权 1–20 个账号");
-        Set<String> unique=new TreeSet<>();
-        for(Object value:names){if(!(value instanceof String name)||!unique.add(name.strip()))throw new ApiException(400,"账号须为字符串且不可重复");}
+        Set<String> unique=new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for(Object value:names){if(!(value instanceof String name)||name.strip().isEmpty()||!unique.add(name.strip()))throw new ApiException(400,"账号须为非空字符串且不可重复（忽略大小写）");}
         for(String name:unique){var data=new HashMap<>(d);data.put("username",name);grantMember(u,cid,data);}
         return Map.of("ok",true,"granted",unique.size());
     }

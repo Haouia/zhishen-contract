@@ -99,6 +99,16 @@ class MysqlWebsiteTest {
         var r=call("POST","/api/contracts/"+cid+"/members",Map.of("username",username,"role","viewer"));assertEquals(200,r.status,r.raw);
     }
     boolean hasId(JsonNode rows,String field,long id){for(var row:rows)if(row.path(field).asLong()==id)return true;return false;}
+    long addUser(String username,String role){return db.insert("INSERT INTO users(username,name,password,role,created_at) VALUES(?,?,?,?,?)",username,username,Values.password("Demo2026!!"),role,Db.now());}
+    List<Result> race(Callable<Result> first,Callable<Result> second)throws Exception {
+        var ready=new CountDownLatch(2);var start=new CountDownLatch(1);
+        Callable<Result> a=()->{ready.countDown();assertTrue(start.await(10,TimeUnit.SECONDS));return first.call();};
+        Callable<Result> b=()->{ready.countDown();assertTrue(start.await(10,TimeUnit.SECONDS));return second.call();};
+        try(var executor=Executors.newFixedThreadPool(2)){
+            var one=executor.submit(a);var two=executor.submit(b);assertTrue(ready.await(10,TimeUnit.SECONDS));start.countDown();
+            return List.of(one.get(20,TimeUnit.SECONDS),two.get(20,TimeUnit.SECONDS));
+        }
+    }
     @Test void explicitMemberReadsCommentsAndExportsButCannotMutateOrReshare()throws Exception {
         long cid=create();call("POST","/api/contracts/"+cid+"/review",Map.of());grant(cid,"reviewer");
         var c=client();String s=login(c,"reviewer");String path="/api/contracts/"+cid;
@@ -216,24 +226,177 @@ class MysqlWebsiteTest {
         var r=client();String token=login(r,"reviewer");
         assertEquals(1,call(r,token,"GET","/api/lists/contracts?size=5",null).json.path("total").asInt());
     }
-    @Test void expirationIsEnforcedForDetailListsAndComments()throws Exception {
-        long cid=create();var r=client();String token=login(r,"reviewer");
+    // Direct fixtures exercise existing/shared datasets beyond the per-owner creation quota.
+    long catalogFixture(String title,long ownerId,Long projectId) {
+        long cid=db.insert("INSERT INTO contracts(owner_id,project_id,title,category,status,created_at,updated_at) VALUES(?,?,?,'其他','reviewed','2026-01-01','2026-01-01')",ownerId,projectId,title);
+        long vid=db.insert("INSERT INTO versions(contract_id,number,content,created_at) VALUES(?,1,?,'2026-01-01')",cid,review.sampleContent("A"));
+        db.update("INSERT INTO reports(contract_id,version_id,output,sample_id,mode,created_at) SELECT ?,?,output,'A','mock','2026-01-01' FROM reports WHERE id=1",cid,vid);
+        db.update("INSERT INTO tasks(contract_id,version_id,assignee_id,creator_id,title,due_date,status,created_at) VALUES(?,?,1,?,?,'2026-12-01','cancelled','2026-01-01')",cid,vid,ownerId,"Task "+title);
+        return cid;
+    }
+    String query(String value){return URLEncoder.encode(value,java.nio.charset.StandardCharsets.UTF_8);}
+    List<Long> ids(JsonNode rows){var ids=new ArrayList<Long>();rows.forEach(row->ids.add(row.path("id").asLong()));return ids;}
+    @Test void allCatalogsPageBeyondBootstrapAndRetreatAfterLastDeletion()throws Exception {
+        long pid=call("POST","/api/projects",Map.of("name","CatalogA1")).json.path("id").asLong(),last=0;
+        for(int i=0;i<101;i++)last=catalogFixture("CatalogA1 "+i,2,pid);
+        var bootstrap=call("GET","/api/bootstrap",null).json;
+        assertEquals(105,bootstrap.path("totals").path("contracts").asInt());
+        for(String type:List.of("contracts","tasks","reports")){
+            assertEquals(100,bootstrap.path(type).size(),type);
+            var actual=new ArrayList<Long>();
+            for(int page=1;page<=3;page++){
+                var r=call("GET","/api/lists/"+type+"?project_id="+pid+"&size=50&page="+page+"&sort=created&direction=asc",null);
+                assertEquals(200,r.status,r.raw);assertEquals(101,r.json.path("total").asInt());assertEquals(3,r.json.path("pages").asInt());
+                assertEquals(page==3?1:50,r.json.path("items").size());actual.addAll(ids(r.json.path("items")));
+            }
+            String sql=type.equals("contracts")?"SELECT id FROM contracts WHERE project_id=? ORDER BY id":"SELECT x.id FROM "+type+" x JOIN contracts c ON c.id=x.contract_id WHERE c.project_id=? ORDER BY x.id";
+            assertEquals(db.all(sql,pid).stream().map(row->((Number)row.get("id")).longValue()).toList(),actual,type);
+            var lastPage=call("GET","/api/lists/"+type+"?project_id="+pid+"&size=50&page=10000",null).json;
+            assertEquals(3,lastPage.path("page").asInt());
+            var empty=call("GET","/api/lists/"+type+"?q=nonexistent&page=10000",null).json;
+            assertEquals(0,empty.path("total").asInt());assertEquals(0,empty.path("items").size());assertEquals(1,empty.path("page").asInt());assertEquals(1,empty.path("pages").asInt());
+        }
+        assertEquals(200,call("DELETE","/api/contracts/"+last,null).status);
+        for(String type:List.of("contracts","tasks","reports")){
+            var r=call("GET","/api/lists/"+type+"?project_id="+pid+"&size=50&page=3",null).json;
+            assertEquals(100,r.path("total").asInt());assertEquals(2,r.path("page").asInt());assertEquals(50,r.path("items").size());
+        }
+    }
+    @Test void catalogCreationSortIsDistinctFromUpdateAndTiesUseId()throws Exception {
+        long a=catalogFixture("SortA1",2,null),b=catalogFixture("SortA1",2,null),c=catalogFixture("SortA1",2,null);
+        db.update("UPDATE contracts SET updated_at='2026-02-01' WHERE id=?",a);
+        db.update("UPDATE contracts SET created_at='2026-01-02' WHERE id IN (?,?)",b,c);
+        assertEquals(List.of(a,b,c),ids(call("GET","/api/lists/contracts?q=SortA1&sort=created&direction=asc",null).json.path("items")));
+        assertEquals(List.of(c,b,a),ids(call("GET","/api/lists/contracts?q=SortA1&sort=created&direction=desc",null).json.path("items")));
+        assertEquals(List.of(a,c,b),ids(call("GET","/api/lists/contracts?q=SortA1&sort=updated",null).json.path("items")));
+        for(String type:List.of("contracts","tasks","reports")){
+            var asc=ids(call("GET","/api/lists/"+type+"?q=SortA1&sort=title&direction=asc",null).json.path("items"));
+            var desc=ids(call("GET","/api/lists/"+type+"?q=SortA1&sort=title&direction=desc",null).json.path("items"));
+            assertEquals(3,asc.size());assertEquals(asc.reversed(),desc);
+        }
+    }
+    @Test void catalogSearchEscapesWildcardsAndTreatsSqlAsText()throws Exception {
+        for(String text:List.of("Literal%percent","Literal_under","Literal!bang","Literal' OR 1=1 --"))catalogFixture(text,2,null);
+        for(String type:List.of("contracts","tasks","reports")){
+            for(String text:List.of("%","_","!","' OR 1=1 --")){
+                var r=call("GET","/api/lists/"+type+"?q="+query(text),null);
+                assertEquals(200,r.status,r.raw);assertEquals(1,r.json.path("total").asInt(),type+text);
+                assertEquals(1,r.json.path("items").size());
+            }
+        }
+        long cid=catalogFixture("ContractOnlyQuery",2,null);
+        db.update("UPDATE tasks SET title='Unrelated task name' WHERE contract_id=?",cid);
+        assertEquals(1,call("GET","/api/lists/tasks?q=ContractOnlyQuery",null).json.path("total").asInt());
+        db.update("UPDATE contracts SET counterparty='CounterpartyOnly' WHERE id=?",cid);
+        for(String type:List.of("contracts","tasks","reports"))assertEquals(1,call("GET","/api/lists/"+type+"?q=CounterpartyOnly",null).json.path("total").asInt());
+    }
+    @Test void catalogCountsAndProjectFiltersNeverRevealUnreadableContracts()throws Exception {
+        long pid=db.insert("INSERT INTO projects(owner_id,name,created_at) VALUES(1,'PrivateA1',?)",Db.now());
+        long hidden=catalogFixture("PrivateA1",1,pid),shared=catalogFixture("SharedA1",2,null);
+        grant(shared,"reviewer");
+        var reviewer=client();String rs=login(reviewer,"reviewer");var admin=client();String as=login(admin,"admin");
+        for(String type:List.of("contracts","tasks","reports")){
+            for(String filter:List.of("q=PrivateA1","project_id="+pid)){
+                for(var r:List.of(call("GET","/api/lists/"+type+"?"+filter,null),call(reviewer,rs,"GET","/api/lists/"+type+"?"+filter,null))){
+                    assertEquals(200,r.status,r.raw);assertEquals(0,r.json.path("total").asInt());assertEquals(0,r.json.path("items").size());
+                }
+                assertEquals(1,call(admin,as,"GET","/api/lists/"+type+"?"+filter,null).json.path("total").asInt());
+            }
+            var r=call(reviewer,rs,"GET","/api/lists/"+type+"?q=SharedA1",null).json;
+            // An explicit viewer reads reports, but not tasks assigned to/created by somebody else.
+            assertEquals(type.equals("tasks")?0:1,r.path("total").asInt(),type);
+            assertEquals(1,call("GET","/api/lists/"+type+"?q=SharedA1",null).json.path("total").asInt());
+            assertFalse(hasId(call("GET","/api/lists/"+type,null).json.path("items"),type.equals("contracts")?"id":"contract_id",hidden));
+        }
+        assertEquals(1,call(reviewer,rs,"GET","/api/lists/tasks?status=pending",null).json.path("total").asInt());
+        db.update("UPDATE tasks SET assignee_id=3 WHERE contract_id=?",shared);
+        assertEquals(1,call(reviewer,rs,"GET","/api/lists/tasks?q=SharedA1",null).json.path("total").asInt());
+        assertEquals(200,call("DELETE","/api/contracts/"+shared+"/members/3",null).status);
+        for(String type:List.of("contracts","tasks","reports"))assertEquals(0,call(reviewer,rs,"GET","/api/lists/"+type+"?q=SharedA1",null).json.path("total").asInt());
+    }
+    @Test void catalogStatusProjectAndDueFiltersCompose()throws Exception {
+        long pid=call("POST","/api/projects",Map.of("name","FilterA1Project")).json.path("id").asLong();
+        long a=catalogFixture("FilterA1 Alpha",2,pid),b=catalogFixture("FilterA1 Beta",2,pid);
+        db.update("UPDATE tasks SET due_date='2026-11-01' WHERE contract_id=?",b);
+        var tasks=call("GET","/api/lists/tasks?q=FilterA1Project&project_id="+pid+"&status=cancelled&sort=due&direction=asc",null).json.path("items");
+        assertEquals(2,tasks.size());assertEquals(b,tasks.get(0).path("contract_id").asLong());assertEquals(a,tasks.get(1).path("contract_id").asLong());
+        assertEquals(0,call("GET","/api/lists/tasks?project_id="+pid+"&status=pending",null).json.path("total").asInt());
+        assertEquals(2,call("GET","/api/lists/contracts?project_id="+pid+"&status=reviewed",null).json.path("total").asInt());
+        assertEquals(0,call("GET","/api/lists/contracts?project_id="+pid+"&status=draft",null).json.path("total").asInt());
+        assertEquals(2,call("GET","/api/lists/reports?project_id="+pid+"&status=mock",null).json.path("total").asInt());
+        assertEquals(0,call("GET","/api/lists/reports?project_id="+pid+"&status=http",null).json.path("total").asInt());
+    }
+    @Test void allCatalogsRejectInvalidPaginationFiltersAndUnauthenticatedAccess()throws Exception {
+        for(String type:List.of("contracts","tasks","reports")){
+            assertEquals(401,call(client(),null,"GET","/api/lists/"+type,null).status);
+            for(String params:List.of("page=0","page=-1","page=10001","page=1.5","size=0","size=51","page=1&page=2","sort=id","sort=title%3BDROP","direction=down","status=unknown","project_id=-1","project_id=abc","q="+query("x".repeat(81)))){
+                assertEquals(400,call("GET","/api/lists/"+type+"?"+params,null).status,type+params);
+            }
+        }
+        for(String type:List.of("contracts","reports"))assertEquals(400,call("GET","/api/lists/"+type+"?sort=due",null).status);
+    }
+    @Test void expirationIsEnforcedAcrossEveryReadEntry()throws Exception {
+        long cid=create();call("POST","/api/contracts/"+cid+"/review",Map.of());
+        var detail=detail(cid);long rid=detail.path("reports").get(0).path("id").asLong(),qid=detail.path("review_requests").get(0).path("id").asLong();
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","权限入口核对","assignee_id",1,"due_date","2099-01-01")).status);
+        long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);var r=client();String token=login(r,"reviewer");
         assertEquals(200,call("POST","/api/contracts/"+cid+"/members",Map.of("username","reviewer","expires_at",Instant.now().plusSeconds(3600).toString())).status);
         assertEquals(200,call(r,token,"GET","/api/contracts/"+cid,null).status);
+        assertEquals(200,call(r,token,"GET","/api/reports/"+rid+"/export",null).status);
+        assertEquals(200,call(r,token,"GET","/api/review-requests/"+qid,null).status);
+        for(String type:List.of("contracts","reports"))assertTrue(hasId(call(r,token,"GET","/api/lists/"+type,null).json.path("items"),type.equals("reports")?"contract_id":"id",cid),type);
+        assertFalse(hasId(call(r,token,"GET","/api/lists/tasks",null).json.path("items"),"id",tid));
+        var before=call(r,token,"GET","/api/bootstrap",null).json;
+        assertTrue(hasId(before.path("contracts"),"id",cid));assertFalse(hasId(before.path("tasks"),"id",tid));assertTrue(hasId(before.path("reports"),"id",rid));assertTrue(hasId(before.path("notifications"),"contract_id",cid));
         db.update("UPDATE contract_members SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE contract_id=?",cid);
-        assertEquals(404,call(r,token,"GET","/api/contracts/"+cid,null).status);
+        for(String url:List.of("/api/contracts/"+cid,"/api/reports/"+rid+"/export","/api/review-requests/"+qid))assertEquals(404,call(r,token,"GET",url,null).status,url);
         assertEquals(404,call(r,token,"POST","/api/contracts/"+cid+"/comments",Map.of("content","no access")).status);
-        assertEquals(1,call(r,token,"GET","/api/lists/contracts",null).json.path("total").asInt());
+        for(String type:List.of("contracts","tasks","reports"))assertFalse(hasId(call(r,token,"GET","/api/lists/"+type,null).json.path("items"),type.equals("reports")?"contract_id":"id",type.equals("tasks")?tid:cid),type);
+        var after=call(r,token,"GET","/api/bootstrap",null).json;
+        assertFalse(hasId(after.path("contracts"),"id",cid));assertFalse(hasId(after.path("tasks"),"id",tid));assertFalse(hasId(after.path("reports"),"id",rid));assertFalse(hasId(after.path("notifications"),"contract_id",cid));
         assertEquals(400,call("POST","/api/contracts/"+cid+"/members",Map.of("username","reviewer","expires_at","2000-01-01T00:00:00Z")).status);
     }
     @Test void bulkGrantsAreAtomicAndCanExtendExpiry()throws Exception {
-        long cid=create();
-        assertEquals(400,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer","not-a-user"))).status);
+        long cid=create(),valid=addUser("aaa_valid","member"),disabled=addUser("zzz_disabled","member");db.update("UPDATE users SET active=0 WHERE id=?",disabled);
+        long auditBefore=db.count("SELECT COUNT(*) FROM audit"),noticeBefore=db.count("SELECT COUNT(*) FROM notifications");
+        assertEquals(400,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("aaa_valid","zzz_disabled"))).status);
         assertEquals(0,db.count("SELECT COUNT(*) FROM contract_members WHERE contract_id=?",cid));
+        assertEquals(auditBefore,db.count("SELECT COUNT(*) FROM audit"));assertEquals(noticeBefore,db.count("SELECT COUNT(*) FROM notifications"));
         assertEquals(400,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer","reviewer"))).status);
-        assertEquals(200,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer"),"expires_at",Instant.now().plusSeconds(3600).toString())).status);
+        String oldExpiry=Instant.now().plusSeconds(3600).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer"),"expires_at",oldExpiry)).status);
+        long grantAudits=db.count("SELECT COUNT(*) FROM audit WHERE action='授权合同成员' AND target=?",cid+":3"),grantNotices=db.count("SELECT COUNT(*) FROM notifications WHERE user_id=3 AND contract_id=?",cid);
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer"),"expires_at",oldExpiry)).status);
+        assertEquals(grantAudits,db.count("SELECT COUNT(*) FROM audit WHERE action='授权合同成员' AND target=?",cid+":3"));assertEquals(grantNotices,db.count("SELECT COUNT(*) FROM notifications WHERE user_id=3 AND contract_id=?",cid));
+        String extended=Instant.now().plusSeconds(7200).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+        assertEquals(400,call("POST","/api/contracts/"+cid+"/members/batch",Map.of("usernames",List.of("reviewer","zzzz_missing"),"expires_at",extended)).status);
+        assertEquals(oldExpiry,db.one("SELECT expires_at FROM contract_members WHERE contract_id=? AND user_id=3",cid).get("expires_at"));
+        assertEquals(grantAudits,db.count("SELECT COUNT(*) FROM audit WHERE action='授权合同成员' AND target=?",cid+":3"));assertEquals(grantNotices,db.count("SELECT COUNT(*) FROM notifications WHERE user_id=3 AND contract_id=?",cid));
         assertEquals(200,call("POST","/api/contracts/"+cid+"/members",Map.of("username","reviewer")).status);
         assertNull(db.one("SELECT expires_at FROM contract_members WHERE contract_id=?",cid).get("expires_at"));
+    }
+    @Test void bulkGrantRejectsInvalidSizesTypesAndCaseAliases()throws Exception {
+        long cid=create();addUser("CaseUser","member");addUser("caseuser","member");String path="/api/contracts/"+cid+"/members/batch";
+        assertEquals(400,call("POST",path,Map.of("usernames",List.of())).status);
+        assertEquals(400,call("POST",path,Map.of("usernames",java.util.stream.IntStream.range(0,21).mapToObj(i->"user"+i).toList())).status);
+        assertEquals(400,call("POST",path,Map.of("usernames",List.of("CaseUser",3))).status);
+        assertEquals(400,call("POST",path,Map.of("usernames",List.of("  "))).status);
+        assertEquals(400,call("POST",path,Map.of("usernames",List.of("CaseUser","caseuser"))).status);
+        assertEquals(0,db.count("SELECT COUNT(*) FROM contract_members WHERE contract_id=?",cid));
+        long fullCid=create();var twenty=new ArrayList<String>();for(int i=0;i<20;i++){String username="bulk_user_"+i;addUser(username,"member");twenty.add(username);}
+        var full=call("POST","/api/contracts/"+fullCid+"/members/batch",Map.of("usernames",twenty));assertEquals(200,full.status,full.raw);assertEquals(20,full.json.path("granted").asInt());assertEquals(20,db.count("SELECT COUNT(*) FROM contract_members WHERE contract_id=? AND active=1",fullCid));
+    }
+    @Test void memberExpiryUsesStoredSecondPrecisionAndExplicit366DayLimit()throws Exception {
+        long cid=create();String path="/api/contracts/"+cid+"/members";Instant now=Instant.now();
+        assertEquals(400,call("POST",path,Map.of("username","reviewer","expires_at",now.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString())).status);
+        assertEquals(400,call("POST",path,Map.of("username","reviewer","expires_at",now.plus(367,java.time.temporal.ChronoUnit.DAYS).toString())).status);
+        assertEquals(400,call("POST",path,Map.of("username","reviewer","expires_at","2099-01-01T00:00:00")).status);
+        String valid=now.plus(365,java.time.temporal.ChronoUnit.DAYS).plusNanos(987654321).toString();
+        assertEquals(200,call("POST",path,Map.of("username","reviewer","expires_at",valid)).status);
+        assertEquals(Instant.parse(valid).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString(),db.one("SELECT expires_at FROM contract_members WHERE contract_id=?",cid).get("expires_at"));
+        String offset=java.time.OffsetDateTime.now(java.time.ZoneOffset.ofHours(8)).plusDays(30).withNano(0).toString();
+        assertEquals(200,call("POST",path,Map.of("username","reviewer","expires_at",offset)).status);
+        assertEquals(java.time.OffsetDateTime.parse(offset).toInstant().toString(),db.one("SELECT expires_at FROM contract_members WHERE contract_id=?",cid).get("expires_at"));
     }
     @Test void taskCancelRestoresStateAndAllowsResubmission()throws Exception {
         long cid=create();call("POST","/api/contracts/"+cid+"/review",Map.of());
@@ -260,6 +423,116 @@ class MysqlWebsiteTest {
         assertEquals(1,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=?",tid));
         var a=client();String at=login(a,"admin");
         assertEquals(200,call(a,at,"PATCH","/api/tasks/"+tid,Map.of("status","approved","decision","reviewed")).status);
+    }
+    @Test void taskHistoryReturnsAuthorizedCancelAndReassignEvents()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'"),aid=db.count("SELECT id FROM users WHERE username='admin'");
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","可追溯复核","assignee_id",rid,"due_date","2099-01-01")).status);
+        long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        assertEquals(200,call("POST","/api/tasks/"+tid+"/reassign",Map.of("assignee_id",aid,"reason","交接 <script>仅作为文本</script>")).status);
+        assertEquals(200,call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","范围发生变化")).status);
+        var events=detail(cid).path("task_events");
+        assertEquals(2,events.size());
+        assertEquals("cancel",events.get(0).path("action").asText());
+        assertEquals("范围发生变化",events.get(0).path("reason").asText());
+        assertEquals("reassign",events.get(1).path("action").asText());
+        assertEquals("交接 <script>仅作为文本</script>",events.get(1).path("reason").asText());
+        assertEquals("可追溯复核",events.get(1).path("task_title").asText());
+        var outsider=client();String token=login(outsider,"reviewer");
+        assertEquals(404,call(outsider,token,"GET","/api/contracts/"+cid,null).status);
+    }
+    @Test void explicitViewerKeepsReadAccessButNotTaskAuthorityAfterReassign()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'"),aid=db.count("SELECT id FROM users WHERE username='admin'");
+        grant(cid,"reviewer");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","授权组合","assignee_id",rid,"due_date","2099-01-01"));
+        long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);var reviewer=client();String token=login(reviewer,"reviewer");
+        assertEquals(200,call("POST","/api/tasks/"+tid+"/reassign",Map.of("assignee_id",aid,"reason","更换负责人")).status);
+        assertEquals(200,call(reviewer,token,"GET","/api/contracts/"+cid,null).status);
+        assertEquals(404,call(reviewer,token,"PATCH","/api/tasks/"+tid,Map.of("status","approved","decision","越权处理")).status);
+    }
+    @Test void cancellationRestoresEverySupportedPriorStateAndRejectsUnknownHistory()throws Exception {
+        long rid=db.count("SELECT id FROM users WHERE username='reviewer'");
+        for(String prior:List.of("draft","reviewed","changes_requested")){
+            long cid=create();db.update("UPDATE contracts SET status=? WHERE id=?",prior,cid);
+            call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","状态恢复 "+prior,"assignee_id",rid,"due_date","2099-01-01"));
+            long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+            assertEquals(200,call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","验证恢复")).status,prior);
+            assertEquals(prior,detail(cid).path("contract").path("status").asText(),prior);
+        }
+        long cid=create();call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","旧任务","assignee_id",rid,"due_date","2099-01-01"));
+        long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        db.update("UPDATE tasks SET prior_status='legacy_unknown' WHERE id=?",tid);
+        var rejected=call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","不能猜测"));
+        assertEquals(409,rejected.status);assertTrue(rejected.raw.contains("缺少可信"));
+        assertEquals("pending",db.one("SELECT status FROM tasks WHERE id=?",tid).get("status"));
+        assertEquals("in_review",db.one("SELECT status FROM contracts WHERE id=?",cid).get("status"));
+        assertEquals(0,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=?",tid));
+    }
+    @Test void cancellationAndCompletionRaceHasOneAtomicWinner()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","并发竞争","assignee_id",rid,"due_date","2099-01-01"));
+        long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);var reviewer=client();String token=login(reviewer,"reviewer");
+        List<Result> results;
+        try(var executor=Executors.newFixedThreadPool(2)){
+            var jobs=List.<Callable<Result>>of(
+                ()->call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","并发取消")),
+                ()->call(reviewer,token,"PATCH","/api/tasks/"+tid,Map.of("status","approved","decision","并发处理"))
+            );
+            var futures=executor.invokeAll(jobs);results=List.of(futures.get(0).get(),futures.get(1).get());
+        }
+        assertEquals(1,results.stream().filter(result->result.status==200).count());
+        assertTrue(results.stream().filter(result->result.status!=200).allMatch(result->Set.of(404,409).contains(result.status)));
+        var task=db.one("SELECT status FROM tasks WHERE id=?",tid);var contract=db.one("SELECT status FROM contracts WHERE id=?",cid);
+        assertTrue(Set.of("cancelled","approved").contains(task.get("status")));
+        assertEquals("cancelled".equals(task.get("status"))?"draft":"approved",contract.get("status"));
+        assertEquals("cancelled".equals(task.get("status"))?1:0,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=?",tid));
+    }
+    @Test void doubleCancelHasOneWinnerAndOneHistoryEvent()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","双取消","assignee_id",rid,"due_date","2099-01-01"));long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        var results=race(()->call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","取消一")),()->call("POST","/api/tasks/"+tid+"/cancel",Map.of("reason","取消二")));
+        assertEquals(1,results.stream().filter(result->result.status==200).count());assertEquals(1,results.stream().filter(result->result.status==409).count());
+        assertEquals("cancelled",db.one("SELECT status FROM tasks WHERE id=?",tid).get("status"));assertEquals(1,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=? AND action='cancel'",tid));
+    }
+    @Test void doubleReassignSerializesBothValidHandoffs()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'"),next=addUser("reviewer_two","reviewer");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","双转派","assignee_id",rid,"due_date","2099-01-01"));long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        var results=race(()->call("POST","/api/tasks/"+tid+"/reassign",Map.of("assignee_id",1,"reason","转派管理员")),()->call("POST","/api/tasks/"+tid+"/reassign",Map.of("assignee_id",next,"reason","转派复核员二")));
+        assertTrue(results.stream().allMatch(result->result.status==200),results.toString());
+        assertTrue(Set.of(1L,next).contains(((Number)db.one("SELECT assignee_id FROM tasks WHERE id=?",tid).get("assignee_id")).longValue()));
+        assertEquals(2,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=? AND action='reassign'",tid));assertEquals(2,db.count("SELECT COUNT(*) FROM audit WHERE action='转派复核任务' AND target LIKE ?",tid+":%"));
+    }
+    @Test void completionAndReassignRaceLeavesOneConsistentWinner()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","处理转派竞争","assignee_id",rid,"due_date","2099-01-01"));long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        var reviewer=client();String token=login(reviewer,"reviewer");
+        var results=race(()->call(reviewer,token,"PATCH","/api/tasks/"+tid,Map.of("status","approved","decision","并发完成")),()->call("POST","/api/tasks/"+tid+"/reassign",Map.of("assignee_id",1,"reason","并发转派")));
+        assertEquals(1,results.stream().filter(result->result.status==200).count());assertTrue(results.stream().filter(result->result.status!=200).allMatch(result->Set.of(404,409).contains(result.status)));
+        var task=db.one("SELECT status,assignee_id FROM tasks WHERE id=?",tid);var contract=db.one("SELECT status FROM contracts WHERE id=?",cid);
+        if("approved".equals(task.get("status"))){assertEquals("approved",contract.get("status"));assertEquals(rid,((Number)task.get("assignee_id")).longValue());assertEquals(0,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=?",tid));}
+        else {assertEquals("pending",task.get("status"));assertEquals("in_review",contract.get("status"));assertEquals(1L,((Number)task.get("assignee_id")).longValue());assertEquals(1,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=? AND action='reassign'",tid));}
+    }
+    @Test void taskManagementRejectsInvalidInactiveOrIncompleteAssigneesWithoutWrites()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'"),inactive=addUser("inactive_reviewer","reviewer");db.update("UPDATE users SET active=0 WHERE id=?",inactive);
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","非法负责人","assignee_id",rid,"due_date","2099-01-01"));long tid=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        String path="/api/tasks/"+tid+"/reassign";long audits=db.count("SELECT COUNT(*) FROM audit"),notices=db.count("SELECT COUNT(*) FROM notifications");
+        assertEquals(400,call("POST",path,Map.of("assignee_id",1)).status);
+        assertEquals(409,call("POST",path,Map.of("assignee_id",rid,"reason","相同负责人")).status);
+        assertEquals(400,call("POST",path,Map.of("assignee_id",2,"reason","普通成员")).status);
+        assertEquals(400,call("POST",path,Map.of("assignee_id",inactive,"reason","停用复核员")).status);
+        assertEquals(400,call("POST",path,Map.of("assignee_id",999999,"reason","不存在")).status);
+        assertEquals(rid,((Number)db.one("SELECT assignee_id FROM tasks WHERE id=?",tid).get("assignee_id")).longValue());assertEquals(0,db.count("SELECT COUNT(*) FROM task_events WHERE task_id=?",tid));
+        assertEquals(audits,db.count("SELECT COUNT(*) FROM audit"));assertEquals(notices,db.count("SELECT COUNT(*) FROM notifications"));
+    }
+    @Test void adminAndOwnerTaskPermissionsStayDistinct()throws Exception {
+        long cid=create(),rid=db.count("SELECT id FROM users WHERE username='reviewer'"),outsiderId=addUser("other_owner","member");
+        var outsider=client();String outsiderToken=login(outsider,"other_owner");var admin=client();String adminToken=login(admin,"admin");
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","权限差异一","assignee_id",rid,"due_date","2099-01-01"));long first=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        assertEquals(404,call(outsider,outsiderToken,"POST","/api/tasks/"+first+"/cancel",Map.of("reason","无关 owner")).status);
+        assertEquals(404,call("PATCH","/api/tasks/"+first,Map.of("status","approved","decision","owner 不可处理")).status);
+        assertEquals(200,call(admin,adminToken,"POST","/api/tasks/"+first+"/cancel",Map.of("reason","管理员取消")).status);
+        call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","权限差异二","assignee_id",rid,"due_date","2099-01-01"));long second=db.count("SELECT id FROM tasks WHERE contract_id=? ORDER BY id DESC LIMIT 1",cid);
+        assertEquals(200,call(admin,adminToken,"PATCH","/api/tasks/"+second,Map.of("status","approved","decision","管理员可处理")).status);
+        assertEquals("approved",db.one("SELECT status FROM tasks WHERE id=?",second).get("status"));assertTrue(outsiderId>0);
     }
 
 }
