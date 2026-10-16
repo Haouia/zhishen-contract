@@ -1,0 +1,140 @@
+{
+  "date": "2026-10-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "Work package A1 acceptance only; A2/A3 and later packages remain pending",
+  "stage_before": "A: V7/V8 implementation present, acceptance incomplete",
+  "stage_after": "A1 passed; next A2",
+  "source": {
+    "base_commit": "8b3ffb6ef6c301b9e4bf09f8c0036e916ea35132",
+    "base_commit_source": "git rev-parse HEAD in the local workspace",
+    "tested_revision": "working-tree changes on the base commit, identified by hashes below",
+    "committed_this_run": false,
+    "pushed_this_run": false,
+    "remote_sha_verified": false,
+    "remote_limitation": "Private remote authentication unavailable",
+    "catalog_child_git_limitation": "Browser subprocess could not resolve Git metadata; its baseCommit is null. Local base commit is recorded separately here."
+  },
+  "backend": {
+    "command": "mvn -B -o package",
+    "tests": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "finished_at": "2026-10-15T17:29:11+08:00",
+    "log": "verification/phase6-a1-build.log",
+    "website_tests": 49,
+    "new_a1_website_tests": 6,
+    "suites": [
+      {"suite": "DeepSeekQualityCasesTest", "tests": 1},
+      {"suite": "HttpLlmReviewProviderTest", "tests": 17},
+      {"suite": "MysqlAsyncReviewTest", "tests": 22},
+      {"suite": "MysqlModelReviewTest", "tests": 11},
+      {"suite": "MysqlWebsiteTest", "tests": 49},
+      {"suite": "ReviewPromptFactoryTest", "tests": 1},
+      {"suite": "ReviewServiceTest", "tests": 13},
+      {"suite": "ReviewWorkerTest", "tests": 3}
+    ],
+    "report_scope": "Only suites in this build log count. Older DeepSeekLiveIT/DeepSeekBusinessFlowIT XML files are not this run."
+  },
+  "browser": {
+    "engine": "Microsoft Edge headless via Playwright",
+    "website": {
+      "passed": 30,
+      "evidence": "verification/phase6-a1-smoke/browser-tests.json"
+    },
+    "catalog_a1": {
+      "passed": 14,
+      "evidence": "verification/phase6-a1/browser-tests.json",
+      "fixtures": "17 fictional contracts/reports/tasks created through HTTP; 16 remain after last-page deletion",
+      "screenshots": [
+        "verification/phase6-a1/tasks-desktop.png",
+        "verification/phase6-a1/tasks-mobile.png",
+        "verification/phase6-a1/reports-desktop.png",
+        "verification/phase6-a1/reports-mobile.png"
+      ],
+      "layout": "1440px desktop and 390px mobile; closed sidebar settled, toolbar bounds and hit targets checked; screenshots visually inspected"
+    },
+    "local_fake_model": {
+      "passed": 13,
+      "evidence": "verification/phase6-a1-model/model-browser-tests.json",
+      "local_fake_http_calls": 4,
+      "real_provider_calls": 0,
+      "cost_enabled": false
+    },
+    "total_passed": 57,
+    "javascript_exceptions": 0,
+    "csp_violations": 0
+  },
+  "a1_coverage": [
+    "101 fixtures per catalog exceed the bootstrap 100-row cap; three pages and database totals",
+    "First/last/empty/out-of-range pages and retreat after last-row deletion",
+    "Created versus updated contract ordering and stable same-direction ID tie breaking",
+    "Literal percent, underscore, exclamation and SQL text searches",
+    "Owner/reviewer/admin read scope, items/total/project filters and viewer-versus-task scope",
+    "Composed project/status/source/due filters and invalid or duplicate parameter rejection",
+    "Task/report search, filters, ordering, empty results and keyboard focus",
+    "Delayed old search cannot replace a newer applied result; cross-route success/failure isolation"
+  ],
+  "database": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "schema": "zhishen_test",
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql",
+    "demo_database_reset": false,
+    "demo_database_migrated": false,
+    "applied_migrations_edited": false
+  },
+  "javascript_syntax_checks": {
+    "passed": true,
+    "count": 5,
+    "files": [
+      "src/main/resources/static/app.js",
+      "tests/browser-smoke.cjs",
+      "tests/browser-model.cjs",
+      "tests/browser-catalog.cjs",
+      "tests/recovery-drill.cjs"
+    ]
+  },
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25437592,
+    "sha256": "e4d50c0abc80e5578ae92958b6ec764e26536c607ddb33754fa519dcefbf974c",
+    "uploaded": false
+  },
+  "source_sha256": {
+    "src/main/java/cn/zhishen/contracts/CatalogService.java": "60edcef8ebc1b1c998bef4f15e223128541db0c4ffe5c14f4b8adfc26fe06851",
+    "src/main/resources/static/app.js": "b3b5bdd8533ce57a9bd41b28c737da073f7ac594ca91c459e128a6944334607c",
+    "src/main/resources/static/style.css": "6e51ebbff3848b5d6ea90587cd75d91356e4fd693efd93af909bd0da7b671db5",
+    "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java": "5bae58c93754ea7703bf852f7075124d1efcf3ddfd3cb5ffe230ca8fc429b3ba",
+    "tests/browser-catalog.cjs": "01a173cca5169e1ba22423d75ee9d4e6959309cd2ebbd451fd186427fcaa2472",
+    "tests/browser-smoke.cjs": "b5cac8650c931f466f693907470b3939ce03ad6fa45b57d526c162de619f91bc",
+    "tests/browser-model.cjs": "9339b49e5fc9e2d9984bf2af388bff9634ca1547481ce5f7816a6776b76f5333"
+  },
+  "current_recovery_executed": false,
+  "current_python_tests_executed": false,
+  "external_model_calls": 0,
+  "new_dependencies_added": false,
+  "secret_scan": {
+    "configured_key_checked": true,
+    "configured_database_password_checked": true,
+    "matches": 0,
+    "scope": "Configured nonempty secrets checked against public tracked and nonignored text files; runtime excluded; not a comprehensive security audit"
+  },
+  "remaining": [
+    "A2: cancellation/reassignment, multi-account UI, races, legacy prior_status policy",
+    "A3: bulk membership, atomicity, idempotency, expiry boundaries and access consistency",
+    "B1/B2: enabled monetary-budget tests and cost/reconciliation browser acceptance",
+    "B3: offline quality evaluator, annotated fictional data and reproducible metrics",
+    "C: confirmed parser dependencies/scope, DOCX/text-PDF ingestion, protected files and local delivery",
+    "D: separately approved public deployment after local acceptance"
+  ],
+  "known_limitations": [
+    "Project selection still uses the latest 100 bootstrap projects",
+    "Recovery and Python regression results from previous phases are historical, not this run",
+    "Cost-disabled fake-model regression does not validate monetary accounting",
+    "Source packaging whitelist and final delivery archive are not updated in A1",
+    "No legal-quality certification, production-readiness claim or remote-sync confirmation"
+  ],
+  "handoff_document": "docs/10-当前代码上传清单与后续实施计划.md"
+}

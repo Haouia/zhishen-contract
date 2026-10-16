@@ -1,0 +1,70 @@
+{
+  "date": "2026-10-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "P0 full regression and first A2 workflow-closure increment",
+  "stage_before": "A1 passed; A2 implementation existed without complete workflow evidence",
+  "stage_after": "P0 passed; A2 first increment passed; A2 second increment remains",
+  "source": {
+    "base_commit": "8b3ffb6ef6c301b9e4bf09f8c0036e916ea35132",
+    "tested_revision": "working-tree changes on the base commit, identified by hashes below",
+    "committed_this_run": false,
+    "pushed_this_run": false,
+    "remote_sha_verified": false
+  },
+  "backend": {
+    "command": "scripts/test.ps1 -Mysql with TEST_DB_URL derived to local zhishen_test",
+    "tests": 121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "website_tests": 53,
+    "new_a2_website_tests": 4,
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql"
+  },
+  "browser": {
+    "engine": "Microsoft Edge headless via Playwright",
+    "command": "tests/browser-smoke.cjs",
+    "passed": 34,
+    "errors": [],
+    "evidence": "verification/phase6-a2-smoke/browser-tests.json",
+    "new_a2_steps": [
+      "contract detail renders review history as text",
+      "a new version can enter a second review workflow",
+      "reassignment immediately removes the former assignee temporary access",
+      "cancellation restores the prior state and renders cancel/reassign history without executing HTML"
+    ]
+  },
+  "implemented": [
+    "contract detail now returns authorized task event history with actor and task names",
+    "contract detail has a review-history tab for tasks and cancel/reassign events",
+    "cancellation fails closed when prior_status is outside the trusted workflow states",
+    "integration tests cover three supported prior states, event visibility, explicit viewer versus task authority, and cancel-versus-complete concurrency"
+  ],
+  "database": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "schema": "zhishen_test",
+    "demo_database_reset": false,
+    "applied_migrations_edited": false
+  },
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25438039,
+    "sha256": "cf182176f9273277ec605a891e4de542a8f7ca0eb33ad984910b98738f7a0d01"
+  },
+  "source_sha256": {
+    "src/main/java/cn/zhishen/contracts/ContractService.java": "5e3dc058e9a69309a0e408807671ff294db56772fd90e8a80ba24ec48df012e1",
+    "src/main/resources/static/app.js": "cb576139685a6fccaadb553c122a2ef45f817bfd5512809193306c4cdfd44c98",
+    "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java": "40783e4abed470fbe926f921c051bba9c98724e62923b12ae4bcf07725c467fb",
+    "tests/browser-smoke.cjs": "6980cc2d407a5ad84bd4b06f6223e1db288423f26307d38df1cf326ebcf04dfc"
+  },
+  "external_model_calls": 0,
+  "remaining_a2": [
+    "double-cancel and double-reassign races",
+    "completion-versus-reassignment race",
+    "inactive and invalid assignee matrix plus admin/owner distinctions",
+    "read-only inventory and explicit decision for legacy pending prior_status values"
+  ],
+  "next": "Complete the remaining A2 matrix, then begin A3 bulk grants and expiration boundaries."
+}

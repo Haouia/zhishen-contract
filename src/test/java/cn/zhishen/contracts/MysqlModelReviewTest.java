@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Destructive fixture reset is guarded to the explicitly selected test schema only. */
 @EnabledIfEnvironmentVariable(named="RUN_MYSQL_TESTS",matches="true")
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"review.async-enabled=false","review.worker-enabled=false","review.provider=http","review.external-enabled=true","review.allow-local-http=true","review.api-key=test-key-not-real","review.model=test-model","review.connect-timeout=100ms","review.deadline=2s","app.demo.enabled=true","app.demo.password=Demo2026!!"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"review.async-enabled=false","review.worker-enabled=false","review.provider=http","review.external-enabled=true","review.allow-local-http=true","review.api-key=test-key-not-real","review.model=test-model","review.connect-timeout=100ms","review.deadline=2s","review.cost-enabled=true","review.input-price-per-million=1","review.output-price-per-million=2","review.daily-amount-limit=1","app.demo.enabled=true","app.demo.password=Demo2026!!"})
 class MysqlModelReviewTest {
     @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
         String url=System.getenv("TEST_DB_URL");
@@ -97,9 +97,20 @@ class MysqlModelReviewTest {
         var report=detail(cid).path("reports").get(0);assertEquals("http",report.path("mode").asText());assertEquals("http-compatible",report.path("provider").asText());assertTrue(report.path("sample_id").isNull());
         assertEquals("test-model-snapshot",report.path("model_name").asText());assertEquals(64,report.path("input_hash").asText().length());
         var q=db.one("SELECT * FROM review_requests WHERE contract_id=?",cid);assertEquals("SUCCEEDED",q.get("status"));assertEquals("http-compatible",q.get("provider"));assertEquals(30L,Values.num(q.get("total_tokens")));
+        var cost=db.one("SELECT * FROM model_cost_ledger WHERE attempt_id=(SELECT id FROM review_attempts WHERE request_id=?)",q.get("id"));
+        assertEquals("ESTIMATED",cost.get("status"));assertEquals("1.000000",cost.get("input_price").toString());assertEquals("2.000000",cost.get("output_price").toString());assertEquals("0.00005000",cost.get("estimated_amount").toString());
         assertTrue(runReview(cid).json.path("reused").asBoolean());assertEquals(1,calls.get());
         var export=call("GET","/api/reports/"+report.path("id").asLong()+"/export",null);assertEquals("http",export.json.path("mode").asText());assertEquals("http-compatible",export.json.path("provider").asText());assertTrue(export.raw.contains("AI兼容接口辅助"));
         assertFalse(export.raw.contains("test-key-not-real"));
+    }
+    @Test void amountBudgetRejectsBeforeSendingAndRollsBackReservations()throws Exception{
+        db.update("INSERT INTO model_cost_ledger(attempt_id,user_id,usage_date,input_price,output_price,reserved_amount,status,created_at,updated_at) VALUES(999999,2,UTC_DATE(),1,2,0.99999999,'RESERVED',UTC_TIMESTAMP(),UTC_TIMESTAMP())");
+        long cid=create("金额预算阻断使用的虚构合同正文");var r=runReview(cid);
+        assertEquals(429,r.status,r.raw);assertEquals("MODEL_DAILY_AMOUNT_BUDGET",r.json.path("error").path("code").asText());assertEquals(0,calls.get());
+        assertEquals(1,db.count("SELECT COUNT(*) FROM model_cost_ledger"));assertEquals(0,db.count("SELECT COUNT(*) FROM review_attempts"));
+        var request=db.one("SELECT status,error_code FROM review_requests WHERE contract_id=?",cid);
+        assertEquals("FAILED",request.get("status"));assertEquals("MODEL_DAILY_AMOUNT_BUDGET",request.get("error_code"));
+        assertEquals(0,db.count("SELECT COALESCE(SUM(reserved_tokens),0) FROM model_daily_usage WHERE user_id=2"));
     }
     @Test void failedEvidenceNeverCreatesReportAndRetryNeedsConfirmation()throws Exception{
         long cid=create("虚构正文");badEvidence=true;var r=runReview(cid);assertEquals(422,r.status,r.raw);

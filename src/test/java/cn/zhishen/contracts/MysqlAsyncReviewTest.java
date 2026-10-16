@@ -10,6 +10,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import com.fasterxml.jackson.databind.*;
 import java.net.*;
 import java.net.http.*;
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Destructive fixture reset is guarded to the explicitly selected test schema only. */
 @EnabledIfEnvironmentVariable(named="RUN_MYSQL_TESTS",matches="true")
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"review.async-enabled=true","review.worker-enabled=false","review.provider=http","review.external-enabled=true","review.allow-local-http=true","review.api-key=test-key-not-real","review.model=test-model","review.connect-timeout=100ms","review.deadline=5s","app.demo.enabled=true","app.demo.password=Demo2026!!"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"review.async-enabled=true","review.worker-enabled=false","review.provider=http","review.external-enabled=true","review.allow-local-http=true","review.api-key=test-key-not-real","review.model=test-model","review.connect-timeout=100ms","review.deadline=5s","review.cost-enabled=true","review.input-price-per-million=1","review.output-price-per-million=3","review.daily-amount-limit=0.15","app.demo.enabled=true","app.demo.password=Demo2026!!"})
 class MysqlAsyncReviewTest {
     @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
         String url=System.getenv("TEST_DB_URL");
@@ -94,6 +95,7 @@ class MysqlAsyncReviewTest {
     long queue(long cid)throws Exception {var r=runReview(cid);assertEquals(202,r.status,r.raw);return r.json.path("request_id").asLong();}
     String state(long id)throws Exception {var r=call("GET","/api/review-requests/"+id,null);assertEquals(200,r.status,r.raw);return r.json.path("status").asText();}
     Map<String,Object> usage(){return db.one("SELECT * FROM model_daily_usage WHERE user_id=2 ORDER BY usage_date DESC LIMIT 1");}
+    Map<String,Object> cost(long requestId,int attempt){return db.one("SELECT l.* FROM model_cost_ledger l JOIN review_attempts a ON a.id=l.attempt_id WHERE a.request_id=? AND a.attempt_no=?",requestId,attempt);}
     long value(Map<String,Object> row,String key){return Values.num(row.get(key));}
     Result resolve(HttpClient admin,String token,long id,String resolution)throws Exception {
         return call(admin,token,"POST","/api/review-requests/"+id+"/resolve",Map.of("resolution",resolution,"reason","本地假模型记录已人工核对","billing_acknowledged",true));
@@ -108,6 +110,7 @@ class MysqlAsyncReviewTest {
         assertEquals("SUCCEEDED",state(id));assertEquals(1,calls.get());assertEquals(1,detail(cid).path("reports").size());
         assertEquals(0,value(usage(),"reserved_tokens"));assertEquals(30,value(usage(),"consumed_tokens"));
         assertEquals(1,db.count("SELECT COUNT(*) FROM review_attempts WHERE budget_settled=TRUE"));
+        assertEquals("ESTIMATED",cost(id,1).get("status"));assertEquals("0.00007000",cost(id,1).get("estimated_amount").toString());
         assertEquals(200,runReview(cid).status);assertFalse(jobs.processNext("empty"));assertEquals(1,calls.get());
     }
     @Test void requestVisibilityUsesCurrentContractAccessAndCsrf()throws Exception {
@@ -129,6 +132,21 @@ class MysqlAsyncReviewTest {
             start.countDown();one.get(8,TimeUnit.SECONDS);two.get(8,TimeUnit.SECONDS);
         }
         assertEquals("SUCCEEDED",state(id));assertEquals(1,calls.get());assertEquals(1,db.count("SELECT COUNT(*) FROM review_attempts"));
+    }
+    @Test void concurrentClaimsForSameUserCannotExceedAmountBudget()throws Exception {
+        long firstContract=create("虚".repeat(6000)),secondContract=create("拟".repeat(6000));
+        long first=queue(firstContract);db.update("UPDATE review_requests SET user_id=1 WHERE id=?",first);
+        long second=queue(secondContract);db.update("UPDATE review_requests SET user_id=2 WHERE id=?",first);
+        var release=new CountDownLatch(1);gate.set(release);
+        try(var executor=Executors.newSingleThreadExecutor()) {
+            var pending=executor.submit(()->jobs.processNext("amount-first"));awaitCall();
+            var reserved=new BigDecimal(cost(first,1).get("reserved_amount").toString());
+            assertTrue(reserved.signum()>0);assertTrue(reserved.compareTo(new BigDecimal("0.15"))<0);
+            assertFalse(anotherProcess().processNext("amount-second"));
+            assertEquals("FAILED",state(second));assertEquals("MODEL_DAILY_AMOUNT_BUDGET",db.one("SELECT error_code FROM review_requests WHERE id=?",second).get("error_code"));
+            assertEquals(1,calls.get());assertEquals(1,db.count("SELECT COUNT(*) FROM review_attempts"));assertEquals(1,db.count("SELECT COUNT(*) FROM model_cost_ledger"));
+            release.countDown();pending.get(8,TimeUnit.SECONDS);assertEquals("SUCCEEDED",state(first));
+        } finally {release.countDown();}
     }
     @Test void dailyQuotaFailureDoesNotLeaveQueueBlocked()throws Exception {
         db.update("INSERT INTO model_daily_usage(user_id,usage_date,attempts) VALUES(2,UTC_DATE(),20)");
@@ -167,11 +185,13 @@ class MysqlAsyncReviewTest {
     @Test void invalidOutputKeepsAttemptHistoryAndExplicitRetry()throws Exception {
         long cid=create(),id=queue(cid);invalidJson=true;jobs.processNext("bad-json");assertEquals("FAILED",state(id));
         assertEquals(0,detail(cid).path("reports").size());assertTrue(value(usage(),"uncertain_tokens")>0);
+        assertEquals("UNRESOLVED",cost(id,1).get("status"));assertNull(cost(id,1).get("estimated_amount"));
         assertEquals(409,runReview(cid).status);invalidJson=false;
         var retry=new HashMap<>(consent(cid));retry.put("retry_failed",true);assertEquals(202,call("POST","/api/contracts/"+cid+"/review",retry).status);
         jobs.processNext("retry");assertEquals("SUCCEEDED",state(id));assertEquals(2,calls.get());
         assertEquals(2,db.count("SELECT COUNT(*) FROM review_attempts WHERE request_id=?",id));
         assertEquals(1,db.count("SELECT COUNT(DISTINCT invocation_id) FROM review_attempts WHERE request_id=? AND status='SUCCEEDED'",id));
+        assertEquals("ESTIMATED",cost(id,2).get("status"));
     }
     @Test void timeoutNeedsAdminAcknowledgmentAndCannotFabricateReport()throws Exception {
         long cid=create(),id=queue(cid);delayMs=6000;jobs.processNext("timeout");assertEquals("UNCERTAIN",state(id));
@@ -180,6 +200,7 @@ class MysqlAsyncReviewTest {
         assertEquals(400,call(admin,token,"POST","/api/review-requests/"+id+"/resolve",Map.of("resolution","failed","reason","核对")).status);
         long held=value(usage(),"uncertain_tokens");assertTrue(held>0);assertEquals(200,resolve(admin,token,id,"failed").status);
         assertEquals(held,value(usage(),"uncertain_tokens"));assertEquals(409,resolve(admin,token,id,"failed").status);
+        assertEquals("UNRESOLVED",cost(id,1).get("status"));assertNull(cost(id,1).get("estimated_amount"));
         assertEquals(1,db.count("SELECT COUNT(*) FROM review_attempts WHERE status='UNCERTAIN' AND resolved_by IS NOT NULL"));
         assertEquals(0,detail(cid).path("reports").size());assertEquals(1,calls.get());
     }
@@ -188,15 +209,18 @@ class MysqlAsyncReviewTest {
         try(var executor=Executors.newSingleThreadExecutor()) {
             var pending=executor.submit(()->jobs.processNext("old-worker"));awaitCall();
             long reserved=value(usage(),"reserved_tokens");assertTrue(reserved>4096);
+            assertEquals("RESERVED",cost(id,1).get("status"));
             db.update("UPDATE review_requests SET lease_expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE id=?",id);
             jobs.recoverExpiredLeases();jobs.recoverExpiredLeases();assertEquals("UNCERTAIN",state(id));
             assertEquals(reserved,value(usage(),"uncertain_tokens"));assertEquals(0,value(usage(),"reserved_tokens"));
+            assertEquals("UNRESOLVED",cost(id,1).get("status"));assertNull(cost(id,1).get("estimated_amount"));
             var admin=client();String token=login(admin,"admin");assertEquals(200,resolve(admin,token,id,"failed").status);
             var retry=new HashMap<>(consent(cid));retry.put("retry_failed",true);
             assertEquals(202,call("POST","/api/contracts/"+cid+"/review",retry).status);
             jobs.processNext("new-worker");release.countDown();pending.get(8,TimeUnit.SECONDS);
             assertEquals("SUCCEEDED",state(id));assertEquals(1,detail(cid).path("reports").size());
             assertEquals(reserved,value(usage(),"uncertain_tokens"));assertEquals(30,value(usage(),"consumed_tokens"));assertEquals(0,value(usage(),"reserved_tokens"));
+            assertEquals("ESTIMATED",cost(id,2).get("status"));assertEquals(2,db.count("SELECT COUNT(*) FROM model_cost_ledger"));
         } finally {release.countDown();}
     }
     @Test void settlementUsesOriginalUsageDayNotCurrentDate()throws Exception {
@@ -205,9 +229,11 @@ class MysqlAsyncReviewTest {
             var pending=executor.submit(()->jobs.processNext("midnight"));awaitCall();
             db.update("UPDATE review_attempts SET usage_date=UTC_DATE()-INTERVAL 1 DAY WHERE request_id=?",id);
             db.update("UPDATE model_daily_usage SET usage_date=UTC_DATE()-INTERVAL 1 DAY WHERE user_id=2");
+            db.update("UPDATE model_cost_ledger SET usage_date=UTC_DATE()-INTERVAL 1 DAY WHERE attempt_id=(SELECT id FROM review_attempts WHERE request_id=?)",id);
             release.countDown();pending.get(8,TimeUnit.SECONDS);
             assertEquals("SUCCEEDED",state(id));assertEquals(0,value(usage(),"reserved_tokens"));assertEquals(30,value(usage(),"consumed_tokens"));
             assertEquals(0,db.count("SELECT COUNT(*) FROM model_daily_usage WHERE usage_date=UTC_DATE()"));
+            assertEquals("ESTIMATED",cost(id,1).get("status"));assertEquals(1,db.count("SELECT COUNT(*) FROM model_cost_ledger WHERE usage_date=UTC_DATE()-INTERVAL 1 DAY"));
         } finally {release.countDown();}
     }
     @Test void adminStatusIsReadOnlyAndDoesNotExposeSecretsOrBody()throws Exception {
@@ -271,6 +297,8 @@ class MysqlAsyncReviewTest {
         long id=queue(create());omitUsage=true;jobs.processNext("usage-missing");
         assertEquals("SUCCEEDED",state(id));assertEquals(0,value(usage(),"reserved_tokens"));
         assertEquals(0,value(usage(),"consumed_tokens"));assertTrue(value(usage(),"uncertain_tokens")>4096);
+        var ledger=cost(id,1);assertEquals("UNRESOLVED",ledger.get("status"));assertNull(ledger.get("estimated_amount"));
+        assertTrue(new BigDecimal(ledger.get("reserved_amount").toString()).signum()>0);
     }
     @Test void simultaneousSubmissionsForOneUserOnlyQueueOne()throws Exception {
         long first=create(),second=create();var one=consent(first);var two=consent(second);

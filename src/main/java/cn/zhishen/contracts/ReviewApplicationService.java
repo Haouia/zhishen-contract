@@ -42,6 +42,11 @@ public class ReviewApplicationService {
     }
     private record Prepared(long requestId,long versionId,long userId,String content,String hash,Map<String,Object> reused) {}
     private record Claimed(long requestId,long attemptId,long contractId,long versionId,long userId,String content,String hash) {}
+    private static final class ClaimFailure extends RuntimeException {
+        private final long requestId;
+        private final ApiException error;
+        private ClaimFailure(long requestId,ApiException error) {this.requestId=requestId;this.error=error;}
+    }
 
     public Map<String,Object> review(long cid,Map<String,Object> data,String token,String csrf) {
         boolean async=runtime.asynchronousFor(provider);
@@ -64,7 +69,12 @@ public class ReviewApplicationService {
     public boolean processNext(String workerId) {
         if(!runtime.asynchronousFor(provider) || !slots.tryAcquire()) return false;
         try {
-            Claimed claimed=tx.execute(status->claimNext(workerId));
+            Claimed claimed;
+            try {claimed=tx.execute(status->claimNext(workerId));}
+            catch(ClaimFailure failure) {
+                tx.executeWithoutResult(status->failQueued(failure.requestId,failure.error));
+                return false;
+            }
             if(claimed==null) return false;
             execute(claimed,false);
             return true;
@@ -168,7 +178,7 @@ public class ReviewApplicationService {
         if(row==null) return null;
         long id=num(row.get("id"));
         try { return claimSpecific(id,workerId); }
-        catch(ApiException e) { failQueued(id,e); return null; }
+        catch(ApiException e) { throw new ClaimFailure(id,e); }
     }
     private Claimed claimSpecific(long requestId,String workerId) {
         lockRuntime();

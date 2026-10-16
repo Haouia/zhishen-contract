@@ -1,0 +1,61 @@
+{
+  "date": "2026-10-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "B1 enabled amount-budget verification with local fake HTTP model",
+  "stage_before": "Work package A closed; amount ledger existed but enabled-mode evidence was incomplete",
+  "stage_after": "B1 completed; B2 is next",
+  "source": {
+    "base_commit": "f9815b4f94c2d2bf3c3dfa585111bc93342c1099",
+    "tested_revision": "working-tree changes on the base commit, identified by hashes below",
+    "committed_this_run": false,
+    "pushed_this_run": false
+  },
+  "b1": {
+    "cost_enabled": true,
+    "currency": "CNY",
+    "model_endpoint": "local loopback fake HTTP service",
+    "covered": [
+      "input and output price snapshots",
+      "amount reservation and known-token settlement",
+      "missing usage and post-send failures remain UNRESOLVED with null estimated amount",
+      "amount rejection occurs before a provider request",
+      "rejected asynchronous claims roll back attempt and token reservations",
+      "same-user concurrent claims cannot penetrate the amount limit",
+      "settlement retains the original UTC usage date",
+      "expired worker leases settle amount state once and preserve late-result fencing"
+    ],
+    "defect_fixed": "An async claim caught an amount-budget exception inside the claim transaction, committing a review attempt and token reservation. The claim transaction now rolls back before a separate transaction records the request failure."
+  },
+  "verification": {
+    "focused_command": "mvn -B -Dtest=MysqlAsyncReviewTest,MysqlModelReviewTest test",
+    "focused_tests": 35,
+    "full_command": "mvn -B package with RUN_MYSQL_TESTS=true and TEST_DB_URL restricted to local zhishen_test",
+    "full_tests": 130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "mysql_website_tests": 60,
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "test_schema": "zhishen_test",
+    "demo_schema_reset": false,
+    "demo_schema_modified": false,
+    "applied_migrations_edited": false
+  },
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25439095,
+    "sha256": "e9849ff19623f828ae27dfd58c2c54ab70c6dd28706aef57b567da312e23b5ab"
+  },
+  "source_sha256": {
+    "src/main/java/cn/zhishen/contracts/ReviewApplicationService.java": "9de9cebeba023100d469c61a9892863376497dd83459c0e8ba4450378f7215b2",
+    "src/test/java/cn/zhishen/contracts/MysqlAsyncReviewTest.java": "53cfa0cbe2289b278183b81fdfae86c972adb4de21805ee314ecd063f8a18339",
+    "src/test/java/cn/zhishen/contracts/MysqlModelReviewTest.java": "993d47e2f3ce7efd00f96d6e559f73cbb0dd5ed21be3ce8450f970c800b1aec5"
+  },
+  "external_model_calls": 0,
+  "next": "Start B2 administrator cost-page and manual reconciliation verification."
+}

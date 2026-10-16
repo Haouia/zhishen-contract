@@ -18,3 +18,5 @@ node_modules/
 # Local diagnostics are not source delivery artifacts.
 verification/*.log
 verification/*.txt
+verification/**/*.log
+verification/**/*.txt

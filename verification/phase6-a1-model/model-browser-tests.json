@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-15T09:43:47.102Z",
+  "provider": "local fake HTTP only; no external model",
+  "passed": 13,
+  "results": [
+    {
+      "name": "模型模式登录与外发主机提示",
+      "status": "passed"
+    },
+    {
+      "name": "创建非固定样例的虚构合同",
+      "status": "passed"
+    },
+    {
+      "name": "取消外发确认不请求模型",
+      "status": "passed"
+    },
+    {
+      "name": "异步 202、离开页面与刷新恢复后生成五项报告",
+      "status": "passed"
+    },
+    {
+      "name": "模型报告 JSON 导出与空 sample_id",
+      "status": "passed"
+    },
+    {
+      "name": "历史模拟报告不冒充模型报告",
+      "status": "passed"
+    },
+    {
+      "name": "非法响应呈现失败而非模拟成功",
+      "status": "passed"
+    },
+    {
+      "name": "失败重试同时确认外发和再次调用",
+      "status": "passed"
+    },
+    {
+      "name": "超时显示待核对并禁止盲重试",
+      "status": "passed"
+    },
+    {
+      "name": "刷新恢复等待状态且普通用户不可访问模型管理",
+      "status": "passed"
+    },
+    {
+      "name": "管理员查看流水并核对不确定请求",
+      "status": "passed"
+    },
+    {
+      "name": "管理员健康快照、核对后告警消除及移动端无溢出",
+      "status": "passed"
+    },
+    {
+      "name": "模型模式移动端布局且无脚本或 CSP 异常",
+      "status": "passed"
+    }
+  ],
+  "errors": []
+}

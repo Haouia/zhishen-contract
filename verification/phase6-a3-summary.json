@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "A2 second batch, A3 bulk grants and expiration, and work-package A closeout",
+  "stage_before": "A1 and A2 first batch passed; A2 second batch and A3 remained",
+  "stage_after": "A1, A2, and A3 passed; work-package A closed",
+  "source": {
+    "base_commit": "8b3ffb6ef6c301b9e4bf09f8c0036e916ea35132",
+    "tested_revision": "working-tree changes on the base commit, identified by hashes below",
+    "committed_this_run": false,
+    "pushed_this_run": false,
+    "remote_sha_verified": false
+  },
+  "backend": {
+    "command": "mvn -B package with RUN_MYSQL_TESTS=true and TEST_DB_URL restricted to local zhishen_test",
+    "tests": 128,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "website_tests": 60,
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql"
+  },
+  "browser": {
+    "engine": "Microsoft Edge headless via Playwright",
+    "command": "tests/browser-smoke.cjs",
+    "passed": 35,
+    "errors": [],
+    "evidence": "verification/phase6-a3-smoke/browser-tests.json",
+    "a3_steps": [
+      "case-insensitive duplicate batch input is rejected with recoverable form feedback",
+      "batch grant with an expiry is displayed as expiring rather than permanent",
+      "disabled account, revoked membership, and expired membership have distinct UI states",
+      "member form remains usable at 390px without horizontal overflow"
+    ]
+  },
+  "implemented": [
+    "bulk usernames are non-empty and deduplicated case-insensitively before any grant",
+    "expiration is normalized to stored second precision before lower and 366-day upper-bound validation",
+    "integration tests cover double cancel, double reassign, completion-versus-reassign, invalid and inactive assignees, and admin versus owner task authority",
+    "integration tests prove batch rollback of membership, expiry changes, audit, and notification writes; 1, 20, and 21 account boundaries; idempotence; UTC offsets; and protected read entries"
+  ],
+  "historical_pending_inventory": {
+    "schema": "zhishen_demo",
+    "read_only": true,
+    "flyway_version": "1",
+    "pending_tasks": 1,
+    "prior_status_column_present": false,
+    "task": {
+      "id": 1,
+      "contract_id": 1,
+      "version_id": 1,
+      "contract_status": "in_review",
+      "same_version_reports": 1,
+      "submission_audit_records": 0
+    },
+    "decision": "Do not migrate or backfill automatically. Current initializer order suggests reviewed, but the database lacks task-level evidence; require a backed-up, explicitly approved migration decision."
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "test_schema": "zhishen_test",
+    "demo_schema_reset": false,
+    "demo_schema_modified": false,
+    "applied_migrations_edited": false
+  },
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25438138,
+    "sha256": "b1df37fd7f18c61e97608af3932a359e3e111965c4ed47ece9200436900ee89f"
+  },
+  "source_sha256": {
+    "src/main/java/cn/zhishen/contracts/ContractService.java": "0c205fedd1280d7a64e63d94fc5d7325c254d7b6887330303ddf0e3f64dc79bd",
+    "src/main/resources/static/app.js": "cb576139685a6fccaadb553c122a2ef45f817bfd5512809193306c4cdfd44c98",
+    "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java": "18dff8e450f4d7c72b615babf388d0b66ef5d852f7d0c109ddc45e58f0d64030",
+    "tests/browser-smoke.cjs": "948a9ba0aa7c082935a87c8ea2fffa1d2400533c5e65e4e93c994f0e53f93463"
+  },
+  "external_model_calls": 0,
+  "next": "Start B1 with the local fake HTTP model service and explicit cost-budget enablement; do not migrate zhishen_demo or call a paid model without separate approval."
+}
