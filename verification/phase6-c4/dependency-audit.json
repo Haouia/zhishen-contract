@@ -1,0 +1,1082 @@
+{
+  "generated_at": "2026-10-16T13:08:38.3906153Z",
+  "repository": "D:\\maven\\apache-maven-3.9.14\\mvn_repo",
+  "total": 52,
+  "packaged_count": 46,
+  "missing_license_declarations": [],
+  "dependencies": [
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter-web",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter-web:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "31e44bbb76057ecfda11f27140894edfabf56753e6c814b3a98665c79bdc83e2",
+      "packaged": false
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "e4bc887500cc11df58e8ad97ac675e6b4fee1a065b1738fa6d12d021236f06e5",
+      "packaged": false
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "304ce175de4c22314655a0f1fa5d94d84a70da1f9b9164b98a58b393f9b7aaa9",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-autoconfigure",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-autoconfigure:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "27cf5447f6aca1c35695d53e489dba8aec9a36a1d734dbd47374879ec30089db",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter-logging",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter-logging:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "e70f5c421a78f38c3308b83e4d774e0267314ebe6daa5f6eb3b09480772e4e41",
+      "packaged": false
+    },
+    {
+      "group_id": "ch.qos.logback",
+      "artifact_id": "logback-classic",
+      "version": "1.5.18",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Eclipse Public License - v 1.0",
+          "url": "http://www.eclipse.org/legal/epl-v10.html",
+          "source": "ch.qos.logback:logback-parent:1.5.18"
+        },
+        {
+          "name": "GNU Lesser General Public License",
+          "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+          "source": "ch.qos.logback:logback-parent:1.5.18"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "3e1533d0321f8815eef46750aee0111b41554f9a4644c3c4d2d404744b09f60f",
+      "packaged": true
+    },
+    {
+      "group_id": "ch.qos.logback",
+      "artifact_id": "logback-core",
+      "version": "1.5.18",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Eclipse Public License - v 1.0",
+          "url": "http://www.eclipse.org/legal/epl-v10.html",
+          "source": "ch.qos.logback:logback-parent:1.5.18"
+        },
+        {
+          "name": "GNU Lesser General Public License",
+          "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+          "source": "ch.qos.logback:logback-parent:1.5.18"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "85139e7b57b464f8e5e36326dd81317648bed199ccc4f98cd42585f8d7571027",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.logging.log4j",
+      "artifact_id": "log4j-to-slf4j",
+      "version": "2.24.3",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.logging.log4j:log4j-to-slf4j:2.24.3"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "c7f2b0c612a4eb05b1587d1c880eb4cf5f4f53850676a8ede8da2b8fabb4f73f",
+      "packaged": true
+    },
+    {
+      "group_id": "org.slf4j",
+      "artifact_id": "jul-to-slf4j",
+      "version": "2.0.17",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "MIT",
+          "url": "https://opensource.org/license/mit",
+          "source": "org.slf4j:slf4j-bom:2.0.17"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [],
+      "sha256": "a7afcd23b9cfd1475e55c94f943b808c5922035e7e2c2a5c65a487a4106bc538",
+      "packaged": true
+    },
+    {
+      "group_id": "jakarta.annotation",
+      "artifact_id": "jakarta.annotation-api",
+      "version": "2.1.1",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "EPL 2.0",
+          "url": "http://www.eclipse.org/legal/epl-2.0",
+          "source": "jakarta.annotation:jakarta.annotation-api:2.1.1"
+        },
+        {
+          "name": "GPL2 w/ CPE",
+          "url": "https://www.gnu.org/software/classpath/license.html",
+          "source": "jakarta.annotation:jakarta.annotation-api:2.1.1"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.md"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.md"
+      ],
+      "sha256": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe",
+      "packaged": true
+    },
+    {
+      "group_id": "org.yaml",
+      "artifact_id": "snakeyaml",
+      "version": "2.4",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.yaml:snakeyaml:2.4"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "ef779af5d29a9dde8cc70ce0341f5c6f7735e23edff9685ceaa9d35359b7bb7f",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter-json",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter-json:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "8c2a29b99e0bf83aa5a435e3e14bc22a8b8b57a15af62115d0ad43964974323e",
+      "packaged": false
+    },
+    {
+      "group_id": "com.fasterxml.jackson.core",
+      "artifact_id": "jackson-databind",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson.core:jackson-databind:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "ceda311f476c3b18e1d2b240c94e2dcb9c8d44e70f8afa9facab88bac4ddc03a",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.datatype",
+      "artifact_id": "jackson-datatype-jdk8",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson:jackson-base:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "04f1a3f9da8155995dd00098d6847cdb9b7af67f4a3028c94031eff017c8e3e5",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.module",
+      "artifact_id": "jackson-module-parameter-names",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson:jackson-base:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "a2ad4f099694b4a7a4a9daaf737e6289cd3d310a438460acaa79bbe4d45bb4bb",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter-tomcat",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter-tomcat:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "9b9ef4dc3b3b1d6c9f4c072f135641cad8ab658002d12b2f0f485fab952e5cd3",
+      "packaged": false
+    },
+    {
+      "group_id": "org.apache.tomcat.embed",
+      "artifact_id": "tomcat-embed-core",
+      "version": "10.1.41",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.tomcat.embed:tomcat-embed-core:10.1.41"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "2029f890a2208862cf2c544c695c1cc9378d1adf40ee6ff0764ea6f0e72c38d1",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.tomcat.embed",
+      "artifact_id": "tomcat-embed-el",
+      "version": "10.1.41",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.tomcat.embed:tomcat-embed-el:10.1.41"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "ef010669da3bb78231bda7bf508a5c82922e8c431c50c2aab73a8406795a0249",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.tomcat.embed",
+      "artifact_id": "tomcat-embed-websocket",
+      "version": "10.1.41",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.tomcat.embed:tomcat-embed-websocket:10.1.41"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "7212f466fcb2d22b87e5ea70bdec75ef17bcf20d670464a08d2335681829c3e2",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-web",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-web:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "1acf7461fd4127421fc545c43363f9aae0b0a47ad288ca191b0e9ed0252f1000",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-beans",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-beans:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "c623ab697867d060e29cdae8ac7443fabb63598e33e9596ef0722205ae4e654a",
+      "packaged": true
+    },
+    {
+      "group_id": "io.micrometer",
+      "artifact_id": "micrometer-observation",
+      "version": "1.15.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "io.micrometer:micrometer-observation:1.15.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "866e59794b27f079fd2e4d1fe45e752d266818e6d851b3f3a351153a3f8e281e",
+      "packaged": true
+    },
+    {
+      "group_id": "io.micrometer",
+      "artifact_id": "micrometer-commons",
+      "version": "1.15.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "io.micrometer:micrometer-commons:1.15.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "2a0f029296f28519e0afd3965b4bc26597709babeb07f975d46e57bd0484e825",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-webmvc",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-webmvc:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "50c801768e49fc48c8e92e2d94a803af209ea1f5e3126bd8d7370b5c59b9e71a",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-aop",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-aop:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "64fca3eb272e4fbb604612e1dbb33008d40de96d26655f16a6aadbdd95488643",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-context",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-context:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "50f155f7b2e14b897ff288ff6c8032724317a9156719fc8182cfa4cc8bf5ed93",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-expression",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-expression:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "a13e2957181fdefe47a6c873c3465a76741a70746fa3aff96dd44fc9ce5c06b0",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework.boot",
+      "artifact_id": "spring-boot-starter-jdbc",
+      "version": "3.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework.boot:spring-boot-starter-jdbc:3.5.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "9ac3ae436315066d8907bac8f26ce24399da957e2208a7e7319a167f1535cd39",
+      "packaged": false
+    },
+    {
+      "group_id": "com.zaxxer",
+      "artifact_id": "HikariCP",
+      "version": "6.3.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.zaxxer:HikariCP:6.3.0"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "07c6344059af30a135144209c7c8bd666b8823124422ec859864d209d4ab7ca1",
+      "packaged": true
+    },
+    {
+      "group_id": "org.slf4j",
+      "artifact_id": "slf4j-api",
+      "version": "2.0.17",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "MIT",
+          "url": "https://opensource.org/license/mit",
+          "source": "org.slf4j:slf4j-bom:2.0.17"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [],
+      "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-jdbc",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-jdbc:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "caac5117c00a56c02b37fcb300f5e0206f2b77a2cfce79c8871ea664c2cf594a",
+      "packaged": true
+    },
+    {
+      "group_id": "org.springframework",
+      "artifact_id": "spring-tx",
+      "version": "6.2.7",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "source": "org.springframework:spring-tx:6.2.7"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/license.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/notice.txt"
+      ],
+      "sha256": "58c20096e632333a09d0da33e0c6bf75acbc71c49837ea7d2340663aadf6da25",
+      "packaged": true
+    },
+    {
+      "group_id": "org.flywaydb",
+      "artifact_id": "flyway-core",
+      "version": "11.7.2",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://flywaydb.org/licenses/flyway-oss",
+          "source": "org.flywaydb:flyway-parent:11.7.2"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [],
+      "sha256": "ff01fab3bcfd79e9345df191ecf82cbe1f9f65a757266158bd691564b1c1282c",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.dataformat",
+      "artifact_id": "jackson-dataformat-toml",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson.dataformat:jackson-dataformat-toml:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "e6312d390c6bef67681f8e258f29ced2f3d0fa1d83a72e0bec1513b8c1c4f430",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.core",
+      "artifact_id": "jackson-core",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson.core:jackson-core:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "da8e859bac94874528116a25f20c68560e4287acbf27628711b8a4f96b028430",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.datatype",
+      "artifact_id": "jackson-datatype-jsr310",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson:jackson-base:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "0ee97bf32936349d6a4cf6d8428533bf4a4b5b3e7e55fd9a4f19508ce062a775",
+      "packaged": true
+    },
+    {
+      "group_id": "com.fasterxml.jackson.core",
+      "artifact_id": "jackson-annotations",
+      "version": "2.19.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.fasterxml.jackson.core:jackson-annotations:2.19.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "ead60e9cac0e42b57092b9e2d087ff43536e9477d4486ba393037a8cc156cda7",
+      "packaged": true
+    },
+    {
+      "group_id": "org.flywaydb",
+      "artifact_id": "flyway-mysql",
+      "version": "11.7.2",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://flywaydb.org/licenses/flyway-oss",
+          "source": "org.flywaydb:flyway-parent:11.7.2"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "16b6b74800dfcbae21b7d7539c108ad573ead462840e357fc9ffd9fb7129bdb3",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.poi",
+      "artifact_id": "poi-ooxml",
+      "version": "5.5.1",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.poi:poi-ooxml:5.5.1"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "bd7be2fdfe3fd2c1684fa813351c2798fd636b44f6236e0674500d4f8ff1c2f9",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.poi",
+      "artifact_id": "poi",
+      "version": "5.5.1",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.poi:poi:5.5.1"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "6c52e876ca75775a11b56e4b36a7541f682827f56406725fcd87560b792ee3d8",
+      "packaged": true
+    },
+    {
+      "group_id": "commons-codec",
+      "artifact_id": "commons-codec",
+      "version": "1.18.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:33"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "ba005f304cef92a3dede24a38ad5ac9b8afccf0d8f75839d6c1338634cf7f6e4",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.commons",
+      "artifact_id": "commons-math3",
+      "version": "3.6.1",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:16"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+      "packaged": true
+    },
+    {
+      "group_id": "com.zaxxer",
+      "artifact_id": "SparseBitSet",
+      "version": "1.3",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "com.zaxxer:SparseBitSet:1.3"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "f76b85adb0c00721ae267b7cfde4da7f71d3121cc2160c9fc00c0c89f8c53c8a",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.poi",
+      "artifact_id": "poi-ooxml-lite",
+      "version": "5.5.1",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.poi:poi-ooxml-lite:5.5.1"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "e6e37adeb6d6ee8b40ec491ad955d934d8f99827ab050f105b18286e59b1d9e7",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.xmlbeans",
+      "artifact_id": "xmlbeans",
+      "version": "5.3.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.xmlbeans:xmlbeans:5.3.0"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "6cc69da3b4d35b83c5e477cd4daba204e44109833e34af2b9a8a2c8788289917",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.commons",
+      "artifact_id": "commons-compress",
+      "version": "1.28.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:35"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.commons",
+      "artifact_id": "commons-lang3",
+      "version": "3.17.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:33"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4",
+      "packaged": true
+    },
+    {
+      "group_id": "commons-io",
+      "artifact_id": "commons-io",
+      "version": "2.21.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:35"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "7d643a2afea8b058b762aa6fb90e5b256f6c729739f8b3784c3370ddc609e88d",
+      "packaged": true
+    },
+    {
+      "group_id": "com.github.virtuald",
+      "artifact_id": "curvesapi",
+      "version": "1.08",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "BSD License",
+          "url": "http://opensource.org/licenses/BSD-3-Clause",
+          "source": "com.github.virtuald:curvesapi:1.08"
+        }
+      ],
+      "embedded_license_files": [],
+      "embedded_notice_files": [],
+      "sha256": "ad95b08b8bbf9d7d17e5e00814898fa23324f32bc5b62f1a37801e6a56ce0079",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.logging.log4j",
+      "artifact_id": "log4j-api",
+      "version": "2.24.3",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache.logging.log4j:log4j-api:2.24.3"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE"
+      ],
+      "sha256": "5b4a0a0cd0e751ded431c162442bdbdd53328d1f8bb2bae5fc1bbeee0f66d80f",
+      "packaged": true
+    },
+    {
+      "group_id": "org.apache.commons",
+      "artifact_id": "commons-collections4",
+      "version": "4.5.0",
+      "scope": "compile",
+      "license_declarations": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "source": "org.apache:apache:33"
+        }
+      ],
+      "embedded_license_files": [
+        "META-INF/LICENSE.txt"
+      ],
+      "embedded_notice_files": [
+        "META-INF/NOTICE.txt"
+      ],
+      "sha256": "00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845",
+      "packaged": true
+    },
+    {
+      "group_id": "com.mysql",
+      "artifact_id": "mysql-connector-j",
+      "version": "9.2.0",
+      "scope": "runtime",
+      "license_declarations": [
+        {
+          "name": "The GNU General Public License, v2 with Universal FOSS Exception, v1.0",
+          "url": "",
+          "source": "com.mysql:mysql-connector-j:9.2.0"
+        }
+      ],
+      "embedded_license_files": [
+        "LICENSE"
+      ],
+      "embedded_notice_files": [
+        "com/mysql/cj/protocol/x/Notice.class"
+      ],
+      "sha256": "7e9941bbdcca244d878ea95bfff788fd9ba6a65af757f24be6c632930d61c7ed",
+      "packaged": true
+    }
+  ]
+}

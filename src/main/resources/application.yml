@@ -27,6 +27,11 @@ spring:
       strict-duplicate-detection: true
   mvc:
     log-resolved-exception: false
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+      file-size-threshold: 3MB
 app:
   demo:
     enabled: ${DEMO_ENABLED:false}

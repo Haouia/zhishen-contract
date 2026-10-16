@@ -1,0 +1,58 @@
+{
+  "date": "2026-10-16",
+  "scope": "local C4 pre-release verification on isolated zhishen_test",
+  "release_gate": "FAIL",
+  "database_recovery": {
+    "result": "PASS",
+    "source_tables": 22,
+    "restored_tables": 22,
+    "rows": 1094,
+    "docx_blobs": 2,
+    "docx_blob_sha256_match": true,
+    "flyway_version": 9,
+    "backup_sha256": "3d42efc2e6a38da844e8f4d5637d70a2f3d92eb336258790570e96dbbf54b46d",
+    "evidence": "phase6-c4/backup-restore.json"
+  },
+  "local_load": {
+    "result": "PASS",
+    "read_requests": 400,
+    "read_concurrency": 32,
+    "read_successes": 400,
+    "read_p95_ms": 162.7,
+    "docx_version_concurrency": 12,
+    "docx_version_successes": 1,
+    "version_conflicts": 11,
+    "winning_original_verified": true,
+    "external_model_calls": 0,
+    "evidence": "phase6-c4/load-test.json"
+  },
+  "final_backend_regression": {
+    "result": "PASS",
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "database": "zhishen_test",
+    "evidence": "phase6-c4/backend-regression.json"
+  },
+  "runtime_dependencies": {
+    "reviewed_coordinates": 52,
+    "packaged_binaries": 46,
+    "license_declarations_found": 52,
+    "packaged_binaries_with_embedded_license": 39,
+    "packaged_binaries_with_embedded_notice": 36,
+    "osv_affected_packages": 11,
+    "osv_package_advisory_matches": 68,
+    "osv_unique_advisories_by_severity": {
+      "CRITICAL": 8,
+      "HIGH": 24,
+      "MODERATE": 27,
+      "LOW": 9
+    },
+    "result": "FAIL",
+    "reason": "Known advisories match shipped component versions; applicability and upgrade acceptance remain open. Third-party license/NOTICE distribution bundle has not been assembled.",
+    "evidence": ["phase6-c4/dependency-audit.json", "phase6-c4/osv-scan.json", "phase6-c4/osv-advisories.json"]
+  },
+  "data_boundary": "zhishen_demo was not migrated or modified; no real model call or public deployment",
+  "conclusion": "C4 validation performed; release blocked by dependency security and distribution-license work"
+}

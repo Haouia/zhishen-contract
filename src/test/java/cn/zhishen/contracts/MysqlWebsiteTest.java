@@ -13,6 +13,9 @@ import java.net.http.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Destructive fixture reset is guarded to the explicitly selected test schema only. */
@@ -39,6 +42,31 @@ class MysqlWebsiteTest {
         var h=new HashMap<String,String>();h.put("Content-Type","application/json");if(token!=null)h.put("X-CSRF-Token",token);return raw(c,method,path,data==null?null:mapper.writeValueAsString(data),h);
     }
     Result call(String method,String path,Object data)throws Exception{return call(owner,csrf,method,path,data);}
+    byte[] docx(String content)throws Exception {
+        try(var doc=new XWPFDocument();var out=new ByteArrayOutputStream()) {
+            doc.createParagraph().createRun().setText(content);doc.write(out);return out.toByteArray();
+        }
+    }
+    Result multipart(HttpClient client,String token,String path,byte[] file,String filename,String mime,Map<String,String> fields)throws Exception {
+        String boundary="----zhishen-docx-test";var out=new ByteArrayOutputStream();
+        for(var field:fields.entrySet()) {
+            out.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+field.getKey()+"\"\r\n\r\n"+field.getValue()+"\r\n").getBytes(StandardCharsets.UTF_8));
+        }
+        out.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\""+filename+"\"\r\nContent-Type: "+mime+"\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+        out.write(file);out.write(("\r\n--"+boundary+"--\r\n").getBytes(StandardCharsets.UTF_8));
+        var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+path)).timeout(Duration.ofSeconds(20))
+                .header("Content-Type","multipart/form-data; boundary="+boundary);
+        if(token!=null)request.header("X-CSRF-Token",token);
+        var response=client.send(request.POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray())).build(),HttpResponse.BodyHandlers.ofString());
+        JsonNode node;try{node=mapper.readTree(response.body());}catch(Exception e){node=mapper.createObjectNode();}
+        return new Result(response.statusCode(),node,response.body(),response.headers());
+    }
+    Result multipart(String path,byte[] file,Map<String,String> fields)throws Exception {
+        return multipart(owner,csrf,path,file,"虚构合同.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document",fields);
+    }
+    HttpResponse<byte[]> source(HttpClient client,String path)throws Exception {
+        return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+path)).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
+    }
     String login(HttpClient c,String username)throws Exception {var r=call(c,null,"POST","/api/login",Map.of("username",username,"password","Demo2026!!"));assertEquals(200,r.status,r.raw);return r.json.path("csrf").asText();}
     @BeforeEach void reset()throws Exception {
         assertEquals("zhishen_test",db.one("SELECT DATABASE() name").get("name"));
@@ -54,10 +82,133 @@ class MysqlWebsiteTest {
     JsonNode detail(long cid)throws Exception {var r=call("GET","/api/contracts/"+cid,null);assertEquals(200,r.status,r.raw);return r.json;}
     @Test void loginCookieAndBootstrap()throws Exception {var c=client();var r=call(c,null,"POST","/api/login",Map.of("username","demo","password","Demo2026!!"));assertTrue(r.headers.firstValue("set-cookie").orElse("").contains("HttpOnly"));assertTrue(r.headers.firstValue("set-cookie").orElse("").contains("SameSite=Strict"));var b=call("GET","/api/bootstrap",null);assertEquals(4,b.json.path("contracts").size());assertEquals(3,b.json.path("reports").size());assertFalse(b.raw.contains("password"));}
     @Test void unauthenticatedAndCsrfAreRejected()throws Exception {assertEquals(401,call(client(),null,"GET","/api/bootstrap",null).status);assertEquals(403,call(owner,null,"POST","/api/projects",Map.of("name","test")).status);}
+    @Test void docxPreviewCommitVersionAndSourceAreBoundTogether()throws Exception {
+        byte[] first=docx("虚构合同第一版：付款时间为验收后十日");
+        var preview=multipart("/api/docx/preview",first,Map.of());assertEquals(200,preview.status,preview.raw);
+        assertEquals("虚构合同第一版：付款时间为验收后十日",preview.json.path("content").asText());
+        long before=db.count("SELECT COUNT(*) FROM contracts");
+        var mismatch=multipart("/api/docx/contracts",first,Map.of("sha256","0".repeat(64),"title","虚构 DOCX 合同","category","技术服务"));
+        assertEquals(409,mismatch.status,mismatch.raw);assertEquals(before,db.count("SELECT COUNT(*) FROM contracts"));
+        var created=multipart("/api/docx/contracts",first,Map.of("sha256",preview.json.path("sha256").asText(),"title","虚构 DOCX 合同","category","技术服务"));
+        assertEquals(200,created.status,created.raw);long cid=created.json.path("id").asLong();
+        var detail=detail(cid);long firstId=detail.path("versions").get(0).path("id").asLong();
+        assertEquals(1,detail.path("source_files").size());assertEquals(firstId,detail.path("source_files").get(0).path("version_id").asLong());
+        assertEquals(detail.path("versions").get(0).path("content").asText(),preview.json.path("content").asText());
+        String firstPath="/api/docx/contracts/"+cid+"/versions/"+firstId+"/source";
+        var firstDownload=source(owner,firstPath);assertEquals(200,firstDownload.statusCode());assertArrayEquals(first,firstDownload.body());
+        assertTrue(firstDownload.headers().firstValue("content-disposition").orElse("").startsWith("attachment;"));
+        byte[] second=docx("虚构合同第二版：付款时间为验收后二十日");
+        var next=multipart("/api/docx/preview",second,Map.of("contract_id",String.valueOf(cid)));
+        assertEquals(200,next.status,next.raw);assertEquals(firstId,next.json.path("base_version_id").asLong());
+        String path="/api/docx/contracts/"+cid+"/versions";
+        var stale=multipart(path,second,Map.of("sha256",next.json.path("sha256").asText(),"base_version_id","999999","note","过期预览"));
+        assertEquals(409,stale.status,stale.raw);assertEquals(1,db.count("SELECT COUNT(*) FROM versions WHERE contract_id=?",cid));
+        var saved=multipart(path,second,Map.of("sha256",next.json.path("sha256").asText(),"base_version_id",String.valueOf(firstId),"note","DOCX 更新"));
+        assertEquals(200,saved.status,saved.raw);detail=detail(cid);long secondId=detail.path("versions").get(0).path("id").asLong();
+        assertEquals(2,detail.path("source_files").size());assertArrayEquals(first,source(owner,firstPath).body());
+        assertArrayEquals(second,source(owner,"/api/docx/contracts/"+cid+"/versions/"+secondId+"/source").body());
+        assertEquals(409,multipart(path,second,Map.of("sha256",next.json.path("sha256").asText(),"base_version_id",String.valueOf(firstId),"note","重复" )).status);
+        assertEquals(2,db.count("SELECT COUNT(*) FROM contract_files WHERE contract_id=?",cid));
+        assertEquals(200,call("DELETE","/api/contracts/"+cid,Map.of()).status);
+        assertEquals(0,db.count("SELECT COUNT(*) FROM contract_files WHERE contract_id=?",cid));
+    }
+    @Test void docxAuthRevocationAndInvalidFilesLeaveNoRows()throws Exception {
+        byte[] file=docx("虚构文本");long before=db.count("SELECT COUNT(*) FROM contract_files");
+        assertEquals(403,multipart(owner,null,"/api/docx/preview",file,"虚构合同.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document",Map.of()).status);
+        assertEquals(400,raw(owner,"POST","/api/docx/preview","--missing--\r\n",Map.of("Content-Type","multipart/form-data; boundary=missing","X-CSRF-Token",csrf)).status);
+        assertEquals(415,multipart(owner,csrf,"/api/docx/preview",file,"虚构合同.docx","text/plain",Map.of()).status);
+        assertEquals(422,multipart("/api/docx/preview","not a zip".getBytes(StandardCharsets.UTF_8),Map.of()).status);
+        assertEquals(413,multipart("/api/docx/preview",new byte[2097153],Map.of()).status);
+        assertEquals(before,db.count("SELECT COUNT(*) FROM contract_files"));
+        var preview=multipart("/api/docx/preview",file,Map.of());
+        var reviewer=client();String reviewerCsrf=login(reviewer,"reviewer");
+        assertEquals(403,multipart(reviewer,reviewerCsrf,"/api/docx/preview",file,"虚构合同.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document",Map.of()).status);
+        var created=multipart("/api/docx/contracts",file,Map.of("sha256",preview.json.path("sha256").asText(),"title","撤权测试合同","category","其他"));
+        assertEquals(200,created.status,created.raw);long cid=created.json.path("id").asLong();long vid=detail(cid).path("versions").get(0).path("id").asLong();
+        String path="/api/docx/contracts/"+cid+"/versions/"+vid+"/source";
+        assertEquals(404,source(reviewer,path).statusCode());
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/members",Map.of("username","reviewer")).status);
+        assertArrayEquals(file,source(reviewer,path).body());
+        long reviewerId=db.one("SELECT id FROM users WHERE username='reviewer'").get("id") instanceof Number n?n.longValue():0;
+        assertEquals(200,call("DELETE","/api/contracts/"+cid+"/members/"+reviewerId,Map.of()).status);
+        assertEquals(404,source(reviewer,path).statusCode());
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/members",Map.of("username","reviewer","expires_at",Instant.now().plusSeconds(3600).toString())).status);
+        assertEquals(200,source(reviewer,path).statusCode());
+        db.update("UPDATE contract_members SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 SECOND WHERE contract_id=?",cid);
+        assertEquals(404,source(reviewer,path).statusCode());
+        var task=call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","DOCX 临时复核","assignee_id",reviewerId,"due_date",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString()));
+        assertEquals(200,task.status,task.raw);assertEquals(200,source(reviewer,path).statusCode());
+        long taskId=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        assertEquals(200,call("POST","/api/tasks/"+taskId+"/cancel",Map.of("reason","DOCX 下载撤权验证")).status);
+        assertEquals(404,source(reviewer,path).statusCode());
+    }
+    @Test void concurrentDocxVersionUploadsCommitOnlyOneSource()throws Exception {
+        long cid=create("虚构初始正文");long base=detail(cid).path("versions").get(0).path("id").asLong();
+        byte[] file=docx("虚构并发 DOCX 新正文");
+        var preview=multipart("/api/docx/preview",file,Map.of("contract_id",String.valueOf(cid)));
+        assertEquals(200,preview.status,preview.raw);
+        String path="/api/docx/contracts/"+cid+"/versions";
+        var fields=Map.of("sha256",preview.json.path("sha256").asText(),"base_version_id",String.valueOf(base),"note","并发导入");
+        var results=race(()->multipart(path,file,fields),()->multipart(path,file,fields));
+        assertEquals(1,results.stream().filter(r->r.status==200).count());
+        assertEquals(1,results.stream().filter(r->r.status==409).count());
+        assertEquals(2,db.count("SELECT COUNT(*) FROM versions WHERE contract_id=?",cid));
+        assertEquals(1,db.count("SELECT COUNT(*) FROM contract_files WHERE contract_id=?",cid));
+    }
     @Test void hostileOriginIsRejected()throws Exception {assertEquals(403,raw(owner,"GET","/api/bootstrap",null,Map.of("Origin","https://evil.example")).status);}
     @Test void staticHeadersAndPathWhitelist()throws Exception {var r=raw(client(),"GET","/",null,Map.of());assertEquals(200,r.status);assertTrue(r.headers.firstValue("content-security-policy").orElse("").contains("script-src 'self'"));assertEquals(404,raw(client(),"GET","/application.yml",null,Map.of()).status);}
     @Test void invalidJsonTypesDuplicatesAndSize()throws Exception {for(String body:List.of("[]","{broken","{\"a\":1,\"a\":2}","{} {}"))assertEquals(400,raw(client(),"POST","/api/login",body,Map.of("Content-Type","application/json")).status);assertEquals(415,raw(client(),"POST","/api/login","{}",Map.of("Content-Type","text/plain")).status);assertEquals(413,raw(client(),"POST","/api/login","x".repeat(65537),Map.of("Content-Type","application/json")).status);}
     @Test void membersCannotUseAdminRoutes()throws Exception {assertEquals(403,call("GET","/api/users",null).status);assertEquals(403,call("GET","/api/audit",null).status);}
+    @Test void modelCostRoutesRequireAdminAndCsrf()throws Exception {
+        costLedger(910001,"UNRESOLVED");
+        assertEquals(403,call("GET","/api/admin/model-costs",null).status);
+        assertEquals(403,call("POST","/api/admin/model-costs/910001/reconcile",Map.of("reference","INV-1","amount","1.00","reason","人工核对")).status);
+        var admin=client();String token=login(admin,"admin");
+        assertEquals(403,call(admin,null,"POST","/api/admin/model-costs/910001/reconcile",Map.of("reference","INV-1","amount","1.00","reason","人工核对")).status);
+        var summary=call(admin,token,"GET","/api/admin/model-costs",null);
+        assertEquals(200,summary.status,summary.raw);assertEquals(1,summary.json.path("ledger").size());assertEquals(1,summary.json.path("days").get(0).path("unresolved").asInt());
+    }
+    @Test void reconciliationValidatesDecimalAndReferenceBoundaries()throws Exception {
+        costLedger(910002,"ESTIMATED");var admin=client();String token=login(admin,"admin");String path="/api/admin/model-costs/910002/reconcile";
+        for(Object amount:List.of(-1,1,"-1","1e2",".1","1.","0.000000001","1000000.00000001","9999999"))
+            assertEquals(400,call(admin,token,"POST",path,Map.of("reference","INV-BOUNDARY","amount",amount,"reason","边界核对")).status,String.valueOf(amount));
+        assertEquals(400,call(admin,token,"POST",path,Map.of("reference","账单 1","amount","1.00","reason","边界核对")).status);
+        assertEquals(0,db.count("SELECT COUNT(*) FROM model_bill_records"));assertEquals("ESTIMATED",db.one("SELECT status FROM model_cost_ledger WHERE attempt_id=910002").get("status"));
+        assertEquals(200,call(admin,token,"POST",path,Map.of("reference","INV-BOUNDARY","amount","1000000.00000000","reason","边界核对")).status);
+        assertEquals("1000000.00000000",db.one("SELECT actual_amount FROM model_cost_ledger WHERE attempt_id=910002").get("actual_amount").toString());
+    }
+    @Test void identicalReconciliationIsIdempotentAndDifferentContentCannotOverwrite()throws Exception {
+        costLedger(910003,"ESTIMATED");var admin=client();String token=login(admin,"admin");String path="/api/admin/model-costs/910003/reconcile";
+        var payload=Map.of("reference","INV-IDEMPOTENT","amount","12.34000000","reason","人工核对虚构账单");
+        assertEquals(200,call(admin,token,"POST",path,payload).status);assertEquals(200,call(admin,token,"POST",path,payload).status);
+        for(var changed:List.of(
+            Map.of("reference","INV-CHANGED","amount","12.34000000","reason","人工核对虚构账单"),
+            Map.of("reference","INV-IDEMPOTENT","amount","12.34000001","reason","人工核对虚构账单"),
+            Map.of("reference","INV-IDEMPOTENT","amount","12.34000000","reason","不同说明")))
+            assertEquals(409,call(admin,token,"POST",path,changed).status);
+        assertEquals(1,db.count("SELECT COUNT(*) FROM model_bill_records WHERE attempt_id=910003"));assertEquals(1,db.count("SELECT COUNT(*) FROM audit WHERE action='核对模型账单' AND target='910003'"));
+        var row=db.one("SELECT status,actual_amount FROM model_cost_ledger WHERE attempt_id=910003");assertEquals("RECONCILED",row.get("status"));assertEquals("12.34000000",row.get("actual_amount").toString());
+    }
+    @Test void reconciliationRejectsReservedMissingAndReusedReferences()throws Exception {
+        costLedger(910004,"RESERVED");costLedger(910005,"ESTIMATED");costLedger(910006,"UNRESOLVED");var admin=client();String token=login(admin,"admin");
+        var payload=Map.of("reference","INV-UNIQUE","amount","2.00","reason","人工核对");
+        assertEquals(409,call(admin,token,"POST","/api/admin/model-costs/910004/reconcile",payload).status);
+        assertEquals(404,call(admin,token,"POST","/api/admin/model-costs/999999/reconcile",payload).status);
+        assertEquals(200,call(admin,token,"POST","/api/admin/model-costs/910005/reconcile",payload).status);
+        assertEquals(409,call(admin,token,"POST","/api/admin/model-costs/910006/reconcile",payload).status);
+        assertEquals("UNRESOLVED",db.one("SELECT status FROM model_cost_ledger WHERE attempt_id=910006").get("status"));
+    }
+    @Test void concurrentReconciliationPreservesUniqueReferenceAndIdempotency()throws Exception {
+        for(long aid=910007;aid<=910009;aid++)costLedger(aid,"ESTIMATED");var admin=client();String token=login(admin,"admin");
+        var shared=Map.of("reference","INV-RACE","amount","3.00","reason","并发账单号核对");
+        var uniqueRace=race(()->call(admin,token,"POST","/api/admin/model-costs/910007/reconcile",shared),()->call(admin,token,"POST","/api/admin/model-costs/910008/reconcile",shared));
+        assertEquals(1,uniqueRace.stream().filter(result->result.status==200).count());assertEquals(1,uniqueRace.stream().filter(result->result.status==409).count());
+        assertTrue(uniqueRace.stream().filter(result->result.status==409).allMatch(result->!result.raw.toLowerCase(Locale.ROOT).contains("sql")),uniqueRace.toString());
+        var identical=Map.of("reference","INV-SAME-REQUEST","amount","4.00","reason","相同请求核对");
+        var sameRace=race(()->call(admin,token,"POST","/api/admin/model-costs/910009/reconcile",identical),()->call(admin,token,"POST","/api/admin/model-costs/910009/reconcile",identical));
+        assertTrue(sameRace.stream().allMatch(result->result.status==200),sameRace.toString());assertEquals(2,db.count("SELECT COUNT(*) FROM model_bill_records"));
+        assertEquals(1,db.count("SELECT COUNT(*) FROM model_bill_records WHERE attempt_id=910009"));assertEquals(1,db.count("SELECT COUNT(*) FROM audit WHERE action='核对模型账单' AND target='910009'"));
+    }
     @Test void reviewerIsObjectScoped()throws Exception {var c=client();String s=login(c,"reviewer");var b=call(c,s,"GET","/api/bootstrap",null);assertEquals(1,b.json.path("contracts").size());assertEquals(404,call(c,s,"GET","/api/contracts/3",null).status);assertEquals(403,call(c,s,"POST","/api/contracts",Map.of()).status);assertEquals(404,call(c,s,"DELETE","/api/contracts/1",null).status);}
     @Test void projectCrudAndOwnership()throws Exception {long pid=call("POST","/api/projects",Map.of("name","测试项目")).json.path("id").asLong();assertEquals(200,call("PATCH","/api/projects/"+pid,Map.of("name","修改项目","description","说明")).status);var r=client();String s=login(r,"reviewer");assertEquals(404,call(r,s,"DELETE","/api/projects/"+pid,null).status);assertEquals(200,call("DELETE","/api/projects/"+pid,null).status);assertEquals(409,call("DELETE","/api/projects/1",null).status);}
     @Test void metadataKeepsVersionAndReports()throws Exception {long cid=create();call("POST","/api/contracts/"+cid+"/review",Map.of());var before=detail(cid);var d=new HashMap<String,Object>(Map.of("title","新标题","category","其他","counterparty","虚构方"));d.put("project_id",null);assertEquals(200,call("PATCH","/api/contracts/"+cid+"/metadata",d).status);var after=detail(cid);assertEquals(before.path("versions"),after.path("versions"));assertEquals(before.path("reports"),after.path("reports"));assertEquals("新标题",after.path("contract").path("title").asText());}
@@ -100,6 +251,11 @@ class MysqlWebsiteTest {
     }
     boolean hasId(JsonNode rows,String field,long id){for(var row:rows)if(row.path(field).asLong()==id)return true;return false;}
     long addUser(String username,String role){return db.insert("INSERT INTO users(username,name,password,role,created_at) VALUES(?,?,?,?,?)",username,username,Values.password("Demo2026!!"),role,Db.now());}
+    void costLedger(long aid,String status){
+        Object estimate=Set.of("ESTIMATED","RECONCILED").contains(status)?new java.math.BigDecimal("1.25000000"):null;
+        Object actual="RECONCILED".equals(status)?new java.math.BigDecimal("1.50000000"):null;
+        db.update("INSERT INTO model_cost_ledger(attempt_id,user_id,usage_date,input_price,output_price,reserved_amount,estimated_amount,actual_amount,status,created_at,updated_at) VALUES(?,2,UTC_DATE(),1,2,1.00000000,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())",aid,estimate,actual,status);
+    }
     List<Result> race(Callable<Result> first,Callable<Result> second)throws Exception {
         var ready=new CountDownLatch(2);var start=new CountDownLatch(1);
         Callable<Result> a=()->{ready.countDown();assertTrue(start.await(10,TimeUnit.SECONDS));return first.call();};

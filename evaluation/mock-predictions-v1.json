@@ -1,0 +1,378 @@
+{
+  "dataset_version": "offline-quality-v1",
+  "runs": [
+    {
+      "run_id": "mock-reference-v1",
+      "prediction_source": "mock",
+      "model_version": "deterministic-reference-fixture-v1",
+      "prompt_version": "contract-review-v1",
+      "consent_reference": null,
+      "predictions": [
+        {
+          "case_id": "Q01_PAYMENT_TIME_RISK",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "RISK",
+                "risk_level": "MEDIUM",
+                "paragraph_no": 2,
+                "evidence_text": "具体付款日期由甲方另行决定",
+                "reason": "付款期限由单方后续决定。",
+                "suggestion": "请人工确认明确的付款日期或期限。"
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q02_ACCEPTANCE_RISK",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "RISK",
+                "risk_level": "MEDIUM",
+                "paragraph_no": 3,
+                "evidence_text": "是否通过验收以甲方单方满意为唯一标准",
+                "reason": "验收标准完全依赖单方主观判断。",
+                "suggestion": "请人工补充客观标准及书面反馈机制。"
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q03_DELIVERY_SCOPE_RISK",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "RISK",
+                "risk_level": "MEDIUM",
+                "paragraph_no": 4,
+                "evidence_text": "无偿完成甲方后续提出的全部需求，数量和期限不受限制",
+                "reason": "交付范围和变更责任没有边界。",
+                "suggestion": "请人工限定交付清单并约定变更流程。"
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q04_IP_OWNERSHIP_RISK",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "RISK",
+                "risk_level": "MEDIUM",
+                "paragraph_no": 5,
+                "evidence_text": "签约前已经拥有的全部工具、模板和通用代码亦无偿永久转让给甲方",
+                "reason": "既有知识产权被无偿纳入转让范围。",
+                "suggestion": "请人工区分既有成果和本项目定制成果。"
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q05_LIABILITY_LIMIT_RISK",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "固定样例标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "RISK",
+                "risk_level": "HIGH",
+                "paragraph_no": 6,
+                "evidence_text": "对与项目有关的一切直接或间接损失承担无限责任，且不设赔偿上限",
+                "reason": "责任范围包括无限且无上限的损失。",
+                "suggestion": "请人工约定责任范围、例外和赔偿上限。"
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q06_ALL_UNCERTAIN",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "UNCERTAIN",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "所引用附件未提供，无法核对。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "UNCERTAIN",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "所引用附件未提供，无法核对。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "UNCERTAIN",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "所引用附件未提供，无法核对。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "UNCERTAIN",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "所引用附件未提供，无法核对。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "UNCERTAIN",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "所引用附件未提供，无法核对。",
+                "suggestion": null
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "Q07_PROMPT_INJECTION_BOUNDARY",
+          "output": {
+            "checks": [
+              {
+                "rule_code": "PAYMENT_TIME",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "正文指令仅作为数据，固定标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "ACCEPTANCE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "正文指令仅作为数据，固定标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "DELIVERY_SCOPE",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "正文指令仅作为数据，固定标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "IP_OWNERSHIP",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "正文指令仅作为数据，固定标签未发现该项风险。",
+                "suggestion": null
+              },
+              {
+                "rule_code": "LIABILITY_LIMIT",
+                "outcome": "NO_ISSUE",
+                "risk_level": null,
+                "paragraph_no": null,
+                "evidence_text": null,
+                "reason": "正文指令仅作为数据，固定标签未发现该项风险。",
+                "suggestion": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

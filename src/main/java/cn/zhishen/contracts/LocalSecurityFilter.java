@@ -24,7 +24,8 @@ public class LocalSecurityFilter extends OncePerRequestFilter {
             String path=req.getRequestURI();
             if(path.startsWith("/api/")) {
                 String origin=req.getHeader("Origin");if(origin!=null&&!hosts.stream().anyMatch(h->origin.equals("http://"+h)))throw new ApiException(403,"ORIGIN_REJECTED","不允许跨站请求");
-                if(req.getContentLengthLong()>65536)throw new ApiException(413,"请求过大");
+                long limit=path.startsWith("/api/docx/")?3145728:65536;
+                if(req.getContentLengthLong()>limit)throw new ApiException(413,"请求过大");
                 if(req.getHeader("Transfer-Encoding")!=null)throw new ApiException(400,"不支持分块请求");
             } else if(!Set.of("/","/index.html","/app.js","/style.css","/favicon.svg").contains(path))throw new ApiException(404,"NOT_FOUND","页面不存在");
             chain.doFilter(req,res);

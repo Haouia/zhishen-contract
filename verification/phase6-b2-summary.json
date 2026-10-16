@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-16",
+  "timezone": "Asia/Shanghai",
+  "scope": "B2 administrator cost page and immutable manual reconciliation",
+  "stage_before": "B1 completed; B2 implementation existed without dedicated acceptance evidence",
+  "stage_after": "B2 completed; simplified offline B3 is next",
+  "source": {
+    "base_commit": "2e8c307",
+    "tested_revision": "working-tree changes on the base commit, identified by hashes below",
+    "committed_this_run": false,
+    "pushed_this_run": false
+  },
+  "b2": {
+    "incremental_tests": 5,
+    "covered": [
+      "administrator-only read and write with CSRF enforcement",
+      "decimal amount string, nonnegative upper bound, and eight-decimal precision",
+      "globally unique supplier reference",
+      "identical request idempotency and conflicting content rejection",
+      "immutable reconciled records",
+      "RESERVED and missing-ledger rejection",
+      "concurrent shared-reference uniqueness and concurrent identical-request idempotency",
+      "UTC daily totals with unresolved-count and partial-total warnings",
+      "RESERVED, ESTIMATED, UNRESOLVED, and RECONCILED page states"
+    ]
+  },
+  "verification": {
+    "focused_command": "mvn -B -Dtest=MysqlWebsiteTest test",
+    "focused_tests": 65,
+    "full_command": "mvn -B package with RUN_MYSQL_TESTS=true and TEST_DB_URL restricted to local zhishen_test",
+    "full_tests": 135,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "mysql_website_tests": 65,
+    "browser_command": "node tests/browser-costs.cjs",
+    "browser_tests": 4,
+    "browser_errors": 0,
+    "browser_evidence": "verification/phase6-b2/",
+    "validated_migrations": 8,
+    "latest_migration": "V8__model_cost_ledger.sql"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "test_schema": "zhishen_test",
+    "demo_schema_reset": false,
+    "demo_schema_modified": false,
+    "applied_migrations_edited": false
+  },
+  "artifact": {
+    "path": "target/contract-site-6.0.0.jar",
+    "bytes": 25439319,
+    "sha256": "ff843583b6ee0490611235951ad4bc656432aaea408a89f2bad6649f2730591f"
+  },
+  "source_sha256": {
+    "src/main/resources/static/app.js": "fe471568d3c91ac13127df0125fae02a3637cf2878571a47f44595143d2f72ed",
+    "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java": "ddfea18ab2ec2b183e1919863b1a30b7f6492f2b6cfab820101a99deed7959b7",
+    "tests/browser-costs.cjs": "27b9f2f02b94b4b5f4d6d18e48103a4e178bbc69d28b48b6802013bfcf04b1c0"
+  },
+  "external_model_calls": 0,
+  "next": "Implement simplified B3 with a fictional local dataset and offline deterministic metrics; do not call a real model by default."
+}

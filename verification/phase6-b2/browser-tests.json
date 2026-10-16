@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-16T02:27:40.982Z",
+  "scope": "B2 administrator cost page and manual reconciliation",
+  "passed": 4,
+  "results": [
+    {
+      "name": "普通用户看不到且不能打开费用管理页",
+      "status": "passed"
+    },
+    {
+      "name": "管理员费用页区分四种状态与未知日汇总",
+      "status": "passed"
+    },
+    {
+      "name": "人工核对弹窗提交后刷新为不可覆盖记录",
+      "status": "passed"
+    },
+    {
+      "name": "刷新保持核对状态且移动端无横向溢出",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "database": "zhishen_test",
+  "external_model_calls": 0
+}

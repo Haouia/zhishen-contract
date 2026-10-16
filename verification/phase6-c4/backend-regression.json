@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-16",
+  "command": "mvn -q test",
+  "database": "zhishen_test",
+  "reports": 11,
+  "tests": 145,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "result": "PASS",
+  "source": "target/surefire-reports/TEST-*.xml"
+}

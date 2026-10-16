@@ -10,8 +10,9 @@
 |---|---|
 | 后端 | Java 21、Spring Boot 3.5.0、Spring MVC |
 | 数据访问 | Spring JDBC / JdbcTemplate、HikariCP、事务及行锁 |
-| 数据库 | MySQL、InnoDB、utf8mb4；Flyway V1–V8：建表、模型来源、异步队列、用量结算、Worker 健康、合同成员、协作有效期、金额账本 |
+| 数据库 | MySQL、InnoDB、utf8mb4；Flyway V1–V9：原有业务表、金额账本及按版本私有保存的 DOCX 原件 |
 | 前端 | HTML/CSS/JavaScript，由 Spring Boot 同源托管 |
+| DOCX 导入 | Apache POI `poi-ooxml:5.5.1`（Apache 2.0），仅提取正文段落与表格文字 |
 | 可选辅助 | Python 标准库客户端，经 HTTP 调 Java 接口，不访问数据库 |
 | 测试 | JUnit 5、真实 MySQL HTTP 集成测试、Playwright 浏览器流程 |
 
@@ -106,12 +107,16 @@ $env:SERVER_PORT='8086'
 
 1. demo 登录，浏览工作台、合同列表和项目。
 2. 模板中心选 A，创建合同并生成模拟报告，定位原文段落。
-3. 新建版本，切换到 F；对比历史版本与对应报告。
+3. 新建版本，切换到 F；对比历史版本与对应报告。也可上传虚构 DOCX，核对预览后保存，并在版本历史下载对应原件。
 4. 提交人工复核，指定 reviewer；用另一浏览器会话处理通过/退回。
 5. demo 刷新查看通知；导出报告，归档、恢复。合同详情的“合同成员”可授权 reviewer 持续协作；撤销后新查询拒绝访问。未显式授权时，复核完成即收回临时读取权限。
 6. admin 管理成员、查看操作记录；模型模式下进入“模型运行状态”查看队列、用量和核对异常。
 
 默认 `REVIEW_PROVIDER=mock`，仅对 A–H 固定虚构样例生成模拟报告，未知正文仍可保存和人工复核。
+
+DOCX 入口仅接受最多 2 MiB 的 `.docx`，请求上限 3 MiB；ZIP 条目、解压总量、压缩率和提取后正文另有限额。预览不入库，确认时重新上传并核对文件 SHA-256；原件与版本在同一事务保存，删除合同会删除在线原件。TXT 和手动录入保持原样。图片、批注、修订、宏、外部资源、复杂版式、DOC／DOCM、PDF／OCR 不支持；请只使用虚构或充分脱敏内容。5 秒是解析响应目标，**不是恶意文件的硬超时保证**。`zhishen_demo` 仍未执行 V9，启动新 JAR 前须按 [C 阶段数据门禁](docs/12-项目检阅与后续实施计划.md) 单独备份并确认。
+
+2026-10-16 C4 上线前验证：独立测试库含 DOCX 原件的备份恢复、32 路并发读取与 12 路同版本上传竞争已通过；运行依赖的 OSV 公告匹配及第三方 LICENSE／NOTICE 分发材料仍阻断正式发布。详见 [C4 验证结论](docs/12-项目检阅与后续实施计划.md) 与 `verification/phase6-c4-summary.json`。本机测试结果不代表公网容量。
 
 本次已实现 `http` 模型适配器，可对非固定样例正文调用兼容接口；必须由管理员配置服务地址、模型、密钥并开启外发，用户每次确认发送当前版本正文。第二阶段已进行受控 DeepSeek 虚构合同联调；第三阶段新增持久队列、状态轮询、调用账本与管理员核对，本轮仅用本地假模型回归，没有新增真实调用。配置与限制见文档 05。
 
@@ -130,9 +135,14 @@ $env:SERVER_PORT='8086'
 .\scripts\test.ps1
 # 可选 Python，只调用 Java API，交互输入网站账号密码
 python python-assistant/java_api_client.py summary
+# B3 本地离线质量评测；只读取虚构标签和预测 JSON，不调用模型
+python python-assistant/evaluate_reports.py --predictions evaluation/mock-predictions-v1.json --output verification/phase6-b3-offline-quality.json
+python -m unittest discover -s tests -p 'test_quality_evaluator.py' -v
+# DOCX 浏览器流程仅重置本机 zhishen_test，先按 docs/04 设置环境并构建 JAR
+node tests/browser-docx.cjs
 ```
 
-完整 MySQL / 浏览器测试的隔离要求见验证文档。Python 不参与网站启动。没有 Python，也能运行 Java 网站。
+完整 MySQL / 浏览器测试的隔离要求见验证文档。Python 不参与网站启动。没有 Python，也能运行 Java 网站。B3 的协议、指标口径及 Mock 分数限制见 `evaluation/README.md`；随附 Mock 是按标签构造的参考答案，不能解释为真实模型能力。
 
 ## 6. 目录
 
@@ -153,7 +163,7 @@ verification/                        本次验证证据
 
 - V5 和 V4 保留历史参考；V6 不再依赖 Python 服务或 SQLite。
 - 尚未导入 V5 SQLite 中的用户业务数据；当前 MySQL 是独立虚构演示数据。
-- 已有模型接入与受控联调、异步队列及运行管理，但尚未完成法律质量评估、真实账单对账与生产验收；仍无 Word/PDF/OCR、附件上传、电子签章、支付、邮件、公开注册。
+- 已有模型接入与受控联调、异步队列及运行管理，但尚未完成法律质量评估、真实账单对账与生产验收；仅支持受限 DOCX 纯文本导入，不支持 DOC、PDF/OCR、通用附件、电子签章、支付、邮件、公开注册。
 - 已实现并验收显式合同成员、撤权、批量 viewer 授权、有效期以及任务取消/转派；仅待处理任务提供临时读取权限。历史 pending 数据仍须在业务库升级前逐条核对，不允许用迁移默认值猜测恢复状态。仍无组织租户或编辑者角色；已下载内容无法召回。
 - 仅绑定 127.0.0.1，不能直接公开部署，也不应存放真实敏感合同。
 
@@ -161,5 +171,7 @@ verification/                        本次验证证据
 
 IntelliJ IDEA 中打开本目录的 pom.xml，选择 JDK 21 并导入 Maven；给 ContractApplication 配置与上文相同的环境变量后运行。不要启动 V5/server.py。
 
-工作区同级的 `智审合同-V6.0-Java-源码与文档.zip` 是之前的源码交付快照（不含本次模型升级，需重新打包），附 SHA256；不含 target/JAR、运行数据库或私有凭据。可选执行 `python scripts/package-source.py` 重新生成源码包（Python 仅用于打包辅助，Maven 构建网站不需要它）。
+工作区同级的 `智审合同-V6.0-Java-源码与文档.zip` 是保留的旧快照；本轮另生成 `智审合同-V6.0-Java-C阶段源码与文档.zip`，附 SHA256，核验记录见 `verification/phase6-c-package-verification.json`。新包只含源码／文档／白名单验收证据，不含 target/JAR、运行数据库、私有凭据或上传原件。`python scripts/package-source.py` 会拒绝覆盖已有同名包；需要再打包时先指定新的交付文件名。Python 仅用于打包辅助，Maven 构建网站不需要它。
+
+C4 验证后另生成 `智审合同-V6.0-Java-C4验收源码与文档-v3.zip`，包含 C4 JSON 证据与复现脚本，保留旧包。其 SHA-256 见同名 `.sha256` 文件；包中不含私有 SQL 备份和服务器日志。该包记录的是未通过正式发布门禁的验证结果，不是生产上线包。
 

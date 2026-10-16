@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "database": "zhishen_test",
+  "external_model_calls": 0,
+  "read": {
+    "requests": 400,
+    "concurrency": 32,
+    "successes": 400,
+    "p50_ms": 80.2,
+    "p95_ms": 162.7,
+    "p99_ms": 220.1,
+    "max_ms": 264.3
+  },
+  "concurrent_docx_versions": {
+    "attempts": 12,
+    "successes": 1,
+    "version_conflicts": 11,
+    "final_versions": 2,
+    "source_files": 2,
+    "winning_source_verified": true
+  }
+}

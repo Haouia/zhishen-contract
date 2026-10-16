@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-10-16T13:13:12.9954848Z",
+  "source": "zhishen_test on 127.0.0.1:13316",
+  "restore_instance": "127.0.0.1:13317",
+  "backup_file": "C:\\Users\\legion\\Desktop\\project-01\\智审合同-V6.0-Java\\.runtime\\c4-backup\\zhishen_test-docx-20261016-211301.sql",
+  "backup_sha256": "3d42efc2e6a38da844e8f4d5637d70a2f3d92eb336258790570e96dbbf54b46d",
+  "backup_bytes": 45436,
+  "source_tables": 22,
+  "restored_tables": 22,
+  "total_rows": 1094,
+  "docx_blob_rows": 2,
+  "docx_blob_hashes_match": true,
+  "flyway_version": "9",
+  "mismatched_tables": [],
+  "result": "PASS"
+}

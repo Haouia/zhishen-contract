@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-16",
+  "phase": "C1-C3 DOCX implementation and partial C4 validation",
+  "database": "zhishen_test",
+  "flyway_version_tested": 9,
+  "backend_tests": {"total": 145, "failures": 0, "errors": 0, "skipped": 0},
+  "docx_parser_tests": 5,
+  "docx_http_tests": 3,
+  "browser_tests": {"passed": 4, "results": "phase6-c-docx/browser-tests.json"},
+  "external_model_calls": 0,
+  "demo_schema_migrated": false,
+  "validated": [
+    "paragraph and table text extraction",
+    "malformed package, unsupported MIME, XML DTD, external relationship and macro-part rejection",
+    "ZIP ratio and entry-count limits",
+    "preview digest, version binding, concurrent version race and transaction rollback",
+    "download permission after revoke, expiry and pending task cancellation",
+    "contract deletion cascades to online DOCX sources",
+    "desktop and mobile browser import flow"
+  ],
+  "remaining_c4": [
+    "isolated database backup and restore drill",
+    "higher-concurrency load testing",
+    "complete third-party license and supply-chain review"
+  ]
+}

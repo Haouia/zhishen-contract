@@ -1,0 +1,95 @@
+{
+  "dataset_version": "offline-quality-v1",
+  "policy_version": "v4.0",
+  "dataset_prompt_version": "contract-review-v1",
+  "synthetic_only": true,
+  "case_total": 7,
+  "case_splits": {
+    "debug": 3,
+    "acceptance": 4
+  },
+  "zero_denominator_rule": "precision, recall and F1 are 0.0 when their denominator is zero",
+  "notice": "小型虚构样本，仅用于离线回归，不代表法律质量认证；Mock 得分不代表真实模型能力。",
+  "groups": {
+    "mock": [
+      {
+        "run_id": "mock-reference-v1",
+        "prediction_source": "mock",
+        "model_version": "deterministic-reference-fixture-v1",
+        "prompt_version": "contract-review-v1",
+        "consent_reference": null,
+        "case_total": 7,
+        "case_success": 7,
+        "case_failure": 0,
+        "missing_case_ids": [],
+        "invalid_predictions": {},
+        "duplicate_case_ids": [],
+        "unknown_case_ids": [],
+        "malformed_prediction_count": 0,
+        "confusion_matrix": {
+          "RISK": {
+            "RISK": 5,
+            "NO_ISSUE": 0,
+            "UNCERTAIN": 0,
+            "MISSING": 0,
+            "INVALID": 0
+          },
+          "NO_ISSUE": {
+            "RISK": 0,
+            "NO_ISSUE": 25,
+            "UNCERTAIN": 0,
+            "MISSING": 0,
+            "INVALID": 0
+          },
+          "UNCERTAIN": {
+            "RISK": 0,
+            "NO_ISSUE": 0,
+            "UNCERTAIN": 5,
+            "MISSING": 0,
+            "INVALID": 0
+          }
+        },
+        "per_label": {
+          "RISK": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "true_positive": 5,
+            "predicted_positive": 5,
+            "actual_positive": 5
+          },
+          "NO_ISSUE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "true_positive": 25,
+            "predicted_positive": 25,
+            "actual_positive": 25
+          },
+          "UNCERTAIN": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "true_positive": 5,
+            "predicted_positive": 5,
+            "actual_positive": 5
+          }
+        },
+        "macro_f1": 1.0,
+        "information_insufficient_coverage": 1.0,
+        "structural_compliance": {
+          "valid": 7,
+          "total": 7,
+          "rate": 1.0
+        },
+        "evidence_match": {
+          "matched": 5,
+          "total": 5,
+          "rate": 1.0
+        }
+      }
+    ],
+    "fake_http": [],
+    "real": []
+  }
+}

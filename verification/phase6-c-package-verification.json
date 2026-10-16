@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-16",
+  "archive": "智审合同-V6.0-Java-C阶段源码与文档.zip",
+  "archive_sha256": "f78b20bd6d5fbc15cd747045b8f080430a8ed87e85340aa536c78a28cd5baf21",
+  "files": 115,
+  "zip_integrity": "passed",
+  "checksum_file_matches": true,
+  "required_entries": {
+    "evaluation_labels": 1,
+    "flyway_v9": 1,
+    "docx_summary": 1,
+    "browser_json_and_png": 4
+  },
+  "forbidden_path_matches": 0,
+  "forbidden_patterns": ["target", ".runtime", ".runtime-v6", "node_modules", ".log", ".docx", ".env"],
+  "old_archive_preserved": true,
+  "scope": "source and documentation only; no runnable JAR or database"
+}
