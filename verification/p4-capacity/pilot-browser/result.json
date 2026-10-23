@@ -1,0 +1,15 @@
+{
+  "verified_at": "2026-10-21T01:10:27.538Z",
+  "artifact": ".runtime\\p4-capacity-build\\target\\contract-site-6.0.0.jar",
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "passed": 7,
+  "steps": [
+    "试点登录页不显示演示账号",
+    "管理员登录后只显示人工工作流",
+    "虚构合同通过试点表单建档",
+    "版本正文和人工记录可导出",
+    "DOCX 预览先校验授权编号，再保存来源信息",
+    "DOCX 原件摘要、下载与两个版本一致",
+    "使用指南与环境说明匹配试点"
+  ]
+}

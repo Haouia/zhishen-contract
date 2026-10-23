@@ -1,0 +1,19 @@
+{
+  "recorded_date": "2026-10-20",
+  "evidence": "quarantine-result.json",
+  "cases": [
+    {
+      "id": "concurrent-reconcile",
+      "before_success_count": 2,
+      "after_success_count": 1,
+      "after_audit_count": 1,
+      "result": "PASS"
+    },
+    {
+      "id": "orphan-model-usage",
+      "before": "No review_requests but model_daily_usage present; reconciliation incorrectly exited 0",
+      "after": "MODEL_LEDGER_RECONCILIATION_REQUIRED; recovery remains required",
+      "result": "PASS"
+    }
+  ]
+}

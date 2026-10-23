@@ -7,9 +7,10 @@ assert.match(prefix,/^phase[0-9]+(?:-[a-z0-9]+)*$/);
 const out=path.join(root,'verification',prefix);fs.mkdirSync(out,{recursive:true});
 // Destructive tests: only the explicitly selected local zhishen_test schema is allowed.
 assert.equal(process.env.RUN_BROWSER_TESTS,'true','Set RUN_BROWSER_TESTS=true; test data will be reset');
-const dbUrl=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|localhost):(\d+)\/zhishen_test(?:\?.*)?$/);
-assert.ok(dbUrl,'TEST_DB_URL must point to local zhishen_test');
 assert.ok(process.env.DB_USER && process.env.DB_PASSWORD,'Set database credentials');
+// P0 保护：清理入口只允许专用测试实例（端口 13317/13318 + server_uuid/数据目录/auto.cnf 三重校验，拒绝 13316 与业务库）
+const guarded=require('./test-instance-guard').assertSafeTestInstance();
+const dbUrl=[guarded.host,String(guarded.port)];
 const tables=['review_attempts','model_daily_usage','review_requests','favorites','audit','sessions','notifications','comments','tasks','reports','versions','contracts','projects','users'];
 const sql='DELETE FROM review_worker_health;DELETE FROM model_bill_records;DELETE FROM model_cost_ledger;\n'+tables.map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
 const reset=require('node:child_process').spawnSync(process.env.MYSQL_BIN||'mysql',['--no-defaults','--protocol=TCP','-h',dbUrl[1],'-P',dbUrl[2],'-u',process.env.DB_USER,'zhishen_test'],{input:sql,encoding:'utf8',windowsHide:true,env:{...process.env,MYSQL_PWD:process.env.DB_PASSWORD}});

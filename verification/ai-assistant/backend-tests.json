@@ -1,0 +1,205 @@
+{
+  "verified_at": "2026-10-21T06:23:27.178099+00:00",
+  "artifact": ".runtime/assistant-integrated-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "5e817f21943c6e1047db3b51edbc7573e9c4d8c9398b055e25d4edfbde8bc538",
+  "result": "PASS",
+  "tests": 278,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "cn.zhishen.contracts.AiAnalysisValidatorTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "0f8f621da495edbf45f334468f373df705925d0738031b3e11c3adda136834c2"
+    },
+    {
+      "name": "cn.zhishen.contracts.AiAssistantMysqlTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "0c8323a7ad73066c4b35694de36b7aaa3ac9f2ed2b89e8ae88bddc58cb1aa839"
+    },
+    {
+      "name": "cn.zhishen.contracts.AiValidationPolicyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "beb7df0fa275d92dd5fd602aed9399c7cd431d121a41237323093519ebb58629"
+    },
+    {
+      "name": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "d493d25a7de8f8ee7dfd0297a24f7c49d707867a138415984c6d4abeae28003e"
+    },
+    {
+      "name": "cn.zhishen.contracts.DocxParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "ab00e970dcb9798469fd24cf1e7422a324babcad3eeb85e11b7539f2bad1e347"
+    },
+    {
+      "name": "cn.zhishen.contracts.DraftServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "80d73dc6b2ed9a8c61c55b48bbe122c4ac084dbb56d71d2cae7b2e60ddbf9cef"
+    },
+    {
+      "name": "cn.zhishen.contracts.HealthControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "8d7f52600910004f0e3a85b52626ffed397f78c4938ff6d83f3fd76ad1d9278e"
+    },
+    {
+      "name": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "dd007cf892d340469dbb2cc7261898f4eecc1e849616c36ad2da874faa5128b2"
+    },
+    {
+      "name": "cn.zhishen.contracts.InvitationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "53d6d260c35b862b0a8f9d01c973017a047359ea47e5e1a0f77e62effde5162c"
+    },
+    {
+      "name": "cn.zhishen.contracts.LocalSecurityFilterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "00b83f31816d9afa5971ff8c57839fa36698e542d6e0c93f4738385638101dc3"
+    },
+    {
+      "name": "cn.zhishen.contracts.ModelRecoveryToolTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "86eccf3a58beca503dedfabb9c1590f5b09f047a265b4b7e73983e03beccf15f"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "4dc00d3d00e33708b3e04f68864f5a5dbeaa419dcb256d5318bb3722ce580d23"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlModelReviewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "cf9f36b2162ea4085e042a51702e8bf411481c765b421e30d1b80f7fcf47d99b"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlWebsiteTest",
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "4249daea17e7c3a2b6f5bc24322f32a1209545f2838327e8eaa5aa47a7e8619a"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotDeletionJournalTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "ef59c44855b10a730de22974ea75ac31239060d78902744ce62566e9546dc7b2"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotInitializerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "52f30a37e86f2f832db3e27bcf714bcfb4098422bb43cbed318138d959521ea5"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotModelApprovalMysqlTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "10dc6eb85658ec93e6207034f184c5b5e00c697d14285d5671bc66964b56d5d5"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotModelJournalTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "354bbff4524ec0097120f62ca98b50f7f21074882612b9177c09e7433b483d93"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotMysqlTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "e522d7458b7e53b45bc7300a0123f7064e8aed7ce5870b0ba84fd6661d951b3e"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotReviewApprovalTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "28f6069e00707a0f6b9a482c824282020b499138333ff42e09f6753c5b15a09b"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "9c4d7443d09667d1283bf0dcf0e6225e4658bad60b8963d0b73fce61c4ef5e8c"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "762864df02b957516460e74afe560a68b9db9c2df86211b098e40b9564f6111e"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "c0f10b6a002de650e24e315c5814e091c1016694bc7388b52a78b02e91e5a821"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewWorkerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f1ba8a0307cb0035907580d46e294386a946b0dcbf5b2be80cd03c7f0cd0f945"
+    }
+  ],
+  "scope": "JUnit and real isolated MySQL HTTP integration; local HTTP model fixtures only"
+}

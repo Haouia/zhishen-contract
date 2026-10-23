@@ -33,11 +33,32 @@ spring:
       max-request-size: 3MB
       file-size-threshold: 3MB
 app:
+  public-origin: ${APP_PUBLIC_ORIGIN:}
+  mcp:
+    m1-enabled: ${APP_MCP_M1_ENABLED:false}
+    m2-enabled: ${APP_MCP_M2_ENABLED:false}
+    m3-enabled: ${APP_MCP_M3_ENABLED:false}
+    bridge-version: ${APP_MCP_BRIDGE_VERSION:1.0.0}
   demo:
     enabled: ${DEMO_ENABLED:false}
     password: ${DEMO_PASSWORD:}
+  pilot:
+    enabled: ${APP_PILOT_ENABLED:false}
+    client-id: ${APP_PILOT_CLIENT_ID:}
+    contract-category: ${APP_PILOT_CONTRACT_CATEGORY:技术服务}
+    retention-days: ${APP_PILOT_RETENTION_DAYS:90}
+    admin-username: ${APP_PILOT_ADMIN_USERNAME:}
+    admin-password: ${APP_PILOT_ADMIN_PASSWORD:}
+    review-enabled: ${APP_PILOT_REVIEW_ENABLED:false}
+    review-approval-file: ${APP_PILOT_REVIEW_APPROVAL_FILE:}
+    review-approval-sha256: ${APP_PILOT_REVIEW_APPROVAL_SHA256:}
+    deletion-journal: ${APP_PILOT_DELETION_JOURNAL:}
+    model-journal: ${APP_PILOT_MODEL_JOURNAL:}
   session:
     secure: ${SESSION_SECURE:false}
+  ai-validation:
+    file: ${APP_AI_VALIDATION_FILE:}
+    sha256: ${APP_AI_VALIDATION_SHA256:}
 logging:
   level:
     root: INFO

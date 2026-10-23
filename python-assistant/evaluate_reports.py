@@ -230,7 +230,7 @@ def _index_predictions(run, case_ids):
     return indexed, sorted(duplicates), sorted(unknown), malformed
 
 
-def _evaluate_run(dataset, run):
+def _evaluate_run(dataset, run, split=None):
     _require(isinstance(run, dict), 'each run must be an object')
     fields = {
         'run_id', 'prediction_source', 'model_version', 'prompt_version',
@@ -248,12 +248,20 @@ def _evaluate_run(dataset, run):
         _require(run['consent_reference'] is None,
                  f'{run_id}: only real runs may have consent_reference')
 
-    cases = dataset['cases']
-    case_ids = {case['case_id'] for case in cases}
+    cases = [case for case in dataset['cases'] if split is None or case['split'] == split]
+    case_ids = {case['case_id'] for case in dataset['cases']}
     indexed, duplicates, unknown, malformed = _index_predictions(run, case_ids)
     confusion = {
         expected: {predicted: 0 for predicted in PREDICTED_OUTCOMES}
         for expected in LABELS
+    }
+    per_rule = {
+        rule: {
+            'confusion_matrix': {expected: {predicted: 0 for predicted in PREDICTED_OUTCOMES}
+                                 for expected in LABELS},
+            'evidence_match': {'matched': 0, 'total': 0},
+        }
+        for rule in RULES
     }
     missing = []
     invalid = {}
@@ -281,23 +289,39 @@ def _evaluate_run(dataset, run):
             expected = label['outcome']
             predicted_outcome = predicted[rule]['outcome'] if predicted else 'INVALID'
             confusion[expected][predicted_outcome] += 1
+            per_rule[rule]['confusion_matrix'][expected][predicted_outcome] += 1
             case_ok &= predicted_outcome == expected
             acceptable = [normalize(item) for item in label['acceptable_evidence']]
             if acceptable:
                 evidence_total += 1
+                per_rule[rule]['evidence_match']['total'] += 1
                 evidence = predicted[rule]['evidence_text'] if predicted else None
                 actual = normalize(evidence) if isinstance(evidence, str) else None
                 matched = actual in acceptable
                 evidence_matched += int(matched)
+                per_rule[rule]['evidence_match']['matched'] += int(matched)
                 case_ok &= matched
         success += int(case_ok)
 
     per_label = {label: _class_metrics(confusion, label) for label in LABELS}
+    for metrics in per_rule.values():
+        matrix = metrics['confusion_matrix']
+        risk_total = sum(matrix['RISK'].values())
+        nonrisk_total = sum(sum(matrix[label].values()) for label in ('NO_ISSUE', 'UNCERTAIN'))
+        missed = risk_total - matrix['RISK']['RISK']
+        false_alarms = sum(matrix[label]['RISK'] for label in ('NO_ISSUE', 'UNCERTAIN'))
+        metrics['per_label'] = {label: _class_metrics(matrix, label) for label in LABELS}
+        metrics['risk_miss'] = {'count': missed, 'total': risk_total, 'rate': _rate(missed, risk_total)}
+        metrics['risk_false_alarm'] = {
+            'count': false_alarms, 'total': nonrisk_total, 'rate': _rate(false_alarms, nonrisk_total)}
+        evidence = metrics['evidence_match']
+        evidence['rate'] = _rate(evidence['matched'], evidence['total'])
     return {
         'run_id': run_id,
         'prediction_source': source,
         'model_version': run['model_version'],
         'prompt_version': run['prompt_version'],
+        'prompt_version_matches_dataset': run['prompt_version'] == dataset['prompt_version'],
         'consent_reference': run['consent_reference'],
         'case_total': len(cases),
         'case_success': success,
@@ -309,6 +333,7 @@ def _evaluate_run(dataset, run):
         'malformed_prediction_count': malformed,
         'confusion_matrix': confusion,
         'per_label': per_label,
+        'per_rule': per_rule,
         'macro_f1': round(sum(item['f1'] for item in per_label.values()) / len(LABELS), 6),
         'information_insufficient_coverage': per_label['UNCERTAIN']['recall'],
         'structural_compliance': {
@@ -335,11 +360,14 @@ def evaluate(dataset, prediction_file):
     _require(isinstance(runs, list) and runs, 'runs must be non-empty')
     run_ids = set()
     grouped = {source: [] for source in SOURCES}
+    split_groups = {split: {source: [] for source in SOURCES} for split in ('debug', 'acceptance')}
     for run in runs:
         result = _evaluate_run(dataset, run)
         _require(result['run_id'] not in run_ids, f"duplicate run_id: {result['run_id']}")
         run_ids.add(result['run_id'])
         grouped[result['prediction_source']].append(result)
+        for split in split_groups:
+            split_groups[split][result['prediction_source']].append(_evaluate_run(dataset, run, split))
     return {
         'dataset_version': dataset['dataset_version'],
         'policy_version': dataset['policy_version'],
@@ -353,6 +381,7 @@ def evaluate(dataset, prediction_file):
         'zero_denominator_rule': 'precision, recall and F1 are 0.0 when their denominator is zero',
         'notice': '小型虚构样本，仅用于离线回归，不代表法律质量认证；Mock 得分不代表真实模型能力。',
         'groups': grouped,
+        'split_groups': split_groups,
     }
 
 

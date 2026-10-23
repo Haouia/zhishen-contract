@@ -1,0 +1,10 @@
+{
+  "result": "BACKUP_CREATED",
+  "private_path_excluded": true,
+  "verified_at": "2026-10-21T03:50:13.1912711Z",
+  "validated_analyses": 6,
+  "scope": "Private encrypted paid-development snapshot, not a separate restore acceptance",
+  "encrypted_artifact_sha256": "1983d95f8a49b7d90eaf5a79f829e294efc28ba4b51b6b7750ee1d6b8140548c",
+  "ledger_records": 7,
+  "schema_version": 19
+}

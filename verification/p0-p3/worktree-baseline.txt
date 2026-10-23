@@ -1,0 +1,87 @@
+captured_at_utc=2026-10-19T09:42:13.2718851Z
+head=d1aa94b6c9a4ef8a42561823eaadd6e61aff9db5
+note=Status-only baseline; includes pre-existing user changes and current P0-P3 edits.
+status:
+ M README.md
+ M docs/02-后续项目制作流程规划.md
+ M docs/12-项目检阅与后续实施计划.md
+ M pom.xml
+ M scripts/audit-runtime-dependencies.ps1
+ M scripts/scan-runtime-osv.ps1
+ M src/main/java/cn/zhishen/contracts/ApiService.java
+ M src/main/java/cn/zhishen/contracts/ContractService.java
+ M src/main/java/cn/zhishen/contracts/DocxController.java
+ M src/main/java/cn/zhishen/contracts/DocxImportService.java
+ M src/main/java/cn/zhishen/contracts/ReviewApplicationService.java
+ M src/main/resources/application.yml
+ M src/main/resources/static/app.js
+ M src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java
+ M tests/browser-catalog.cjs
+ M tests/browser-costs.cjs
+ M tests/browser-docx.cjs
+ M tests/browser-smoke.cjs
+?? docs/13-真实业务场景与合同草稿生成规划.md
+?? docs/14-真实数据接入与上线实施规划.md
+?? docs/15-client-a-接入首批实施记录.md
+?? docs/16-商业化上线前统一规划.md
+?? src/main/java/cn/zhishen/contracts/DraftService.java
+?? src/main/java/cn/zhishen/contracts/PilotInitializer.java
+?? src/main/java/cn/zhishen/contracts/PilotSettings.java
+?? src/main/resources/db/migration/V10__pilot_client.sql
+?? src/test/java/cn/zhishen/contracts/DraftServiceTest.java
+?? src/test/java/cn/zhishen/contracts/PilotMysqlTest.java
+?? src/test/java/cn/zhishen/contracts/PilotSettingsTest.java
+?? tests/browser-pilot.cjs
+?? verification/p0-p3/dependency-audit.json
+?? verification/p0-p3/dependency-tree.json
+?? verification/p0-p3/osv-advisories.json
+?? verification/p0-p3/osv-scan.json
+?? verification/phase7-catalog/browser-tests.json
+?? verification/phase7-catalog/reports-desktop.png
+?? verification/phase7-catalog/reports-mobile.png
+?? verification/phase7-catalog/tasks-desktop.png
+?? verification/phase7-catalog/tasks-mobile.png
+?? verification/phase7-costs/browser-tests.json
+?? verification/phase7-costs/model-costs-desktop.png
+?? verification/phase7-costs/model-costs-mobile.png
+?? verification/phase7-docx/browser-tests.json
+?? verification/phase7-docx/docx-mobile.png
+?? verification/phase7-docx/docx-preview.png
+?? verification/phase7-docx/docx-versions.png
+?? verification/phase7-frontend-fixed/browser-export.md
+?? verification/phase7-frontend-fixed/browser-tests.json
+?? verification/phase7-frontend-fixed/dashboard-desktop.png
+?? verification/phase7-frontend-fixed/dashboard-mobile.png
+?? verification/phase7-frontend-fixed/login-desktop.png
+?? verification/phase7-frontend-fixed/phase6-a3-members-desktop.png
+?? verification/phase7-frontend-fixed/phase6-a3-members-mobile.png
+?? verification/phase7-frontend-fixed/report-desktop.png
+?? verification/phase7-frontend/browser-export.md
+?? verification/phase7-frontend/browser-tests.json
+?? verification/phase7-frontend/dashboard-desktop.png
+?? verification/phase7-frontend/dashboard-mobile.png
+?? verification/phase7-frontend/login-desktop.png
+?? verification/phase7-frontend/phase6-a3-members-desktop.png
+?? verification/phase7-frontend/phase6-a3-members-mobile.png
+?? verification/phase7-frontend/report-desktop.png
+?? verification/phase7-integration-summary.json
+?? verification/phase7-local-model/model-browser-export.json
+?? verification/phase7-local-model/model-browser-tests.json
+?? verification/phase7-local-model/model-report-desktop.png
+?? verification/phase7-local-model/model-reports-mobile.png
+?? verification/phase7-local-model/phase3-model-admin.png
+?? verification/phase7-local-model/phase4-operations-desktop.png
+?? verification/phase7-local-model/phase4-operations-mobile.png
+?? verification/phase8-demo-smoke/browser-export.md
+?? verification/phase8-demo-smoke/browser-tests.json
+?? verification/phase8-demo-smoke/dashboard-desktop.png
+?? verification/phase8-demo-smoke/dashboard-mobile.png
+?? verification/phase8-demo-smoke/login-desktop.png
+?? verification/phase8-demo-smoke/phase6-a3-members-desktop.png
+?? verification/phase8-demo-smoke/phase6-a3-members-mobile.png
+?? verification/phase8-demo-smoke/report-desktop.png
+?? verification/phase8/dependency-audit.json
+?? verification/phase8/dependency-tree.json
+?? verification/phase8/osv-scan.json
+?? verification/phase8/pilot-browser/pilot-manual-export.md
+?? verification/phase8/pilot-browser/result.json

@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-10-20T09:36:35.062Z",
+  "result": "PASS",
+  "passed": 10,
+  "steps": [
+    "实际 Caddy 配置可校验且只监听本机 TLS",
+    "HTTPS 匿名健康端点仅返回状态",
+    "可信本机证书完成 HTTPS 登录，Cookie 和安全响应头正确",
+    "错误 Host、跨站或缺失 Origin、缺失 CSRF 均拒绝",
+    "代理覆盖客户端转发头；直接访问后端缺少代理上下文时拒绝",
+    "正常请求可建档，分块拒绝与两层请求上限均生效",
+    "Edge 经 TLS 登录、DOCX 预览及导出可用，退出后会话失效",
+    "管理员经页面签发邀请，不设置成员密码且列表不返回令牌",
+    "受邀成员自行激活，地址与网络 URL 不泄露令牌，权限仍为 member",
+    "已领取邀请不能再次改密，成员无权签发其他账户"
+  ],
+  "artifact_sha256": "1e616e38d0596136833b963dfd1c4e45859d2da680b8e226640f92329ce14fc2",
+  "caddy_sha256": "5f93a9bd555f3aac9d33af2756ba14b3519d8cca4ffd55256bdaeab444c9db2a",
+  "configuration_sha256": "b6d6c75d6fef95db7eef7befe8cbeeec5d64f4160394568f6a33813951a9fb06",
+  "network_binding": "127.0.0.1",
+  "certificate_scope": "self-signed localhost, trusted explicitly by Node; browser context ignores test certificate errors only",
+  "external_model_calls": 0
+}

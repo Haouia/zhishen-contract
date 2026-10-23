@@ -1,0 +1,14 @@
+{
+  "verified_at": "2026-10-21T06:18:48.578Z",
+  "result": "PASS",
+  "schema_version": 19,
+  "ledger_records": 7,
+  "validated_analysis_records": 6,
+  "validated_outputs_match_predictions": 6,
+  "unresolved_cost_records": 1,
+  "journal_sha256": "1bbc33737ccee3465078d8bd29851b352c81c76987c90afc50d90d528ff6e22e",
+  "claim_count": 7,
+  "dispatch_count": 7,
+  "additional_real_calls": 0,
+  "source_database_reset": false
+}

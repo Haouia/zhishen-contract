@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-10-19T11:57:35.5270038Z",
+  "input": "synthetic binary and Unicode only",
+  "result": "PASS",
+  "passed": 9,
+  "steps": [
+    "Unicode paths work with a non-UTF8 parent console",
+    "AES256 encrypted artifact and manifest created",
+    "Binary and Unicode bytes restored exactly",
+    "Wrong key rejected without plaintext",
+    "Weak key format rejected",
+    "Key readable by Everyone rejected",
+    "Existing output preserved",
+    "GnuPG integrity rejects altered ciphertext even with changed outer digest",
+    "Plaintext digest mismatch rejected before publishing output"
+  ]
+}

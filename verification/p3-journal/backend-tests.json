@@ -1,0 +1,152 @@
+{
+  "verified_at": "2026-10-20T11:27:42.237832+00:00",
+  "artifact": ".runtime/p3-journal-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "95b703975e39e7e8ec900d62af46abd9e2d58a1dcfa92317291a4b2beddcb687",
+  "result": "PASS",
+  "tests": 227,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.DocxParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.DraftServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.HealthControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.InvitationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.LocalSecurityFilterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlModelReviewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlWebsiteTest",
+      "tests": 70,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotDeletionJournalTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotInitializerTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotModelApprovalMysqlTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotMysqlTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotReviewApprovalTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewWorkerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "real_supplier_calls": 0,
+  "database": "loopback:13316/zhishen_test",
+  "schema_version": "16",
+  "notes": [
+    "UUID migration sequence first verified against two existing rows and a new insert in a local temporary table.",
+    "ASCII source copy matches all pom.xml and src files; explicit ByteBuddy test agent only."
+  ]
+}

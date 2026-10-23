@@ -1,0 +1,133 @@
+{
+  "verified_at": "2026-10-20T09:27:24.157500+00:00",
+  "tests": 186,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "flyway_version": 14,
+  "database": "127.0.0.1:13316/zhishen_test",
+  "result": "PASS",
+  "suites": [
+    {
+      "suite": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.DocxParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.DraftServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.HealthControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.InvitationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.LocalSecurityFilterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlModelReviewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlWebsiteTest",
+      "tests": 70,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotInitializerTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotMysqlTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewWorkerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "backend_test_artifact_sha256": "f035d065236f7b2b9dcfcd766352f5502b08eb1a8996ad79bda9a22f878cf718",
+  "external_model_calls": 0,
+  "note": "Full backend regression before resource-only invitation modal cleanup; final Java class identity must be checked separately.",
+  "artifact": ".runtime/p2-invitations-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "1e616e38d0596136833b963dfd1c4e45859d2da680b8e226640f92329ce14fc2",
+  "final_backend_class_identity": "PASS",
+  "resource_only_changes_since_tests": [
+    "BOOT-INF/classes/static/app.js"
+  ]
+}

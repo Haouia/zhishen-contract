@@ -14,30 +14,55 @@ public class ApiService {
     private final ReviewOperations operations;
     private final CatalogService catalog;
     private final ModelCostService costs;
+    private final DraftService drafts;
+    private final PilotSettings pilot;
+    private final InvitationService invitations;
+    private final AiAnalysisService analyses;
     private final TransactionTemplate tx;
-    public ApiService(AuthService auth,WorkspaceService workspace,ContractService contracts,ReviewApplicationService reviews,ReviewOperations operations,CatalogService catalog,ModelCostService costs,PlatformTransactionManager manager){this.costs=costs;this.catalog=catalog;this.operations=operations;this.auth=auth;this.workspace=workspace;this.contracts=contracts;this.reviews=reviews;this.tx=new TransactionTemplate(manager);}
+    public ApiService(AuthService auth,WorkspaceService workspace,ContractService contracts,ReviewApplicationService reviews,ReviewOperations operations,CatalogService catalog,ModelCostService costs,DraftService drafts,PilotSettings pilot,InvitationService invitations,AiAnalysisService analyses,PlatformTransactionManager manager){this.analyses=analyses;this.invitations=invitations;this.pilot=pilot;this.drafts=drafts;this.costs=costs;this.catalog=catalog;this.operations=operations;this.auth=auth;this.workspace=workspace;this.contracts=contracts;this.reviews=reviews;this.tx=new TransactionTemplate(manager);}
     public Map<String,Object> handle(String method,String path,Map<String,Object>d,String token,String csrf,String format) {
+        var analysisPath=Pattern.compile("/api/contracts/(\\d+)/ai-analyses").matcher(path);
+        if(method.equals("POST")&&analysisPath.matches())return reviews.analyse(parseId(analysisPath.group(1)),d,token,csrf);
         var reviewPath=Pattern.compile("/api/contracts/(\\d+)/review").matcher(path);
         if(method.equals("POST") && reviewPath.matches())
             return reviews.review(parseId(reviewPath.group(1)),d,token,csrf);
         return tx.execute(status->handleInternal(method,path,d,token,csrf,format));
     }
     private Map<String,Object> handleInternal(String method,String path,Map<String,Object>d,String token,String csrf,String format) {
+        if(path.equals("/api/site-config")&&method.equals("GET"))return Map.of("pilot_enabled",pilot.enabled(),"client_id",pilot.enabled()?pilot.configuredClientId():"","contract_category",pilot.enabled()?pilot.contractCategory():"");
         if(path.equals("/api/login")&&method.equals("POST"))return auth.login(d);
+        if(path.equals("/api/invitations/accept")&&method.equals("POST"))return invitations.accept(d);
         var u=auth.authorize(token,csrf,!method.equals("GET"));
+        var analysis=Pattern.compile("/api/ai-analyses/(\\d+)(?:/(preview|adopt))?").matcher(path);
+        if(analysis.matches()){
+            long id=parseId(analysis.group(1));String action=analysis.group(2);
+            if(method.equals("GET")&&action==null)return analyses.detail(u,id);
+            if(method.equals("POST")&&action!=null)return analyses.adopt(u,id,d,action.equals("preview"));
+        }
+        var candidate=Pattern.compile("/api/ai-revisions/([0-9a-f-]{36})/review").matcher(path);
+        if(method.equals("POST")&&candidate.matches())return analyses.review(u,candidate.group(1),d);
         String key=method+" "+path;
         switch(key) {
             case "GET /api/me": return Map.of("user",Values.publicUser(u),"csrf",u.get("csrf"));
             case "POST /api/logout": return auth.logout(token);
-            case "GET /api/bootstrap": {var result=workspace.bootstrap(u);result.put("review",reviews.publicConfiguration());return result;}
+            case "GET /api/bootstrap": {var result=workspace.bootstrap(u);result.put("review",reviews.publicConfiguration());result.put("pilot",Map.of("enabled",pilot.enabled(),"client_id",pilot.enabled()?pilot.configuredClientId():"","contract_category",pilot.enabled()?pilot.contractCategory():""));return result;}
             case "POST /api/projects": return workspace.createProject(u,d);
             case "POST /api/contracts": return contracts.create(u,d);
+            case "POST /api/drafts/preview": {
+                if(pilot.enabled())throw new ApiException(403,"DRAFT_DISABLED","试点环境不提供演示草稿");
+                return drafts.generate(u,d);
+            }
             case "POST /api/favorites": return workspace.favorites(u,d);
             case "POST /api/notifications/read": return workspace.readMessages(u);
             case "PATCH /api/profile": return workspace.profile(u,d);
             case "POST /api/password": return auth.password(u,d);
             case "GET /api/users": return workspace.users(u);
-            case "POST /api/users": return workspace.createUser(u,d);
+            case "POST /api/users": {
+                if(pilot.enabled())throw new ApiException(403,"INVITATION_REQUIRED","试点成员须通过一次性邀请自行设置密码");
+                return workspace.createUser(u,d);
+            }
+            case "POST /api/invitations": return invitations.create(u,d);
+            case "POST /api/admin/retention/purge": return contracts.purgeExpired(u);
             case "GET /api/admin/model-costs": return costs.summary(u);
             case "GET /api/admin/model-status": {
                 var result=reviews.adminStatus(u); // Authorize before reading any operational metadata.
@@ -80,6 +105,13 @@ public class ApiService {
         }
         var task=Pattern.compile("/api/tasks/(\\d+)").matcher(path);if(task.matches()&&method.equals("PATCH"))return contracts.processTask(u,parseId(task.group(1)),d);
         var report=Pattern.compile("/api/reports/(\\d+)/export").matcher(path);if(report.matches()&&method.equals("GET"))return contracts.export(u,parseId(report.group(1)),format);
+        var manualExport=Pattern.compile("/api/contracts/(\\d+)/versions/(\\d+)/export").matcher(path);
+        if(manualExport.matches()&&method.equals("GET"))return contracts.exportVersion(u,parseId(manualExport.group(1)),parseId(manualExport.group(2)),format);
+        var resetPassword=Pattern.compile("/api/users/(\\d+)/reset-password").matcher(path);
+        if(resetPassword.matches()&&method.equals("POST"))return workspace.resetPassword(u,parseId(resetPassword.group(1)),d);
+        var invitation=Pattern.compile("/api/users/(\\d+)/invitation").matcher(path);
+        if(invitation.matches()&&method.equals("POST"))return invitations.reissue(u,parseId(invitation.group(1)));
+        if(invitation.matches()&&method.equals("DELETE"))return invitations.revoke(u,parseId(invitation.group(1)));
         var user=Pattern.compile("/api/users/(\\d+)").matcher(path);if(user.matches()&&method.equals("PATCH"))return workspace.toggleUser(u,parseId(user.group(1)),d);
         throw new ApiException(404,"NOT_FOUND","接口不存在");
     }

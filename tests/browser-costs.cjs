@@ -1,7 +1,8 @@
 /* B2 browser acceptance; local zhishen_test only, no model request. */
 const fs=require('node:fs');const path=require('node:path');const {spawn,spawnSync}=require('node:child_process');const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'verification','phase6-b2');fs.mkdirSync(out,{recursive:true});
+const prefix=process.env.BROWSER_EVIDENCE_PREFIX||'phase6-b2';assert.match(prefix,/^phase[0-9]+(?:-[a-z0-9]+)*$/);
+const root=path.resolve(__dirname,'..'),out=path.join(root,'verification',prefix);fs.mkdirSync(out,{recursive:true});
 assert.equal(process.env.RUN_BROWSER_TESTS,'true','Explicit test reset opt-in required');
 const db=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|localhost):(\d+)\/zhishen_test(?:\?.*)?$/);
 assert.ok(db,'Only local zhishen_test is allowed');assert.ok(process.env.DB_USER&&process.env.DB_PASSWORD,'Database credentials required');

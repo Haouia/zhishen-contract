@@ -1,0 +1,56 @@
+{
+  "verified_at": "2026-10-21T01:18:58.970346+00:00",
+  "artifact": ".runtime/p4-capacity-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "result": "PASS",
+  "inputs": [
+    {
+      "path": "scripts/pilot-recovery.ps1",
+      "sha256": "59a31b46873706016def790988fcab8b1b850bca70d581892fcea7c30ab44e24"
+    },
+    {
+      "path": "scripts/read-deletion-journal.ps1",
+      "sha256": "14607108e0223d6f3b8d3cc4dd3c448ffbad93c4d112abe1762aba4bde6fbe0a"
+    },
+    {
+      "path": "scripts/protect-backup.ps1",
+      "sha256": "b33a55bd88480acf09a7fd69c3723e19ff3d5d13d4589e8e1da7c235e668e1f3"
+    },
+    {
+      "path": "scripts/probe-service.ps1",
+      "sha256": "c8b41583e738d4afc0382d1067d7cbfc3d7e1f8ed78e4feba50111f0f038eab1"
+    },
+    {
+      "path": "ops/Caddyfile",
+      "sha256": "b6d6c75d6fef95db7eef7befe8cbeeec5d64f4160394568f6a33813951a9fb06"
+    },
+    {
+      "path": "tests/pilot-capacity.cjs",
+      "sha256": "89f7d5ca05a1c553ac6173a1015135fba5cc7d229c66104a22b4ded60b6cd915"
+    },
+    {
+      "path": "tests/health-failure.cjs",
+      "sha256": "590fbec08927c1251b5fe55d09a59f0f2afdbf74b05fdbb58a4ac27b1ea53052"
+    },
+    {
+      "path": "tests/model-recovery.cjs",
+      "sha256": "347a0af2a599eb7d3086dbaf344a02abee9ddd8c4d157b381f789b1c5176b96d"
+    },
+    {
+      "path": "tests/recovery-quarantine.cjs",
+      "sha256": "4757a8c3262e0ceabb0d2ed8c6e1b86f561b26d1d39b22d3475fbdf49eb9b8b9"
+    },
+    {
+      "path": "tests/browser-pilot-ai.cjs",
+      "sha256": "95ca6eb981b26b2d0fdcb99c63eef459a0ae12c43ee8e6b69d6c60a3303bca31"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "6d22c58a5cebb4d37d052b225275487cadb81a65c3a1fc0bc316990f43b7dd49"
+    },
+    {
+      "path": "tests/https-proxy.cjs",
+      "sha256": "30d3c69a69dc5275addc7f4186c55695469dbb24e3956c48ee007e56594b2b01"
+    }
+  ]
+}

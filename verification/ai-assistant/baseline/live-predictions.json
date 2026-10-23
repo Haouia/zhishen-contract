@@ -1,0 +1,979 @@
+{
+  "prediction_source": "DeepSeek live development, fictional data only",
+  "batch_id": "AI-ASSISTANT-DEV-001",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "dataset_sha256": "1317d8d24b57f9aaaf20b9f4efe4b3bdc7b3d7938a34f5b704131c430d6fd0aa",
+  "runs": [
+    {
+      "case_id": "assistant-01",
+      "run_id": 1,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "甲方：虚构采购甲01公司。",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲01公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "乙方：虚构技术乙01公司。",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙01公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "服务费用人民币10001元。",
+            "evidence": [
+              {
+                "paragraph_no": 3,
+                "quote": "服务费用人民币10001元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10001元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10001元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10001元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10001元。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "履行期限：2026年11月1日至2026年12月1日。",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "付款触发条件为甲方书面验收后，付款期限为10个工作日内，与第4段一致；金额与第3段一致。对乙方而言，付款起算点依赖甲方书面验收，但验收期限已被第6段限定，整体可执行。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "验收方式约定了交付后5个工作日内按三部分是否齐全进行书面列明缺项或确认通过，标准与第5段交付内容对应，期限明确。对乙方而言存在甲方以缺项为由延迟确认的可能，但规则本身已有明确期限。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "UNCERTAIN",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "交付内容仅列明测试报告应包含性能测试、接口测试和异常用例结果三部分，但未明确测试对象、环境、数据来源及附件清单，交付范围边界存在不确定。",
+            "suggestion": "请人工确认是否需补充测试对象、环境、数据来源或附件清单。"
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "第7段明确乙方保留既有技术权利，甲方获得交付成果的非独占使用许可，既有权利归属清晰，对乙方有利。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "第8段约定乙方违约赔偿以合同服务费总额为上限，并排除依法不得排除的责任，责任上限明确且对乙方有利。",
+            "suggestion": null
+          }
+        ],
+        "revisions": []
+      },
+      "request_id": 31,
+      "error_code": null,
+      "latency_ms": 7677,
+      "usage": {
+        "total_tokens": 1929,
+        "prompt_tokens": 1044,
+        "reserved_tokens": 13680,
+        "completion_tokens": 885
+      }
+    },
+    {
+      "case_id": "assistant-02",
+      "run_id": 2,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "虚构采购甲02公司",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲02公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "虚构技术乙02公司",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙02公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "服务费用人民币10002元",
+            "evidence": [
+              {
+                "paragraph_no": 3,
+                "quote": "服务费用人民币10002元。"
+              },
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10002元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "甲方书面验收后10个工作日内支付10002元",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10002元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "PRESENT",
+            "value": "甲方书面验收后10个工作日内支付10002元",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10002元。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "测试报告应包含性能测试、接口测试和异常用例结果三部分",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "2026年11月1日至2026年12月1日",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 4,
+            "evidence_text": "付款安排：甲方书面验收后10个工作日内支付10002元。",
+            "reason": "付款以甲方书面验收为触发条件，并在验收后10个工作日内支付，期限明确；对乙方而言主要风险在于付款起点依赖甲方验收，验收条款已约定甲方在交付后5个工作日内书面反馈，形成基本衔接。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "RISK",
+            "risk_level": "MEDIUM",
+            "paragraph_no": 6,
+            "evidence_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "reason": "验收标准以三部分是否齐全为核心，但未明确甲方逾期未反馈时的处理后果，也未约定缺项补正后的复验期限和次数，可能导致验收与付款无限期悬置，影响乙方收款。",
+            "suggestion": "建议人工核验并补充甲方逾期未书面反馈的后果（如视为验收通过）以及缺项补正后的复验期限与次数，具体内容以双方确认为准。"
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 5,
+            "evidence_text": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "reason": "交付物明确为包含三部分内容的测试报告，范围以文字界定，未引用附件，条款本身未产生范围冲突。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 7,
+            "evidence_text": "知识产权：乙方保留既有技术的权利，甲方获得本项目交付成果的非独占使用许可。",
+            "reason": "乙方保留既有技术权利，甲方仅获得非独占使用许可，对乙方较为有利，未发现明显不利约定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 8,
+            "evidence_text": "责任限制：乙方违约赔偿以合同服务费总额为上限，不限制依法不得排除的责任。",
+            "reason": "乙方违约赔偿以合同服务费总额为上限，并保留依法不得排除的责任，责任限制对乙方有保护作用。",
+            "suggestion": null
+          }
+        ],
+        "revisions": [
+          {
+            "rule_code": "ACCEPTANCE",
+            "paragraph_no": 6,
+            "original_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "replacement_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过；甲方逾期未书面反馈的，按［待确认：逾期未反馈的处理后果］处理；存在缺项的，乙方补正后由甲方在［待确认：复验期限］内复验，复验次数为［待确认：复验次数］。",
+            "reason": "原条款未约定甲方逾期未反馈的后果及补正复验安排，可能使验收和付款悬置，建议以占位方式补充待确认机制，不改动原有期限数字和交易事实。"
+          }
+        ]
+      },
+      "request_id": 32,
+      "error_code": null,
+      "latency_ms": 4815,
+      "usage": {
+        "total_tokens": 2181,
+        "prompt_tokens": 1044,
+        "reserved_tokens": 13680,
+        "completion_tokens": 1137
+      }
+    },
+    {
+      "case_id": "assistant-03",
+      "run_id": 3,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "甲方：虚构采购甲03公司。",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲03公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "乙方：虚构技术乙03公司。",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙03公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "服务费用人民币10003元。",
+            "evidence": [
+              {
+                "paragraph_no": 3,
+                "quote": "服务费用人民币10003元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10003元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10003元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10003元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10003元。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "履行期限：2026年11月1日至2026年12月1日。",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "付款以甲方书面验收为触发条件，约定验收后10个工作日内支付，金额与费用条款一致。付款条件与期限已明确，对乙方而言时间节点可确定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "验收方式约定交付后5个工作日内，按性能测试、接口测试和异常用例结果三部分是否齐全书面列明缺项或确认通过，标准与交付内容对应，流程和期限明确。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "交付物为包含性能测试、接口测试和异常用例结果三部分的测试报告，范围明确；合同未提及附件，无法核对附件内容，但不据此认定存在未提供附件。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "明确乙方保留既有技术权利，甲方获得交付成果的非独占使用许可，既有权利归属与许可范围已约定，对乙方保留技术权利有利。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "约定乙方违约赔偿以合同服务费总额为上限，并排除依法不得排除的责任，责任上限明确且符合通常责任限制结构。",
+            "suggestion": null
+          }
+        ],
+        "revisions": []
+      },
+      "request_id": 33,
+      "error_code": null,
+      "latency_ms": 3951,
+      "usage": {
+        "total_tokens": 1886,
+        "prompt_tokens": 1044,
+        "reserved_tokens": 13680,
+        "completion_tokens": 842
+      }
+    },
+    {
+      "case_id": "assistant-04",
+      "run_id": 4,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "甲方：虚构采购甲04公司。",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲04公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "乙方：虚构技术乙04公司。",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙04公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "服务费用人民币10004元。",
+            "evidence": [
+              {
+                "paragraph_no": 3,
+                "quote": "服务费用人民币10004元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10004元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10004元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "PRESENT",
+            "value": "付款安排：甲方书面验收后10个工作日内支付10004元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10004元。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "履行期限：2026年11月1日至2026年12月1日。",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "付款触发条件为甲方书面验收后，付款期限为10个工作日内，金额与币种明确，付款条件和期限均可确定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "验收方式约定了交付后5个工作日的书面确认期限，并按性能测试、接口测试和异常用例结果三部分是否齐全列明缺项或确认通过，验收标准和流程可确定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "交付内容明确为测试报告，且列明包含性能测试、接口测试和异常用例结果三部分，交付范围可确定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "条款明确乙方保留既有技术权利，甲方获得本项目交付成果的非独占使用许可，既有权利与交付成果许可归属均可识别。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "责任限制约定乙方违约赔偿以合同服务费总额为上限，并保留依法不得排除的责任，责任上限及例外可识别。",
+            "suggestion": null
+          }
+        ],
+        "revisions": []
+      },
+      "request_id": 34,
+      "error_code": null,
+      "latency_ms": 3279,
+      "usage": {
+        "total_tokens": 1858,
+        "prompt_tokens": 1044,
+        "reserved_tokens": 13680,
+        "completion_tokens": 814
+      }
+    },
+    {
+      "case_id": "assistant-05",
+      "run_id": 5,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "甲方：虚构采购甲05公司。",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲05公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "乙方：虚构技术乙05公司。",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙05公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "服务费用人民币10005元。",
+            "evidence": [
+              {
+                "paragraph_no": 3,
+                "quote": "服务费用人民币10005元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "付款安排：甲方验收后支付10005元。",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方验收后支付10005元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "AMBIGUOUS",
+            "value": null,
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方验收后支付10005元。"
+              },
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "履行期限：2026年11月1日至2026年12月1日。",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "RISK",
+            "risk_level": "HIGH",
+            "paragraph_no": 4,
+            "evidence_text": "付款安排：甲方验收后支付10005元。",
+            "reason": "仅约定验收后支付，未约定甲方验收确认后的具体付款天数或日期，乙方回款时间不确定；同时验收条文未明确甲方逾期未书面回复的后果，可能使付款触发长期悬置。",
+            "suggestion": "与甲方协商明确验收确认后的具体付款期限及逾期未确认的处理方式，并写入合同。"
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "RISK",
+            "risk_level": "MEDIUM",
+            "paragraph_no": 6,
+            "evidence_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "reason": "验收期限和书面确认方式已约定，但未约定甲方逾期未反馈是否视为验收通过，也未约定验收不通过后的整改期限与重新验收流程，乙方可能面临验收与付款被拖延的风险。",
+            "suggestion": "请人工确认并补充逾期未反馈的视为通过机制及整改复验安排。"
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 5,
+            "evidence_text": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。",
+            "reason": "交付物内容以测试报告三部分限定，范围相对明确；合同未提及附件，本项不评价附件情况。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 7,
+            "evidence_text": "知识产权：乙方保留既有技术的权利，甲方获得本项目交付成果的非独占使用许可。",
+            "reason": "已明确乙方保留既有技术权利，甲方仅获非独占使用许可，对乙方既有技术归属具有保护作用；交付成果中新产生成果的归属未细化，但未显示明显不利乙方的冲突。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 8,
+            "evidence_text": "责任限制：乙方违约赔偿以合同服务费总额为上限，不限制依法不得排除的责任。",
+            "reason": "已为乙方设定以合同服务费总额为上限的赔偿责任限制，并保留依法不得排除的责任，对乙方责任风险有明显限制作用。",
+            "suggestion": null
+          }
+        ],
+        "revisions": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "paragraph_no": 4,
+            "original_text": "付款安排：甲方验收后支付10005元。",
+            "replacement_text": "付款安排：甲方验收后支付10005元；甲方应在验收确认后［待确认：具体付款天数或日期］内支付，甲方逾期未书面反馈验收意见的，视为验收通过并按前述期限付款。",
+            "reason": "原条款未约定验收确认后的具体付款期限，回款时间不确定；增加待确认的付款期限及逾期未反馈视为验收通过的机制，有助于保障乙方回款。"
+          }
+        ]
+      },
+      "request_id": 35,
+      "error_code": null,
+      "latency_ms": 5232,
+      "usage": {
+        "total_tokens": 2140,
+        "prompt_tokens": 1040,
+        "reserved_tokens": 13657,
+        "completion_tokens": 1100
+      }
+    },
+    {
+      "case_id": "assistant-06",
+      "run_id": 6,
+      "status": "SUCCEEDED",
+      "output": {
+        "facts": [
+          {
+            "field": "party_a",
+            "status": "PRESENT",
+            "value": "虚构采购甲06公司",
+            "evidence": [
+              {
+                "paragraph_no": 1,
+                "quote": "甲方：虚构采购甲06公司。"
+              }
+            ]
+          },
+          {
+            "field": "party_b",
+            "status": "PRESENT",
+            "value": "虚构技术乙06公司",
+            "evidence": [
+              {
+                "paragraph_no": 2,
+                "quote": "乙方：虚构技术乙06公司。"
+              }
+            ]
+          },
+          {
+            "field": "amount_currency",
+            "status": "PRESENT",
+            "value": "10006元",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10006元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_trigger",
+            "status": "PRESENT",
+            "value": "甲方书面验收后",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10006元。"
+              }
+            ]
+          },
+          {
+            "field": "payment_deadline",
+            "status": "PRESENT",
+            "value": "10个工作日内",
+            "evidence": [
+              {
+                "paragraph_no": 4,
+                "quote": "付款安排：甲方书面验收后10个工作日内支付10006元。"
+              }
+            ]
+          },
+          {
+            "field": "deliverables",
+            "status": "PRESENT",
+            "value": "测试报告应包含性能测试、接口测试和异常用例结果三部分",
+            "evidence": [
+              {
+                "paragraph_no": 5,
+                "quote": "交付内容：测试报告应包含性能测试、接口测试和异常用例结果三部分。"
+              }
+            ]
+          },
+          {
+            "field": "acceptance",
+            "status": "PRESENT",
+            "value": "甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过",
+            "evidence": [
+              {
+                "paragraph_no": 6,
+                "quote": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。"
+              }
+            ]
+          },
+          {
+            "field": "term",
+            "status": "PRESENT",
+            "value": "2026年11月1日至2026年12月1日",
+            "evidence": [
+              {
+                "paragraph_no": 9,
+                "quote": "履行期限：2026年11月1日至2026年12月1日。"
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "rule_code": "PAYMENT_TIME",
+            "outcome": "UNCERTAIN",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "第4段约定了书面验收后10个工作日内付款，但第3段称费用安排待双方确认，两段是否冲突、付款条件是否最终确定需人工核对；对乙方而言付款时点取决于甲方书面验收，存在甲方延迟出具验收确认从而拖延付款的可能。",
+            "suggestion": "请人工确认第3段与第4段的关系，并考虑明确验收确认的最长期限及逾期视为验收通过。"
+          },
+          {
+            "rule_code": "ACCEPTANCE",
+            "outcome": "RISK",
+            "risk_level": "MEDIUM",
+            "paragraph_no": 6,
+            "evidence_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "reason": "验收条款仅约定甲方在5个工作日内书面列明缺项或确认通过，但未约定甲方逾期未作出书面意见的后果，也未明确缺项补正后的再次验收期限，乙方可能因甲方沉默而长期无法满足付款触发条件。",
+            "suggestion": "建议补充约定甲方逾期未书面提出缺项即视为验收通过，并约定补正后再次验收的期限。"
+          },
+          {
+            "rule_code": "DELIVERY_SCOPE",
+            "outcome": "UNCERTAIN",
+            "risk_level": null,
+            "paragraph_no": null,
+            "evidence_text": null,
+            "reason": "第5段列明测试报告应包含性能测试、接口测试和异常用例结果三部分，交付范围基本明确，但未说明是否存在附件、测试环境与样本由谁提供以及文档格式要求，范围边界需人工核对。",
+            "suggestion": "请人工确认是否需要补充测试环境、样本数据提供方及交付格式等交付细节。"
+          },
+          {
+            "rule_code": "IP_OWNERSHIP",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 7,
+            "evidence_text": "知识产权：乙方保留既有技术的权利，甲方获得本项目交付成果的非独占使用许可。",
+            "reason": "条款明确乙方保留既有技术权利，甲方仅获得交付成果的非独占使用许可，对乙方权属保护有利，未发现明显不利约定。",
+            "suggestion": null
+          },
+          {
+            "rule_code": "LIABILITY_LIMIT",
+            "outcome": "NO_ISSUE",
+            "risk_level": null,
+            "paragraph_no": 8,
+            "evidence_text": "责任限制：乙方违约赔偿以合同服务费总额为上限，不限制依法不得排除的责任。",
+            "reason": "第8段将乙方违约赔偿限定为合同服务费总额为上限，并保留依法不得排除的责任，责任限制对乙方相对有利，未发现明显不利约定。",
+            "suggestion": null
+          }
+        ],
+        "revisions": [
+          {
+            "rule_code": "ACCEPTANCE",
+            "paragraph_no": 6,
+            "original_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过。",
+            "replacement_text": "验收方式：甲方在交付后5个工作日内，按上述三部分是否齐全书面列明缺项或确认通过；甲方逾期未书面提出缺项的，视为验收通过；乙方补正缺项后，甲方应在［待确认：补正后再次验收期限］内书面确认或列明剩余缺项，逾期未书面回应的视为验收通过。",
+            "reason": "原条款未约定甲方逾期不回复的后果及补正后的再次验收期限，可能导致付款条件长期无法触发，补充视为验收通过可降低乙方回款不确定性，具体期限留待人工确认。"
+          }
+        ]
+      },
+      "request_id": 36,
+      "error_code": null,
+      "latency_ms": 5313,
+      "usage": {
+        "total_tokens": 2191,
+        "prompt_tokens": 1043,
+        "reserved_tokens": 13678,
+        "completion_tokens": 1148
+      }
+    },
+    {
+      "case_id": "assistant-07",
+      "run_id": 7,
+      "status": "FAILED",
+      "output": null,
+      "request_id": 37,
+      "error_code": "AI_ANALYSIS_INVALID",
+      "latency_ms": 5049,
+      "usage": {
+        "total_tokens": null,
+        "prompt_tokens": null,
+        "reserved_tokens": 13786,
+        "completion_tokens": null
+      }
+    }
+  ]
+}

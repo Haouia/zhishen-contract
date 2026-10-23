@@ -1,0 +1,126 @@
+{
+  "verified_at": "2026-10-21T01:09:25.249Z",
+  "result": "PASS",
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "workload_plan_sha256": "d9af0dc125208428c4786cd85263f710990b8d49a8824f622889608fbaf1d09d",
+  "environment": "synthetic-test",
+  "workload": {
+    "sessions": 10,
+    "contracts_per_session": 10,
+    "paragraphs_per_manual_version": 20,
+    "operations_per_session": 50,
+    "manual_operations": 500,
+    "version_writes": 100,
+    "request_mix": [
+      "bootstrap",
+      "detail",
+      "self",
+      "export",
+      "new_version"
+    ],
+    "ai_requests": 10,
+    "worker_concurrency": 2,
+    "fixture_delay_ms": 250
+  },
+  "thresholds": {
+    "http_p95_ms": 1500,
+    "http_p99_ms": 3000,
+    "http_error_count": 0,
+    "ai_submit_p95_ms": 1500,
+    "ai_end_to_end_max_ms": 20000,
+    "expected_supplier_calls": 10
+  },
+  "real_supplier_calls": 0,
+  "steps": [
+    "10 个独立会话和 100 份虚构合同通过实际邀请及建档 API 创建",
+    "10 个并发用户完成 500 次混合请求，含 100 次版本写入",
+    "10 个 AI 队列请求按并发 2 完成，日志和用量无重复",
+    "负载后权限隔离与就绪状态正常"
+  ],
+  "http_elapsed_ms": 934.5721999999987,
+  "http": {
+    "count": 500,
+    "min_ms": 4.469300000000658,
+    "p50_ms": 16.701100000000224,
+    "p95_ms": 30.711499999999432,
+    "p99_ms": 48.71010000000024,
+    "max_ms": 55.42550000000119
+  },
+  "http_error_count": 0,
+  "http_operations_per_second": 535.0041441421013,
+  "http_by_kind": [
+    {
+      "kind": "bootstrap",
+      "count": 100,
+      "min_ms": 18.847399999998743,
+      "p50_ms": 25.162599999999657,
+      "p95_ms": 48.71010000000024,
+      "p99_ms": 53.740999999999985,
+      "max_ms": 55.42550000000119
+    },
+    {
+      "kind": "detail",
+      "count": 100,
+      "min_ms": 9.84439999999995,
+      "p50_ms": 15.641900000000533,
+      "p95_ms": 22.713299999999435,
+      "p99_ms": 25.966699999999037,
+      "max_ms": 29.484700000000885
+    },
+    {
+      "kind": "self",
+      "count": 100,
+      "min_ms": 4.469300000000658,
+      "p50_ms": 11.520999999998821,
+      "p95_ms": 19.201499999999214,
+      "p99_ms": 23.039300000000367,
+      "max_ms": 23.79949999999917
+    },
+    {
+      "kind": "export",
+      "count": 100,
+      "min_ms": 9.59780000000137,
+      "p50_ms": 16.173299999998562,
+      "p95_ms": 24.32640000000174,
+      "p99_ms": 33.05189999999857,
+      "max_ms": 33.87699999999859
+    },
+    {
+      "kind": "new_version",
+      "count": 100,
+      "min_ms": 11.794299999999566,
+      "p50_ms": 17.358699999998862,
+      "p95_ms": 25.96980000000076,
+      "p99_ms": 31.583199999999124,
+      "max_ms": 33.98449999999866
+    }
+  ],
+  "ai_submit": {
+    "count": 10,
+    "min_ms": 48.530000000000655,
+    "p50_ms": 50.18589999999858,
+    "p95_ms": 58.554900000001,
+    "p99_ms": 58.554900000001,
+    "max_ms": 58.554900000001
+  },
+  "ai_end_to_end": {
+    "count": 10,
+    "min_ms": 1563.1176999999989,
+    "p50_ms": 3317.305199999999,
+    "p95_ms": 5360.842999999999,
+    "p99_ms": 5360.842999999999,
+    "max_ms": 5360.842999999999
+  },
+  "loopback_supplier_calls": 10,
+  "maximum_active_fixture_calls": 2,
+  "host": {
+    "platform": "win32",
+    "architecture": "x64",
+    "logical_cpus": 16,
+    "total_memory_bytes": 16498810880,
+    "node": "v24.15.0"
+  },
+  "database_version": "8.0.26",
+  "cleanup_completed": true,
+  "test_source_sha256": "89f7d5ca05a1c553ac6173a1015135fba5cc7d229c66104a22b4ded60b6cd915"
+}

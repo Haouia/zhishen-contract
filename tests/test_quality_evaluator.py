@@ -111,6 +111,46 @@ class QualityEvaluatorTest(unittest.TestCase):
         self.assertEqual(metrics['predicted_positive'], 0)
         self.assertEqual(metrics['precision'], 0.0)
 
+    def test_per_rule_miss_and_false_alarm_keep_invalid_predictions_in_denominator(self):
+        predictions = copy.deepcopy(self.predictions)
+        checks = predictions['runs'][0]['predictions'][0]['output']['checks']
+        checks[0].update({'outcome': 'NO_ISSUE', 'risk_level': None, 'paragraph_no': None,
+                          'evidence_text': None, 'suggestion': None})
+        checks[1].update({'outcome': 'RISK', 'risk_level': 'LOW', 'paragraph_no': 3,
+                          'evidence_text': self.dataset['cases'][0]['content'][2],
+                          'suggestion': '虚构误报用例'})
+        result = evaluator.evaluate(self.dataset, predictions)['groups']['mock'][0]['per_rule']
+        self.assertEqual(result['PAYMENT_TIME']['risk_miss'], {'count': 1, 'total': 1, 'rate': 1.0})
+        self.assertEqual(result['ACCEPTANCE']['risk_false_alarm'],
+                         {'count': 1, 'total': 6, 'rate': 0.166667})
+        del checks[0]['reason']
+        result = evaluator.evaluate(self.dataset, predictions)['groups']['mock'][0]['per_rule']
+        self.assertEqual(result['PAYMENT_TIME']['risk_miss']['count'], 1)
+        self.assertEqual(result['ACCEPTANCE']['confusion_matrix']['NO_ISSUE']['INVALID'], 1)
+
+    def test_acceptance_split_does_not_hide_misses_behind_debug_results(self):
+        predictions = copy.deepcopy(self.predictions)
+        acceptance_ids = {case['case_id'] for case in self.dataset['cases']
+                          if case['split'] == 'acceptance'}
+        predictions['runs'][0]['predictions'] = [item for item in predictions['runs'][0]['predictions']
+                                                if item['case_id'] not in acceptance_ids]
+        report = evaluator.evaluate(self.dataset, predictions)
+        debug = report['split_groups']['debug']['mock'][0]
+        acceptance = report['split_groups']['acceptance']['mock'][0]
+        self.assertEqual((debug['case_total'], debug['case_success']), (3, 3))
+        self.assertEqual((acceptance['case_total'], acceptance['case_failure']), (4, 4))
+        self.assertEqual(set(acceptance['missing_case_ids']), acceptance_ids)
+        self.assertEqual(acceptance['unknown_case_ids'], [])
+        self.assertEqual(acceptance['structural_compliance']['rate'], 0.0)
+
+    def test_prompt_version_drift_is_visible_in_every_split(self):
+        predictions = copy.deepcopy(self.predictions)
+        predictions['runs'][0]['prompt_version'] = 'unapproved-prompt-v2'
+        report = evaluator.evaluate(self.dataset, predictions)
+        self.assertFalse(report['groups']['mock'][0]['prompt_version_matches_dataset'])
+        for split in ('debug', 'acceptance'):
+            self.assertFalse(report['split_groups'][split]['mock'][0]['prompt_version_matches_dataset'])
+
     def test_cli_writes_reproducible_local_json(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             output = Path(folder) / 'report.json'

@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {spawn,spawnSync}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'verification','phase6-c-docx');
+const prefix=process.env.BROWSER_EVIDENCE_PREFIX||'phase6-c-docx';assert.match(prefix,/^phase[0-9]+(?:-[a-z0-9]+)*$/);
+const root=path.resolve(__dirname,'..'),out=path.join(root,'verification',prefix);
 const mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 assert.equal(process.env.RUN_BROWSER_TESTS,'true','Explicit test reset opt-in required');
 const db=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|localhost):(\d+)\/zhishen_test(?:\?.*)?$/);

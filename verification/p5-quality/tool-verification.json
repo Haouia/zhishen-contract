@@ -1,0 +1,47 @@
+{
+  "verified_at": "2026-10-20T10:53:48.539562+00:00",
+  "result": "PASS",
+  "python_tests": 17,
+  "evaluator_tests": 11,
+  "network_calls": 0,
+  "java_build_inputs_unchanged": true,
+  "java_evidence": "verification/p5-approval/implementation-summary.json",
+  "dataset_cases": 7,
+  "existing_splits": {
+    "debug": 3,
+    "acceptance": 4
+  },
+  "independent_blind_cases": 0,
+  "real_model_runs": 0,
+  "reference_mock_runs": 1,
+  "protocol_state": "DRAFT",
+  "release_decision": "NO_GO",
+  "notice": "Tool correctness only; public reference predictions are derived from labels and do not measure model quality.",
+  "inputs": [
+    {
+      "path": "python-assistant/evaluate_reports.py",
+      "sha256": "299423a8a8287ecafe9dba26301b388b8e0d0de4aa45d953af57f954d96a0eb3"
+    },
+    {
+      "path": "tests/test_quality_evaluator.py",
+      "sha256": "f112c6378d8aa52e4a2fc859c67955b65196aed4952a272fb44b16ea881be4dc"
+    },
+    {
+      "path": "evaluation/offline-quality-labels-v1.json",
+      "sha256": "122e444c2690834ed438acd7d5ec8e41ca3ba24ae966ac841b51ad96b3fa5276"
+    },
+    {
+      "path": "evaluation/mock-predictions-v1.json",
+      "sha256": "a653e1b2f5b886960676ae2e2258a407b170f75e402a861a6b88fd58b332fa28"
+    },
+    {
+      "path": "evaluation/README.md",
+      "sha256": "d612e481d32de87e61df43ed62e354a705bbba76d6903e693c7717369cc31392"
+    },
+    {
+      "path": "docs/27-P5独立质量盲测执行协议.md",
+      "sha256": "f967d2fcb64695ebee7ca74a63036ed6423c4aeb47e5a6ac861f1561c5c2352c"
+    }
+  ],
+  "metrics_sha256": "d8c345dc32e6d40b68a842e62865c5caf852c357fec69203184896f1b259cc64"
+}

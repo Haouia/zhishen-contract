@@ -1,0 +1,46 @@
+{
+  "recorded_date": "2026-10-20",
+  "candidate_sha256": "c0ee44b048c33ec25de6425d17bd2579acab6db9ef627115b8432302f5585b27",
+  "schema_version": 13,
+  "result": "LOCAL_ACCEPTANCE_PASS",
+  "commercial_release": "NO_GO",
+  "external_model_calls": 0,
+  "deployment": "not deployed; loopback acceptance only",
+  "proofs": [
+    {
+      "file": "backend-tests.json",
+      "result": "PASS",
+      "count": 174
+    },
+    {
+      "file": "quarantine-result.json",
+      "result": "PASS",
+      "count": 8
+    },
+    {
+      "file": "https-proxy-result.json",
+      "result": "PASS",
+      "count": 7
+    },
+    {
+      "file": "health-failure-result.json",
+      "result": "PASS",
+      "count": 5
+    },
+    {
+      "file": "probe-tests.json",
+      "result": "PASS",
+      "count": 7
+    }
+  ],
+  "remaining": [
+    "Independent deletion checkpoints and lost-checkpoint recovery",
+    "AI request and billing recovery reconciliation",
+    "Backup/log/audit/export lifecycle and credential delivery",
+    "Maintained dependency strategy and independent license/security decisions",
+    "Release rollback and agreed peak load",
+    "Production monitoring recipients, real disk write failure and target environment",
+    "P5 controlled AI activation, vendor approval and independent quality acceptance",
+    "P6 commercial drafts, actual signoffs and real pilot acceptance"
+  ]
+}

@@ -20,3 +20,7 @@ verification/*.log
 verification/*.txt
 verification/**/*.log
 verification/**/*.txt
+!verification/p0-p3/worktree-baseline.txt
+!verification/p0-p3/third-party-notices/**/*.txt
+!verification/p4-recovery/third-party-notices/**/*.txt
+!verification/p4-ops/third-party-notices/**/*.txt

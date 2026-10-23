@@ -1,0 +1,1978 @@
+{
+  "verified_at": "2026-10-20T02:02:19.424791+00:00",
+  "result": "PASS",
+  "archive": "智审合同-V6.0-Java-P4运维候选源码与文档-v1.zip",
+  "archive_sha256": "0129dc9fbd6d7965060abd47c8a1514276f45873eda516d3afaa5f36906a6800",
+  "files": 490,
+  "bytes": 2727088,
+  "crc_valid": true,
+  "all_archived_files_match_workspace": true,
+  "private_paths_and_binaries_excluded": true,
+  "post_delivery_records_not_embedded": [
+    "implementation-summary.json",
+    "recovery-regressions.json",
+    "package-verification.json"
+  ],
+  "entries": [
+    {
+      "path": ".gitignore",
+      "sha256": "8f10f9921dcddf8d7ad9c4e69a59fa0f57a207090478597d5634d0b8e50fdaf4"
+    },
+    {
+      "path": "docs/01-需求规格说明书.md",
+      "sha256": "730fba0766b100193e3f32fb724a707847eaa5cc459d7facec7337a2fb80b3f7"
+    },
+    {
+      "path": "docs/02-后续项目制作流程规划.md",
+      "sha256": "6b9bc97c13323e59198ef30405af612601cee493c91f1f32314590d3fc1755d8"
+    },
+    {
+      "path": "docs/03-架构接口与数据库设计.md",
+      "sha256": "8a65ca50d4fba0e9260225460b65909ffcd3245c8913187518f366701f4acd80"
+    },
+    {
+      "path": "docs/04-验证与迁移说明.md",
+      "sha256": "21c22604a8926de0269927b061341bfc3af9db775cb34804e48213917b9a6928"
+    },
+    {
+      "path": "docs/05-模型接入实施与配置指南.md",
+      "sha256": "72039dfbf29b9528a19ea6f8210dcc134891664fda98a9fb28d12b765a228f3f"
+    },
+    {
+      "path": "docs/06-DeepSeek第二阶段联调与验收报告.md",
+      "sha256": "c995fdabd7a3f677afce730668ab5bcdd4c2619de6daec205e511dd4d227c2cb"
+    },
+    {
+      "path": "docs/07-第三阶段异步可靠性实施报告.md",
+      "sha256": "3ab5809cb7f995158516078f430c173d87efdc7fef24a1fc51e1cf1c86d778da"
+    },
+    {
+      "path": "docs/08-运维告警与故障恢复手册.md",
+      "sha256": "8eef7208e483b3498df93e6e47eb54c69f7d2eaa1905b70f09c642cc8b6a3873"
+    },
+    {
+      "path": "docs/09-合同成员授权与撤权说明.md",
+      "sha256": "24daeef9954bd0a0df5110ea89b48f9668153a62e3d048726556f5ab2b5d9320"
+    },
+    {
+      "path": "docs/10-当前代码上传清单与后续实施计划.md",
+      "sha256": "11bbe1f7369fb7677a7c61ec7c770e5c5d0c9a4ae85a13f894702261489e8d93"
+    },
+    {
+      "path": "docs/11-A阶段收尾与后续操作执行清单.md",
+      "sha256": "e0df38b70e577fe6ee85825c09fb6529404f41a929f923a58602ece8b2c019e8"
+    },
+    {
+      "path": "docs/12-项目检阅与后续实施计划.md",
+      "sha256": "3697367a4b0580895c6f83f5922dfd8ad3e2450340297027ae8bec92d869b356"
+    },
+    {
+      "path": "docs/13-真实业务场景与合同草稿生成规划.md",
+      "sha256": "7636d638545ef332ba03c584ce317d9e09b1bd85f3e4d26657a0b71cc6ad3a22"
+    },
+    {
+      "path": "docs/14-真实数据接入与上线实施规划.md",
+      "sha256": "710d54ccee6806c073bf1fcbd5832f745fe9c9565cdf4c41ae1448fc2a205878"
+    },
+    {
+      "path": "docs/15-client-a-接入首批实施记录.md",
+      "sha256": "5eef62d6360c2389b2e4cf3590c26285d5d1690fafd9ffacc9ec717abcb760e3"
+    },
+    {
+      "path": "docs/16-商业化上线前统一规划.md",
+      "sha256": "d0c3a5889554692440d521493fd214d6f77a43f74c370ca46eea75263a79fb72"
+    },
+    {
+      "path": "docs/17-P0虚构试点范围与资产台账.md",
+      "sha256": "d205ed8bed1871e5f14d61cf31407616eb806458754dea49a7ec5b2588dddf5a"
+    },
+    {
+      "path": "docs/18-P1发布基线与供应链记录.md",
+      "sha256": "55692f9149f2ea07bc5a913cef451cf516b5e7d33955b0f017d8f83f5f076e29"
+    },
+    {
+      "path": "docs/19-P0-P3实施验收与剩余门禁.md",
+      "sha256": "5e653aae2ed59607494dd2b2eb41d1a585c66cdfc5f49ef2809c5ba8f3610f4a"
+    },
+    {
+      "path": "docs/20-上线前执行总账.md",
+      "sha256": "04d3fc6a3042421aa4985cc5e2c7c4e171b91e13a21dae68cde65512c1c4a7bf"
+    },
+    {
+      "path": "docs/21-P4加密备份与恢复记录.md",
+      "sha256": "1e7dba88d773b36326295256c9aa008f77704fe5dd06c2a8894cba70bf5519e2"
+    },
+    {
+      "path": "docs/22-P4旧备份恢复隔离与重新授权.md",
+      "sha256": "6c10028e13682864e8df3877f923c2eff287efabd092428576da7a906f9022cc"
+    },
+    {
+      "path": "docs/23-P2本机HTTPS代理验收.md",
+      "sha256": "32b8b213e6e343f8a154dc698c3c6105a1934d40d619bbeee7ea9576e3087faf"
+    },
+    {
+      "path": "docs/24-P4外部健康探测与磁盘告警.md",
+      "sha256": "e7a8f07bd0e7e7a2124216fc7651b880fb80ddaf60058a415ac0064386d460cd"
+    },
+    {
+      "path": "evaluation/mock-predictions-v1.json",
+      "sha256": "a653e1b2f5b886960676ae2e2258a407b170f75e402a861a6b88fd58b332fa28"
+    },
+    {
+      "path": "evaluation/offline-quality-labels-v1.json",
+      "sha256": "122e444c2690834ed438acd7d5ec8e41ca3ba24ae966ac841b51ad96b3fa5276"
+    },
+    {
+      "path": "evaluation/README.md",
+      "sha256": "c576f8f2dbe0745537dea70b82849486e05e360cbc002d8a12fdaba76f22997e"
+    },
+    {
+      "path": "ops/Caddyfile",
+      "sha256": "b6d6c75d6fef95db7eef7befe8cbeeec5d64f4160394568f6a33813951a9fb06"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "029d038a1c728783ea13e128bb16992491e8813afc6a94dd623dabb83c76b0c6"
+    },
+    {
+      "path": "python-assistant/evaluate_reports.py",
+      "sha256": "23cbb6281c6c6d9965d1d63a129b0b0b00a904f5ca5f4ea9c3ce9133704acfb7"
+    },
+    {
+      "path": "python-assistant/java_api_client.py",
+      "sha256": "d397f44e48a721af5fea92bec769a202095c167453afc8a4b09439024137649a"
+    },
+    {
+      "path": "python-assistant/README.md",
+      "sha256": "1c20b8f4d6847f7255b7c31e06d12222fac82412b1d3cc5b0978dedf4ac8e4fa"
+    },
+    {
+      "path": "README.md",
+      "sha256": "08075ebaec0aa4b986bcb0a16b8389bb7b278657b4ab05de8a95e5571d54a15b"
+    },
+    {
+      "path": "scripts/audit-runtime-dependencies.ps1",
+      "sha256": "739ab0b860debffdf116326dc88d051114f3fd65f0c55942e88b2d76e7cb64d9"
+    },
+    {
+      "path": "scripts/check-deepseek-config.ps1",
+      "sha256": "b68726c69b9cd2e7dcb16fc68f1007e2b2e04726995aca8d5316821af67bf72c"
+    },
+    {
+      "path": "scripts/export-third-party-notices.ps1",
+      "sha256": "2604867b150b84dd1042e2c296acc4768d568f527773aff00a11b6c63bcff735"
+    },
+    {
+      "path": "scripts/package-source.py",
+      "sha256": "8d521f210c9b458a8d8adb4884618c581dbb618c66e5aec181e360c77320d768"
+    },
+    {
+      "path": "scripts/pilot-recovery.ps1",
+      "sha256": "25dcd6c05850e659c5fa07e3c52b6acb7a40341c4d71809956a08817e9cd2d0d"
+    },
+    {
+      "path": "scripts/probe-service.ps1",
+      "sha256": "c8b41583e738d4afc0382d1067d7cbfc3d7e1f8ed78e4feba50111f0f038eab1"
+    },
+    {
+      "path": "scripts/protect-backup.ps1",
+      "sha256": "b33a55bd88480acf09a7fd69c3723e19ff3d5d13d4589e8e1da7c235e668e1f3"
+    },
+    {
+      "path": "scripts/scan-runtime-osv.ps1",
+      "sha256": "cbd8ed164cefd7cfb2d2941c6e7cad1effab52485812eeed1b8e7111e550300d"
+    },
+    {
+      "path": "scripts/start-deepseek.ps1",
+      "sha256": "efd7efdb84ce5e977e158adcaa4887dab503546ef08173aabf00abc9d26e9bd5"
+    },
+    {
+      "path": "scripts/start-local-mysql.ps1",
+      "sha256": "c7c4e00e81e9a59c278b08e2e51efb5436d384590f73830aca51a56019323474"
+    },
+    {
+      "path": "scripts/start.ps1",
+      "sha256": "1497a87899d8f2b13ee6e3122be61bac94214b2b07a523b57891a9f2e026ccf3"
+    },
+    {
+      "path": "scripts/test.ps1",
+      "sha256": "2ab8914f111fcd8917f10a2fbdc17ac7cb99567d19532de5f588e31289e1cc73"
+    },
+    {
+      "path": "scripts/verify-c4-backup.ps1",
+      "sha256": "8b176f0c2dcbd914ba103e2d1a22780f35c0257706031f5b20b32ce623b2183e"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiAdvice.java",
+      "sha256": "be7eacd0c5530c278ddc398e8f134dc62f549efc64ca42ec1c8e57dd7d5dcb58"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiController.java",
+      "sha256": "6be415dc5d874d0f10973a31f08b80c376dd3269147c729ebe1088fbb9afc3af"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiException.java",
+      "sha256": "8dd69db5ce16d2e82de246547a016974734c26cdaf8c40aae3af477d1c753cc9"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiService.java",
+      "sha256": "91170b623648ebc4aad1b75b3a8c5f598d82564bd84269392c6adb2a9546eb18"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/AuthService.java",
+      "sha256": "7fa638462093fad4ec6538c04c070e77c5d58f40fbefd8bee65b8f7b5659cf41"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/CatalogService.java",
+      "sha256": "0701de97a515675f315389868fc154069d0e2f43fddacbadd6b28005206d3138"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractApplication.java",
+      "sha256": "e74dbc26f1aa800e48807ac6b37d40e9983c5390d7cbe950db693095f99d2a76"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractService.java",
+      "sha256": "38759801298e2cff869057acfec18e54e50ec1d8fec8c2183ae24a7a85d48b13"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractTextNormalizer.java",
+      "sha256": "fba480d4674fd9a4fd5ec905fa12d0fdfecfcf42cb660677d3cd09fc021eb5f8"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/Db.java",
+      "sha256": "e1f0cabc092e0acc68616a2a4eb59624f95a1465db2b71770b8cdb6f5c0ea6be"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DemoInitializer.java",
+      "sha256": "7748bfbafb63b140a87355f942038c5717d25b7d0aacf826f9ca8cb10fd655aa"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxController.java",
+      "sha256": "bedea649f9a96d5811ebcde385b231bef6b16d0247caa5a216b33750d290489f"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxImportService.java",
+      "sha256": "db8e14dacd52bb7ba3e2957a2b8050f184acd999eff714febc4662968b3f6dc7"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxParser.java",
+      "sha256": "d08957ae970fa6789cea5b898e54133a6694f54a90ce0b8cd33b9c8bbd02f09c"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DraftService.java",
+      "sha256": "144e6b731125ca130e2067514cd59a925cde91081fc798a7f6f6fac588087ad1"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/HealthController.java",
+      "sha256": "44de8d40088b98d050d9e1b8df1a70bc56b18c728c9c879bb09e381fa49f7b56"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/HttpLlmReviewProvider.java",
+      "sha256": "547d4810761d8d34cc0ac9ee31c70cb7913d36ecaa594dca92e5d9d75de88b4b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/LocalSecurityFilter.java",
+      "sha256": "c06d3c2e7c1f70ee03a850ec104a0ff4d2cc09ef1f713714aef230bc7fded999"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/MockReviewProvider.java",
+      "sha256": "bb8087c0bdac28a44135976c3e4fb187c28a2cdd5fa346eb5b3ed6d48307c680"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ModelCostService.java",
+      "sha256": "1050a5d844a33879e436e593379689acfacb65d0f73aa45bbd2395abbbc56abd"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ModelSettings.java",
+      "sha256": "793d99347af8f74e7a241255ca32967cb45426a28f338f37a92fdc2c4fc0185c"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/PilotInitializer.java",
+      "sha256": "674e8f3190aa7d39cbb3c061bf2477ac03fdd8c3723bb958bcd523d35b484173"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/PilotSettings.java",
+      "sha256": "84e83b19c6d9d76c8160cedcebcd82a0f30380acb6145ab8d4df50166a61b269"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewApplicationService.java",
+      "sha256": "9cb88ba74fe657c93536954b58cac157e88972f03af6bb0a073c8e277ca614fc"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewConfiguration.java",
+      "sha256": "a5e52486c1fea985e752374b2aff4cd4e2b4252918500906fdd98a87429aaa61"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewOperations.java",
+      "sha256": "f8d923fcaeec8b6d877a3b697e00ca05b41bc448630b7257c0331b5e6c085499"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewOutputValidator.java",
+      "sha256": "e40b85c453c91c40738adf2ab7e44ccfc866bc3729a65b3eeef5c1304fa2e30b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewPromptFactory.java",
+      "sha256": "fa4f5bf509c9b7f65ed091a2288ba3222b442e16030b895dcf9b790b0e50f446"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewProvider.java",
+      "sha256": "3595c4da002cffcb6450bd32b410ee8a228ccf91d9f826093760cbb44a06990d"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewResult.java",
+      "sha256": "8314580dde23fba171c2c1fbda9f7272d6a694436e7d53e64e05cef3614b851a"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewRuntimeSettings.java",
+      "sha256": "ee534bd1b40177f14c479d524e072b0b170f0280c77d2c6da687acfda1b89c2b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewService.java",
+      "sha256": "a254208d3ee15e0d89b0eff3b42a43fd4b9f5ba0ce4602f22867567813b52d36"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewWorker.java",
+      "sha256": "1eabd5377a844556df973c205ee3f1f781de5030690cd3e642d63bcd4062d71d"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/Values.java",
+      "sha256": "f518ca63a0b3e6dc62bf24e9b1ccb22ba17686742c22760e9b8d83b7b92cc861"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/WorkspaceService.java",
+      "sha256": "62b43c483eafcc73ab8012e66f680ff119a82e98c6c7a1dcfc3b7c7aa164ec64"
+    },
+    {
+      "path": "src/main/resources/application.yml",
+      "sha256": "67e260b362d031497968588b47c432476589c254754cd08b2552e76cf34e750e"
+    },
+    {
+      "path": "src/main/resources/db/migration/V10__pilot_client.sql",
+      "sha256": "6926f5ce78623e1bb49de61fe9450374e184c37648ee40fc6f31abd2e93b362a"
+    },
+    {
+      "path": "src/main/resources/db/migration/V11__pilot_provenance.sql",
+      "sha256": "790a46cf348e41353aa63e6df87fec5650f4fd9e86d78e8f1041231c7e82485e"
+    },
+    {
+      "path": "src/main/resources/db/migration/V12__recovery_quarantine.sql",
+      "sha256": "c9c03acb2df6d0b3d922d9b0c76b90134fefe0de4f4427ab4b6c32672b611e34"
+    },
+    {
+      "path": "src/main/resources/db/migration/V13__recovery_credentials.sql",
+      "sha256": "f6ed7aae36c210b2db3e733be33703dc29e68fbf590602a35bd601e94635af1b"
+    },
+    {
+      "path": "src/main/resources/db/migration/V1__initial_schema.sql",
+      "sha256": "b39ddb14baeb934bb69bd9efd1ef5ebfac394aceb23912cadd32ba6ee34cb210"
+    },
+    {
+      "path": "src/main/resources/db/migration/V2__model_review_provenance.sql",
+      "sha256": "23b9aaae48e71400ee77e0f14f1b468445900ca432703ac6fb27bdfcc23af748"
+    },
+    {
+      "path": "src/main/resources/db/migration/V3__async_review_worker.sql",
+      "sha256": "4a4b2797128026dad03313426fb724a2b526d1fc1a9f72a0a96f0617eed22a12"
+    },
+    {
+      "path": "src/main/resources/db/migration/V4__review_accounting_fences.sql",
+      "sha256": "0ae657d37576d121e585eed9f9895b2aed97d383669452774e8c4328df78d989"
+    },
+    {
+      "path": "src/main/resources/db/migration/V5__worker_observability.sql",
+      "sha256": "830b33da882417b6104ed58254f5f8559d5211998c768c1431b2d10d6449d108"
+    },
+    {
+      "path": "src/main/resources/db/migration/V6__contract_members.sql",
+      "sha256": "b88027f806b7172387fe6d89388a751ca1699b40177580a529e3c4e7312fd4b1"
+    },
+    {
+      "path": "src/main/resources/db/migration/V7__workflow_and_expiring_members.sql",
+      "sha256": "d79418da07afc2a262a974ff9cce2999161d0596df0158fc43bd5a3c01043e61"
+    },
+    {
+      "path": "src/main/resources/db/migration/V8__model_cost_ledger.sql",
+      "sha256": "12806444f875417822404eac1b1483fff714d1be696669f46da086273c44d329"
+    },
+    {
+      "path": "src/main/resources/db/migration/V9__docx_sources.sql",
+      "sha256": "13bcb4f898e660959217e60859104c7bbccb0001eff9180d5aa32e5f574ea67f"
+    },
+    {
+      "path": "src/main/resources/fixtures/mock-fixtures.json",
+      "sha256": "bce739262431b6a44a4120e7b17a52a3634843399cd0774fb520725a184cba49"
+    },
+    {
+      "path": "src/main/resources/prompts/contract-review-system-v1.txt",
+      "sha256": "d3f551ea926433f570cc7914a3f68d11e3ffbea72ce79fb731a37a8f7fe26e7a"
+    },
+    {
+      "path": "src/main/resources/spec/review-contract.json",
+      "sha256": "077987116ae05d193043d5ba511a91e2247fd3b33714960f7d1a44a4cc7087bb"
+    },
+    {
+      "path": "src/main/resources/static/app.js",
+      "sha256": "a0a04f69326b1c46d78b3bed4664d457df56c10b5d4549dea421adba2532a88f"
+    },
+    {
+      "path": "src/main/resources/static/favicon.svg",
+      "sha256": "d030f93c413a7874357836a753cf3301bc0f50145d7dd1349be08904fc47e36b"
+    },
+    {
+      "path": "src/main/resources/static/index.html",
+      "sha256": "0091681ca2c14591d916baf11295aa37ae84bdf0a40d7fd2c51bda08020d7412"
+    },
+    {
+      "path": "src/main/resources/static/style.css",
+      "sha256": "6e51ebbff3848b5d6ea90587cd75d91356e4fd693efd93af909bd0da7b671db5"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekBusinessFlowIT.java",
+      "sha256": "4877a312a8c5aa35520bbbc3d60fa2ccebeb47e799baed7bc45fa62cd4191323"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekLiveIT.java",
+      "sha256": "71f3a5ecbc55814ac04977665a708029a9dccf0c1662995cd6803a4addf89fb3"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekQualityCasesTest.java",
+      "sha256": "1db88e11dc3e76f788ea09501205217b42149549e911de4d4a18a0843e45fd59"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DocxParserTest.java",
+      "sha256": "35b90dbc8f7895ad35a4e6e866c6718c4f62cd8cdb1f16b7289d67e50b180e3e"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DraftServiceTest.java",
+      "sha256": "71828f86f20698fbdc2bfccb9b997df2e47ed25362e67c3ae5a4064828f9b768"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/HealthControllerTest.java",
+      "sha256": "a5a833015af246768ef236f3ba9c8b791f51ce923aa61b4a91726ec904a1052d"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/HttpLlmReviewProviderTest.java",
+      "sha256": "bd5060eb7807a7241920b35ce1b2934f3b8334c8593b58480e5e3c0abc19848c"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/LocalSecurityFilterTest.java",
+      "sha256": "354bdc114018ff5f88296eb3d347af2305d2bb7f7e393b16562848b20a31b983"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlAsyncReviewTest.java",
+      "sha256": "53cfa0cbe2289b278183b81fdfae86c972adb4de21805ee314ecd063f8a18339"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlModelReviewTest.java",
+      "sha256": "993d47e2f3ce7efd00f96d6e559f73cbb0dd5ed21be3ce8450f970c800b1aec5"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java",
+      "sha256": "605855ea983e6fb651f5543a808bf34880ead9a96643eaaf7624a42d770a8f0c"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotInitializerTest.java",
+      "sha256": "ecfe10d2cae189709362edc7ede7b9f72b69c1bbc99ee3739c3b9f6bea80ec15"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotMysqlTest.java",
+      "sha256": "83140801beff929b4e440ba9e814663ff23e9aa84a6c0891d8e938dec4a124bd"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotSettingsTest.java",
+      "sha256": "cd0167056f6c83a33726826233874ddcf70c17c58f0585dabbf5f221a7251059"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewPromptFactoryTest.java",
+      "sha256": "20bb8bd634e65b7f89c75472cd2f445ce2db58f66ed7b82d6199998dc0da0c0b"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewServiceTest.java",
+      "sha256": "8cffdb3b63c9aa2f899c35a2a4b4648ec975620394b508e758a8bd5b24e554c8"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewWorkerTest.java",
+      "sha256": "833d63515b53443578c2abd713ed7cc20c3d57f811e52b20ec6443490edd413c"
+    },
+    {
+      "path": "src/test/resources/deepseek-quality-cases.json",
+      "sha256": "650a19269e412fcf21ad4bd043ad516102043a59eb1c94d90a735ad5e39e1e28"
+    },
+    {
+      "path": "tests/backup-crypto.ps1",
+      "sha256": "6aec67008b1e547721d2eaae7233c1751c3f6ab0f8469690537094cf9de36f81"
+    },
+    {
+      "path": "tests/browser-catalog.cjs",
+      "sha256": "1759491ef0391263604a6471e75b5a20592af8c7d1c451fa809b65118a71fa22"
+    },
+    {
+      "path": "tests/browser-costs.cjs",
+      "sha256": "3c1136275a5bf7f92ad3f47d76a49b1ef98fe7e3aebfe6a720f7d7667d7db64d"
+    },
+    {
+      "path": "tests/browser-deepseek-view.cjs",
+      "sha256": "6bac484bdf562a2f7f13650384f38537e5321215fe5b5c8ad5905e41741c8494"
+    },
+    {
+      "path": "tests/browser-docx.cjs",
+      "sha256": "119b9d890f3e5e9f6c7bbc9bc5f144cd16d43c711c812b58fd6c145f110d54d3"
+    },
+    {
+      "path": "tests/browser-model.cjs",
+      "sha256": "9339b49e5fc9e2d9984bf2af388bff9634ca1547481ce5f7816a6776b76f5333"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "54b531cf36c383e3d13e3739e321de30bf66587475d5542332b443e20873057e"
+    },
+    {
+      "path": "tests/browser-smoke.cjs",
+      "sha256": "618798832601c24d2be39a62edcd06a153826fb343ea3e75f0ee1f2b55afbfe4"
+    },
+    {
+      "path": "tests/create-test-tls.ps1",
+      "sha256": "3f69c86eae814158410896acbc4a295ede4f7d05d556cc0e79093322d27c8494"
+    },
+    {
+      "path": "tests/fixtures/recovery.docx",
+      "sha256": "e0e2f394e64faa73bff7ba2fe9ae6d22431d509d58a686bd697b8061a38b5395"
+    },
+    {
+      "path": "tests/health-failure.cjs",
+      "sha256": "66f3544efd8a9051e61d0d7a67bbb3f60637313ed3757036234e822063a560fc"
+    },
+    {
+      "path": "tests/https-proxy.cjs",
+      "sha256": "bea657f202df48772d4db02db0ff8fa9bbd05fa2302b813b950d956734d50642"
+    },
+    {
+      "path": "tests/load-c4.cjs",
+      "sha256": "99ab0fec70eb6c7d6d5bd0e187f8d5f21e635ca861b10538e451228e13779988"
+    },
+    {
+      "path": "tests/operations-probe.cjs",
+      "sha256": "959dfc7975565b65ccd2503ba2823503843666d68cc2ba0e8e3111fb358d304e"
+    },
+    {
+      "path": "tests/recovery-drill.cjs",
+      "sha256": "d9089270e4b68a2319cf4693c0a7dc12ba0d64c40cf2db9b26f2d890cfaf9e30"
+    },
+    {
+      "path": "tests/recovery-quarantine.cjs",
+      "sha256": "034c28b5f4f3d64eec7e082328cfe7627b37969cac2545c9652abb4abeb22e3b"
+    },
+    {
+      "path": "tests/test_python_client.py",
+      "sha256": "726eb4e4e54b61bfa6be5449eea7f34a1c5dae8b0840d86d45537bce4d1d6298"
+    },
+    {
+      "path": "tests/test_quality_evaluator.py",
+      "sha256": "36569c9deafcac075d938d10506cb5a8e137518be24b273b878704bd8cf4ac47"
+    },
+    {
+      "path": "verification/browser-tests.json",
+      "sha256": "0e7915cf84a91665fee6c1811226632d4a52b62afae1378bbf406e5e5c2b472a"
+    },
+    {
+      "path": "verification/dashboard-desktop.png",
+      "sha256": "cb70c34ba2330ca04dce1562abe9770cf8d90546cd5bf74f423b5414265991c9"
+    },
+    {
+      "path": "verification/dashboard-mobile.png",
+      "sha256": "a818943bec9a1b6cea62b662d09618f7557178db61a1714cdcf9f2b8a909aab2"
+    },
+    {
+      "path": "verification/login-desktop.png",
+      "sha256": "601b46fa441669065072fc2e40dd9f947c1bd2a3504ab8047851d3fa096e4d2b"
+    },
+    {
+      "path": "verification/p0-p3/advisory-dispositions.json",
+      "sha256": "41b24192a773e39aa88cd1907d407f8879c5c766031ded9d5954eb9cef8c287b"
+    },
+    {
+      "path": "verification/p0-p3/backend-tests.json",
+      "sha256": "5f0ca00d046667be2cf792cd299711fb9357aacadedb699176882be7e0a69d39"
+    },
+    {
+      "path": "verification/p0-p3/backup-restore.json",
+      "sha256": "dff720642987bf66a8b7402139f589bf1decd4d23aee5c4ee95b0901b2830664"
+    },
+    {
+      "path": "verification/p0-p3/dependency-audit.json",
+      "sha256": "7c3db12418013a141cbb23e57b4009d1d3fe605964cdd39f661efd65a00c61b3"
+    },
+    {
+      "path": "verification/p0-p3/dependency-tree.json",
+      "sha256": "4e51794e7445804758ab3c810410be657fd291c4cba175091c388f398d0ae3a1"
+    },
+    {
+      "path": "verification/p0-p3/implementation-summary.json",
+      "sha256": "a97b17564bb1e94f189c927268974ea89c20a0d2ce11a0d662e1ed606a9ef6f8"
+    },
+    {
+      "path": "verification/p0-p3/osv-advisories.json",
+      "sha256": "eccd1c05d8b1d367409927b7a8f58fa00622498d57aee6781a27c89ba0c27d1b"
+    },
+    {
+      "path": "verification/p0-p3/osv-scan.json",
+      "sha256": "cd61f8e1aaf793e1a058cab133b2f335cb2aac50c356f5afe9d2c4c36df157ff"
+    },
+    {
+      "path": "verification/p0-p3/pilot-browser/pilot-docx-versions.png",
+      "sha256": "298c63f1255367d08426654a64074ec70ac39ce25662cd816b3536460074fb4b"
+    },
+    {
+      "path": "verification/p0-p3/pilot-browser/result.json",
+      "sha256": "c77edac0abf52a8c8cf5d71833486f17a974a4c60279fe90b9e0f6a2126f654d"
+    },
+    {
+      "path": "verification/p0-p3/source-manifest.json",
+      "sha256": "9a80b7500bfa3ee40e3a10d56edc8c33a60ce350aa4301bf41bc37f86f22c0e8"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/ch.qos.logback/logback-classic/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/ch.qos.logback/logback-core/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/NOTICE",
+      "sha256": "e6aef1c0f4cf5b0f802c16b31fce309b3c3737450b93c40d6291bf6540aae3d1"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/LICENSE",
+      "sha256": "eef8e359fd7799a1740765099fa4d114dcd296bb96dcfa7d45d5b81b2504bed2"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/NOTICE",
+      "sha256": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/LICENSE",
+      "sha256": "bc3d1a9b9fe02f5b9186447ca2896a63015e5e626eccfdda6a04bd7d71be3ce0"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/LICENSE",
+      "sha256": "66ea9c8987b1674aababbcc24f61c83ab4fb7baf3af1d701caf0a3aaea97fa92"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/LICENSE",
+      "sha256": "a09ba3adcfdcac2d7e31b89e8e7799cec96d7303dc82c0bb3d38d8a352d41d19"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.github.virtuald/curvesapi/1.08/SOURCE-HEADER.txt",
+      "sha256": "7c8f453fd6ec1f7284e42757c101e745cca50ad35c23454d2ca73f600f42f6f6"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.mysql/mysql-connector-j/9.7.0/com/mysql/cj/protocol/x/Notice.class",
+      "sha256": "a9fa8d35a5272db7c773f9b3455d2b9bff9ea4827198f4fc1e53e78734e74420"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.mysql/mysql-connector-j/9.7.0/LICENSE",
+      "sha256": "75d3a92b08c7bf9476bab5a8661e3abedc081463d85c93251aab60a5e0ad92ce"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.zaxxer/HikariCP/6.3.3/SOURCE-HEADER.txt",
+      "sha256": "c7909e54862e0f033f163eea2eaed1173d34602461f484141eaa2d0bd38e7f9f"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/com.zaxxer/SparseBitSet/1.3/SOURCE-HEADER.txt",
+      "sha256": "e139c6f1cb867f6821ae5b4d57d45afe6440c5995eb4b21ee4dccb54faabca99"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/common/Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/common/EPL-2.0.txt",
+      "sha256": "61616a4066701bc7888ad910de1633dbc55eb4d4d30d930feef55afb9492e33c"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/common/LGPL-2.1.txt",
+      "sha256": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/NOTICE.txt",
+      "sha256": "b64933ee1d36d14659156223a2604edadb60bffdd465d5368ff422d7689db5fb"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/commons-io/commons-io/2.21.0/META-INF/LICENSE.txt",
+      "sha256": "c1d1a38c99c48ccad170890ade6066e2e240bb6ce59861d4eb7f672eddd2a4c6"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/commons-io/commons-io/2.21.0/META-INF/NOTICE.txt",
+      "sha256": "b54b0db6c617273efff79ba193bb01b05eadcddfff55c24063b38b2acef714c3"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/LICENSE.md",
+      "sha256": "6e1f002892b81cbe0647019b150c8a056efc1add565671a4f8af629b6cd2cc7b"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/NOTICE.md",
+      "sha256": "3852834ebb4c2e04ecc18c9d099a05eab72cbd6edf35fb191390be6306019b4c"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/manifest.json",
+      "sha256": "09ae8bfba5a4b0b8fde4b9217bcaa0cc08abf8b5cb3e5ee946f034ea4556416e"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/NOTICE.txt",
+      "sha256": "bdd8b7d5699e3720277bf2d2b521a2d7cf265815378b6c2e095cbc72d5b0e981"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/LICENSE.txt",
+      "sha256": "51b88fd3e9e24edcdce1dd145a4fca2dcd12911407f00b06dfa6ff600f9733c1"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/NOTICE.txt",
+      "sha256": "0d98967f0ab328af8d9d536aa9a5c684b5dd665657245f6ee6b5915affe811c0"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/LICENSE.txt",
+      "sha256": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/NOTICE.txt",
+      "sha256": "64bc8696af3f6c770521412b85d3a733fa44b2ef5b0f4bd739e0c4d02eca492a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/LICENSE.txt",
+      "sha256": "64f23963615950bad9ddd31569a7f09afbbe11b81d94873ffd9b1cac6081a11d"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/NOTICE.txt",
+      "sha256": "5495442a32bfc2b93b4a8f2c34c5c218d16cca434aa5684fb953d9419120e3fa"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "839e793a0e3bc8353e38108b5556072283fa479da1b3a2b93f29bac500c33336"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/NOTICE",
+      "sha256": "0b23e26a6260c82e2608899128a81a0c82e81f15d708779d0639227f6a2f801f"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "2b51308175a2ef6d8a1f67de51ce25182694b8e67faaf9a0af3380a501a66a5a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/NOTICE",
+      "sha256": "0ccd7e8250b33edc64612733af1b614c40eec22505446b6faec1c7a40cbeda95"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/LICENSE",
+      "sha256": "b15780b4c93aef25618df419dcde6cc9646f497c29fc615c1b67b6fa3bb26a65"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/NOTICE",
+      "sha256": "234d3234bb332895157270092fa2a11e80aa0b3d70d59e13de0eed4c2adb1790"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/LICENSE.txt",
+      "sha256": "85e8c4e923b3a90af6abcd3979b5edf53a49a3870371c7be20f9eec465af89d4"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/NOTICE.txt",
+      "sha256": "8c9e43041b8313ef1cc50c814624c9a6ab6f5140c08edfffdb403447763ee959"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.flywaydb/flyway-core/11.7.2/META-INF/LICENSE.txt",
+      "sha256": "73332bc915a16b4ca4bb913d4a55b66e865c6ef0d5feb289063248556fab48b8"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.flywaydb/flyway-mysql/11.7.2/SOURCE-HEADER.txt",
+      "sha256": "b7a6ebed674ff18a445b0eefd1ae1980cc3146ea524292ff6e106c6f02c814df"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.slf4j/jul-to-slf4j/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.slf4j/slf4j-api/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/org.yaml/snakeyaml/2.4/SOURCE-HEADER.txt",
+      "sha256": "3fbf6d44b201137587f97a0c0ca190063981039da5c115f4a64c6dc598a105d8"
+    },
+    {
+      "path": "verification/p0-p3/third-party-notices/THIRD-PARTY-NOTICES.md",
+      "sha256": "c766028796afe2bb973db3d102321c1ab7ed2b9342b1ee554f3dc83cbf2e1290"
+    },
+    {
+      "path": "verification/p0-p3/worktree-baseline.txt",
+      "sha256": "77e8526edd6bf918f52bc413ff623caa7f2b24f1bce1cf099c069d8268142b38"
+    },
+    {
+      "path": "verification/p4/backup-crypto.json",
+      "sha256": "2b90ca59e88aeb694bec3dcf7d7672340fafeb267330c1dc0082fddd97ccb056"
+    },
+    {
+      "path": "verification/p4/backup-restore.json",
+      "sha256": "cbb32d9a0bbc68fa4e85e2f4565a4f4e97f058c07a3892a56bf3bce30898ac27"
+    },
+    {
+      "path": "verification/p4/encrypted-recovery-summary.json",
+      "sha256": "151af1bc10a0183fc63df3008efca912f746eaa882e6ad7aab0b7220bf0920fd"
+    },
+    {
+      "path": "verification/p4/migration-repair.json",
+      "sha256": "64a75fa724d4cd7e9fc7f59e803769256bb08f8368e060cd83df6a7256258700"
+    },
+    {
+      "path": "verification/p4/pilot-browser/pilot-docx-versions.png",
+      "sha256": "a03b116fe5066dc06c8e0685fb8e2e0841e7cfbf8fe086a44adabdcba2553b8c"
+    },
+    {
+      "path": "verification/p4/pilot-browser/result.json",
+      "sha256": "f2d39f7f4a2f4017fa2456e374b337c069aa4cb6a13fd020561c1b9623aa81a6"
+    },
+    {
+      "path": "verification/p4-ops/backend-tests.json",
+      "sha256": "44dfb404f2c61b657d8a1872c5aef3f4dec2d236c9b7fc9a6cf9a6737656c092"
+    },
+    {
+      "path": "verification/p4-ops/build-inputs.json",
+      "sha256": "dc511208218da0bc5884452bb8b27d3c43c300d4f12a792e9aa341422b73717b"
+    },
+    {
+      "path": "verification/p4-ops/dependency-audit.json",
+      "sha256": "4f1ca6b185ffd843c710923920aec5838b2d08ce3dbf511ceb6f265f0d3ab973"
+    },
+    {
+      "path": "verification/p4-ops/dependency-tree.json",
+      "sha256": "4e51794e7445804758ab3c810410be657fd291c4cba175091c388f398d0ae3a1"
+    },
+    {
+      "path": "verification/p4-ops/health-failure-result.json",
+      "sha256": "bb4d90c306f960eb5df9172fb27896181fe0f9de3fd5a635c1704a6c8d1e48ed"
+    },
+    {
+      "path": "verification/p4-ops/https-browser.png",
+      "sha256": "119d8c4bbdfd74f646913a0af2adfaf970102badd1dcebd19c59db87d41c8c87"
+    },
+    {
+      "path": "verification/p4-ops/https-proxy-result.json",
+      "sha256": "24b87499de0135ca12568b73c78b2ec510b63d504f78fe6b84383383867010dd"
+    },
+    {
+      "path": "verification/p4-ops/osv-advisories.json",
+      "sha256": "53ce8f5cf904d140110f462ee07fc1e5cd659e84f7fdc81c0f38068a8890bb26"
+    },
+    {
+      "path": "verification/p4-ops/osv-scan.json",
+      "sha256": "866dab181329b0cc4cad92ac92a158fc68f588330b8c219f8f56c17c90f24546"
+    },
+    {
+      "path": "verification/p4-ops/probe-tests.json",
+      "sha256": "d996240c1945d96510622b07a12b69fffa70c66184f818039d2dd5cea12ce70c"
+    },
+    {
+      "path": "verification/p4-ops/quarantine-result.json",
+      "sha256": "747535d89849dd47dc89230995e6a3186313f9f322163694382a20bdb68e958d"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/ch.qos.logback/logback-classic/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/ch.qos.logback/logback-core/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/NOTICE",
+      "sha256": "e6aef1c0f4cf5b0f802c16b31fce309b3c3737450b93c40d6291bf6540aae3d1"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/LICENSE",
+      "sha256": "eef8e359fd7799a1740765099fa4d114dcd296bb96dcfa7d45d5b81b2504bed2"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/NOTICE",
+      "sha256": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/LICENSE",
+      "sha256": "bc3d1a9b9fe02f5b9186447ca2896a63015e5e626eccfdda6a04bd7d71be3ce0"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/LICENSE",
+      "sha256": "66ea9c8987b1674aababbcc24f61c83ab4fb7baf3af1d701caf0a3aaea97fa92"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/LICENSE",
+      "sha256": "a09ba3adcfdcac2d7e31b89e8e7799cec96d7303dc82c0bb3d38d8a352d41d19"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.github.virtuald/curvesapi/1.08/SOURCE-HEADER.txt",
+      "sha256": "7c8f453fd6ec1f7284e42757c101e745cca50ad35c23454d2ca73f600f42f6f6"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.mysql/mysql-connector-j/9.7.0/com/mysql/cj/protocol/x/Notice.class",
+      "sha256": "a9fa8d35a5272db7c773f9b3455d2b9bff9ea4827198f4fc1e53e78734e74420"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.mysql/mysql-connector-j/9.7.0/LICENSE",
+      "sha256": "75d3a92b08c7bf9476bab5a8661e3abedc081463d85c93251aab60a5e0ad92ce"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.zaxxer/HikariCP/6.3.3/SOURCE-HEADER.txt",
+      "sha256": "c7909e54862e0f033f163eea2eaed1173d34602461f484141eaa2d0bd38e7f9f"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/com.zaxxer/SparseBitSet/1.3/SOURCE-HEADER.txt",
+      "sha256": "e139c6f1cb867f6821ae5b4d57d45afe6440c5995eb4b21ee4dccb54faabca99"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/common/Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/common/EPL-2.0.txt",
+      "sha256": "61616a4066701bc7888ad910de1633dbc55eb4d4d30d930feef55afb9492e33c"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/common/LGPL-2.1.txt",
+      "sha256": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/NOTICE.txt",
+      "sha256": "b64933ee1d36d14659156223a2604edadb60bffdd465d5368ff422d7689db5fb"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/commons-io/commons-io/2.21.0/META-INF/LICENSE.txt",
+      "sha256": "c1d1a38c99c48ccad170890ade6066e2e240bb6ce59861d4eb7f672eddd2a4c6"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/commons-io/commons-io/2.21.0/META-INF/NOTICE.txt",
+      "sha256": "b54b0db6c617273efff79ba193bb01b05eadcddfff55c24063b38b2acef714c3"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/LICENSE.md",
+      "sha256": "6e1f002892b81cbe0647019b150c8a056efc1add565671a4f8af629b6cd2cc7b"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/NOTICE.md",
+      "sha256": "3852834ebb4c2e04ecc18c9d099a05eab72cbd6edf35fb191390be6306019b4c"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/manifest.json",
+      "sha256": "92eca48d217e222c398cb55137e12100c99cce3be29cda3b31d24b8caabed0da"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/NOTICE.txt",
+      "sha256": "bdd8b7d5699e3720277bf2d2b521a2d7cf265815378b6c2e095cbc72d5b0e981"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/LICENSE.txt",
+      "sha256": "51b88fd3e9e24edcdce1dd145a4fca2dcd12911407f00b06dfa6ff600f9733c1"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/NOTICE.txt",
+      "sha256": "0d98967f0ab328af8d9d536aa9a5c684b5dd665657245f6ee6b5915affe811c0"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/LICENSE.txt",
+      "sha256": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/NOTICE.txt",
+      "sha256": "64bc8696af3f6c770521412b85d3a733fa44b2ef5b0f4bd739e0c4d02eca492a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/LICENSE.txt",
+      "sha256": "64f23963615950bad9ddd31569a7f09afbbe11b81d94873ffd9b1cac6081a11d"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/NOTICE.txt",
+      "sha256": "5495442a32bfc2b93b4a8f2c34c5c218d16cca434aa5684fb953d9419120e3fa"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "839e793a0e3bc8353e38108b5556072283fa479da1b3a2b93f29bac500c33336"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/NOTICE",
+      "sha256": "0b23e26a6260c82e2608899128a81a0c82e81f15d708779d0639227f6a2f801f"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "2b51308175a2ef6d8a1f67de51ce25182694b8e67faaf9a0af3380a501a66a5a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/NOTICE",
+      "sha256": "0ccd7e8250b33edc64612733af1b614c40eec22505446b6faec1c7a40cbeda95"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/LICENSE",
+      "sha256": "b15780b4c93aef25618df419dcde6cc9646f497c29fc615c1b67b6fa3bb26a65"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/NOTICE",
+      "sha256": "234d3234bb332895157270092fa2a11e80aa0b3d70d59e13de0eed4c2adb1790"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/LICENSE.txt",
+      "sha256": "85e8c4e923b3a90af6abcd3979b5edf53a49a3870371c7be20f9eec465af89d4"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/NOTICE.txt",
+      "sha256": "8c9e43041b8313ef1cc50c814624c9a6ab6f5140c08edfffdb403447763ee959"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.flywaydb/flyway-core/11.7.2/META-INF/LICENSE.txt",
+      "sha256": "73332bc915a16b4ca4bb913d4a55b66e865c6ef0d5feb289063248556fab48b8"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.flywaydb/flyway-mysql/11.7.2/SOURCE-HEADER.txt",
+      "sha256": "b7a6ebed674ff18a445b0eefd1ae1980cc3146ea524292ff6e106c6f02c814df"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.slf4j/jul-to-slf4j/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.slf4j/slf4j-api/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/org.yaml/snakeyaml/2.4/SOURCE-HEADER.txt",
+      "sha256": "3fbf6d44b201137587f97a0c0ca190063981039da5c115f4a64c6dc598a105d8"
+    },
+    {
+      "path": "verification/p4-ops/third-party-notices/THIRD-PARTY-NOTICES.md",
+      "sha256": "910be061c4a9fe88a0e61784efa02f795985c6025a54e340f781e487ddb7db7a"
+    },
+    {
+      "path": "verification/p4-recovery/backend-tests.json",
+      "sha256": "de72482dacf21b4f7ba4dbae4eae34588b4473810b2f75a13cc3c5b45ffe308d"
+    },
+    {
+      "path": "verification/p4-recovery/caddy-tool.json",
+      "sha256": "8a8fb1def3214eb2d95609012350915bde82332a0d7624e76e6e7814b024e086"
+    },
+    {
+      "path": "verification/p4-recovery/dependency-audit.json",
+      "sha256": "50931fcc20efc734a2ee5e79caf9de271e58217fb39b7972f45028ee7967f580"
+    },
+    {
+      "path": "verification/p4-recovery/dependency-tree.json",
+      "sha256": "4e51794e7445804758ab3c810410be657fd291c4cba175091c388f398d0ae3a1"
+    },
+    {
+      "path": "verification/p4-recovery/https-browser.png",
+      "sha256": "0a7d23bc0f2ef6135c45bb4f9f46305175d5f2a15ec34c56b877012c67abdc08"
+    },
+    {
+      "path": "verification/p4-recovery/https-proxy-result.json",
+      "sha256": "2e2998821c1fd0533093139724d65b377f23742dd6eb2e2aa69bc1168fd09cc6"
+    },
+    {
+      "path": "verification/p4-recovery/osv-advisories.json",
+      "sha256": "1267f286f9ec4479e0728db2ff6fc4fe46a8f9377f24c8d93b5ec980cae45ddb"
+    },
+    {
+      "path": "verification/p4-recovery/osv-scan.json",
+      "sha256": "918763ab8e282dc59af644d0a35329629272de9aa64420a3a5e0e3379005b137"
+    },
+    {
+      "path": "verification/p4-recovery/quarantine-result.json",
+      "sha256": "2967ca7b2488afb97b9850c3c44a24c8fc587b5826cbb381417b9c76040ab3c6"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/ch.qos.logback/logback-classic/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/ch.qos.logback/logback-core/1.5.34/SOURCE-HEADER.txt",
+      "sha256": "722548ec423cf7fac8d973dad87b542de432f7acfe26ca7a2dbd27af3e5b3d04"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-annotations/2.21/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-core/2.21.8/META-INF/NOTICE",
+      "sha256": "e6aef1c0f4cf5b0f802c16b31fce309b3c3737450b93c40d6291bf6540aae3d1"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.core/jackson-databind/2.21.8/META-INF/NOTICE",
+      "sha256": "612b14bc77c944ce229cbba0d14919162cfea8ed802cbf06a8e865e032d03201"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/LICENSE",
+      "sha256": "eef8e359fd7799a1740765099fa4d114dcd296bb96dcfa7d45d5b81b2504bed2"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.dataformat/jackson-dataformat-toml/2.21.8/META-INF/NOTICE",
+      "sha256": "5828ffe74ea0ee4bf896654026f05fed1ead1d22acd577cc1eec9be0bc0de1ed"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/LICENSE",
+      "sha256": "bc3d1a9b9fe02f5b9186447ca2896a63015e5e626eccfdda6a04bd7d71be3ce0"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jdk8/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/LICENSE",
+      "sha256": "66ea9c8987b1674aababbcc24f61c83ab4fb7baf3af1d701caf0a3aaea97fa92"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.datatype/jackson-datatype-jsr310/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/LICENSE",
+      "sha256": "a09ba3adcfdcac2d7e31b89e8e7799cec96d7303dc82c0bb3d38d8a352d41d19"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.fasterxml.jackson.module/jackson-module-parameter-names/2.21.8/META-INF/NOTICE",
+      "sha256": "7347397a0665f6898b32894a1869a514251abef7da7620902b0e57c5026cf1ed"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.github.virtuald/curvesapi/1.08/SOURCE-HEADER.txt",
+      "sha256": "7c8f453fd6ec1f7284e42757c101e745cca50ad35c23454d2ca73f600f42f6f6"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.mysql/mysql-connector-j/9.7.0/com/mysql/cj/protocol/x/Notice.class",
+      "sha256": "a9fa8d35a5272db7c773f9b3455d2b9bff9ea4827198f4fc1e53e78734e74420"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.mysql/mysql-connector-j/9.7.0/LICENSE",
+      "sha256": "75d3a92b08c7bf9476bab5a8661e3abedc081463d85c93251aab60a5e0ad92ce"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.zaxxer/HikariCP/6.3.3/SOURCE-HEADER.txt",
+      "sha256": "c7909e54862e0f033f163eea2eaed1173d34602461f484141eaa2d0bd38e7f9f"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/com.zaxxer/SparseBitSet/1.3/SOURCE-HEADER.txt",
+      "sha256": "e139c6f1cb867f6821ae5b4d57d45afe6440c5995eb4b21ee4dccb54faabca99"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/common/Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/common/EPL-2.0.txt",
+      "sha256": "61616a4066701bc7888ad910de1633dbc55eb4d4d30d930feef55afb9492e33c"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/common/LGPL-2.1.txt",
+      "sha256": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/commons-codec/commons-codec/1.18.0/META-INF/NOTICE.txt",
+      "sha256": "b64933ee1d36d14659156223a2604edadb60bffdd465d5368ff422d7689db5fb"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/commons-io/commons-io/2.21.0/META-INF/LICENSE.txt",
+      "sha256": "c1d1a38c99c48ccad170890ade6066e2e240bb6ce59861d4eb7f672eddd2a4c6"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/commons-io/commons-io/2.21.0/META-INF/NOTICE.txt",
+      "sha256": "b54b0db6c617273efff79ba193bb01b05eadcddfff55c24063b38b2acef714c3"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/io.micrometer/micrometer-commons/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/LICENSE",
+      "sha256": "62fb8a3a9621dc2388174caaabe9c2317b694bb9a1d46c98bcf5655b68f51be3"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/io.micrometer/micrometer-observation/1.15.12/META-INF/NOTICE",
+      "sha256": "df207ca1a2ea3794caf112d7c1f024c87b4ddfe91d3f243977ad1d3cd085d538"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/LICENSE.md",
+      "sha256": "6e1f002892b81cbe0647019b150c8a056efc1add565671a4f8af629b6cd2cc7b"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/jakarta.annotation/jakarta.annotation-api/2.1.1/META-INF/NOTICE.md",
+      "sha256": "3852834ebb4c2e04ecc18c9d099a05eab72cbd6edf35fb191390be6306019b4c"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/manifest.json",
+      "sha256": "0059db9608818e4ad70bb0b9d7fd8acc6dd849a71e0e9dd6387e264182e9791b"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-collections4/4.5.0/META-INF/NOTICE.txt",
+      "sha256": "bdd8b7d5699e3720277bf2d2b521a2d7cf265815378b6c2e095cbc72d5b0e981"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/LICENSE.txt",
+      "sha256": "51b88fd3e9e24edcdce1dd145a4fca2dcd12911407f00b06dfa6ff600f9733c1"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-compress/1.28.0/META-INF/NOTICE.txt",
+      "sha256": "0d98967f0ab328af8d9d536aa9a5c684b5dd665657245f6ee6b5915affe811c0"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/LICENSE.txt",
+      "sha256": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-lang3/3.18.0/META-INF/NOTICE.txt",
+      "sha256": "64bc8696af3f6c770521412b85d3a733fa44b2ef5b0f4bd739e0c4d02eca492a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/LICENSE.txt",
+      "sha256": "64f23963615950bad9ddd31569a7f09afbbe11b81d94873ffd9b1cac6081a11d"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.commons/commons-math3/3.6.1/META-INF/NOTICE.txt",
+      "sha256": "5495442a32bfc2b93b4a8f2c34c5c218d16cca434aa5684fb953d9419120e3fa"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "839e793a0e3bc8353e38108b5556072283fa479da1b3a2b93f29bac500c33336"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-api/2.25.5/META-INF/NOTICE",
+      "sha256": "0b23e26a6260c82e2608899128a81a0c82e81f15d708779d0639227f6a2f801f"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/DEPENDENCIES",
+      "sha256": "2b51308175a2ef6d8a1f67de51ce25182694b8e67faaf9a0af3380a501a66a5a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.logging.log4j/log4j-to-slf4j/2.25.5/META-INF/NOTICE",
+      "sha256": "0ccd7e8250b33edc64612733af1b614c40eec22505446b6faec1c7a40cbeda95"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi-ooxml/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/LICENSE",
+      "sha256": "6e7c918e5a49f677c1b85a9eb2d035cd85c217fc42af6b4a336964a434001a9c"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.poi/poi-ooxml-lite/5.5.1/META-INF/NOTICE",
+      "sha256": "8e41ec916a59981a28397e2b46d7fb851eea02f7d179d75f030eb248916a4a09"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/LICENSE",
+      "sha256": "b15780b4c93aef25618df419dcde6cc9646f497c29fc615c1b67b6fa3bb26a65"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-core/10.1.61/META-INF/NOTICE",
+      "sha256": "234d3234bb332895157270092fa2a11e80aa0b3d70d59e13de0eed4c2adb1790"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-el/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.tomcat.embed/tomcat-embed-websocket/10.1.61/META-INF/NOTICE",
+      "sha256": "0317acaa42a5e48bec061cf009cb5c8b4b8ff845f3c6ba548f67c5c22c29fc96"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/LICENSE.txt",
+      "sha256": "85e8c4e923b3a90af6abcd3979b5edf53a49a3870371c7be20f9eec465af89d4"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.apache.xmlbeans/xmlbeans/5.3.0/META-INF/NOTICE.txt",
+      "sha256": "8c9e43041b8313ef1cc50c814624c9a6ab6f5140c08edfffdb403447763ee959"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.flywaydb/flyway-core/11.7.2/META-INF/LICENSE.txt",
+      "sha256": "73332bc915a16b4ca4bb913d4a55b66e865c6ef0d5feb289063248556fab48b8"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.flywaydb/flyway-mysql/11.7.2/SOURCE-HEADER.txt",
+      "sha256": "b7a6ebed674ff18a445b0eefd1ae1980cc3146ea524292ff6e106c6f02c814df"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.slf4j/jul-to-slf4j/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.slf4j/slf4j-api/2.0.18/META-INF/LICENSE.txt",
+      "sha256": "4e7f90c86ab51278228bce153122f1d8df30149d13ce9ef524c8444a84c32dcc"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-aop/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-beans/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-context/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-core/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-expression/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-jcl/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-jdbc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-tx/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-web/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/license.txt",
+      "sha256": "9b57549a55aa67c9e0cd3f5dc96cd5177c5f9b2036aabdfbbd2aee18e0586fea"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework/spring-webmvc/6.2.19/META-INF/notice.txt",
+      "sha256": "b6585e3017d5f718716a54430b3ac8e0a968be53c179752e9dc717185093330a"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot-autoconfigure/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/LICENSE.txt",
+      "sha256": "7200000367e0e8b47822d563a5ddd2dd3a97cc05b32bd7dbcc7b4eeb92b76628"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.springframework.boot/spring-boot-jarmode-tools/3.5.16/META-INF/NOTICE.txt",
+      "sha256": "41391e2ffd9dee837d975ae5128c69099a1cf92724d69234696a26ef38cd96d9"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/org.yaml/snakeyaml/2.4/SOURCE-HEADER.txt",
+      "sha256": "3fbf6d44b201137587f97a0c0ca190063981039da5c115f4a64c6dc598a105d8"
+    },
+    {
+      "path": "verification/p4-recovery/third-party-notices/THIRD-PARTY-NOTICES.md",
+      "sha256": "8d57e6d52dc0713e036431b041199499e1ce5ff5184acb37560693829b766bc2"
+    },
+    {
+      "path": "verification/p4-recovery/tool-notices/caddy/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "verification/phase6-b1-summary.json",
+      "sha256": "5c7b2a827c0c317c86003f3402e6da8625f58705a1eeeaf79d5c0ee0dd7a99c5"
+    },
+    {
+      "path": "verification/phase6-b2/browser-tests.json",
+      "sha256": "68870e4cea85a2bd14b28fb3e660ce849939eb86437ca004161e0debbdf248fe"
+    },
+    {
+      "path": "verification/phase6-b2/model-costs-desktop.png",
+      "sha256": "db63db1f5c33343f68044159949e5ec7b975ec7d20281fbf855bd2666a8d3341"
+    },
+    {
+      "path": "verification/phase6-b2/model-costs-mobile.png",
+      "sha256": "114cb80ed2a565bc7210d4a8aa464d3749992229df0cdce8b76fa0e258b9ce79"
+    },
+    {
+      "path": "verification/phase6-b2-summary.json",
+      "sha256": "0bd1a232e0255ad3b21878951c3e385a6845be0cbd8d21217838da4175b13c9b"
+    },
+    {
+      "path": "verification/phase6-b3-offline-quality.json",
+      "sha256": "1ecf82a535d5beba384d58552c674c4b4cf015503fa53c22089bd368e5ae8262"
+    },
+    {
+      "path": "verification/phase6-c-docx/browser-tests.json",
+      "sha256": "a3440db1c9382b0672b190bed1c160fc90354ae32e95f3dbcf7c58bd26cd7ce0"
+    },
+    {
+      "path": "verification/phase6-c-docx/docx-mobile.png",
+      "sha256": "5dd2179f716ae112e97c62d5adca8152c1f2aa40451a9a9ab594504b1d5889b8"
+    },
+    {
+      "path": "verification/phase6-c-docx/docx-preview.png",
+      "sha256": "a85956aa13bd628634a095c352960f8d86e3375ed192ed94c27d6a2a76ab6bb1"
+    },
+    {
+      "path": "verification/phase6-c-docx/docx-versions.png",
+      "sha256": "3de04b07eb37d3f4ba3cc9b1037a55b539aad419094117c8528c7e1251b4fd59"
+    },
+    {
+      "path": "verification/phase6-c-docx-summary.json",
+      "sha256": "397b1c168d3d6e0aa4c8944f1fcf0b968102739ac5d0609ac1c28dc3a135920e"
+    },
+    {
+      "path": "verification/phase6-c4/backend-regression.json",
+      "sha256": "2b7139e9d38862f54c179b1738f0cf6464686e5ddb4afbb4c4f6677fee610a40"
+    },
+    {
+      "path": "verification/phase6-c4/backup-restore.json",
+      "sha256": "65ac674a5875a7500d5ad9289aea5398b8ae3e3e4d6c88e2610f811b93eadb13"
+    },
+    {
+      "path": "verification/phase6-c4/dependency-audit.json",
+      "sha256": "4197e7f72cf9f968ec765b7c2d0336d0cbb3cf45945dd8c757c003ff1327d67a"
+    },
+    {
+      "path": "verification/phase6-c4/dependency-tree.json",
+      "sha256": "2aad8a072ac6f9af3a258537e40d41238aeaf68b1605ba216c957128d2248e7b"
+    },
+    {
+      "path": "verification/phase6-c4/load-test.json",
+      "sha256": "cacf467d731341b7170daceec0fe718586bbacacfd724d2369915e161b98e9c7"
+    },
+    {
+      "path": "verification/phase6-c4/osv-advisories.json",
+      "sha256": "176dd87a68d47d2cabdeddbf77b8f3e61716e9bb9d18f970db1783a55ed8c975"
+    },
+    {
+      "path": "verification/phase6-c4/osv-scan.json",
+      "sha256": "e9c9a70b286f8be57d7a0b155533fc29f144eb308ca74c3e76fc2ccefa7bf206"
+    },
+    {
+      "path": "verification/phase6-c4-summary.json",
+      "sha256": "38eaff23382f19680c63306a0f5b36c9d6e80d21d1ae93a3f1b5bad4f25db44e"
+    },
+    {
+      "path": "verification/python-live-summary.json",
+      "sha256": "062558c80c6791e60574ab2ffd7cbe0480709fbcbff14fc50d302e58b5c78b67"
+    },
+    {
+      "path": "verification/python-tests.txt",
+      "sha256": "4d60f5978ccef2d8c0b8070f6dc6f6ddcd02d85da48c78f13a0244b4a47eca61"
+    },
+    {
+      "path": "verification/report-desktop.png",
+      "sha256": "94edf5a65be9a166c8e2993f9839bda76d30c738fe06dec205e3c3cc8219475b"
+    },
+    {
+      "path": "verification/result-summary.json",
+      "sha256": "87e5566217b33d7f910a7473cc8363452e2f0c8cd68c7d13bd1b7074f5f03068"
+    }
+  ]
+}

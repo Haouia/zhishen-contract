@@ -1,0 +1,180 @@
+{
+  "verified_at": "2026-10-19T11:23:12.1832909Z",
+  "source": "zhishen_test on 127.0.0.1:13316",
+  "restore_instance": "127.0.0.1:13317",
+  "backup_file": "C:\\Users\\legion\\Desktop\\project-01\\智审合同-V6.0-Java\\.runtime\\c4-backup\\zhishen_test-docx-20261019-192302.sql",
+  "backup_sha256": "eb36e99eb2527d25cfb5256da49e95706a488e63360f9dd3531b8feb343aacb9",
+  "backup_bytes": 34913,
+  "source_tables": 23,
+  "restored_tables": 23,
+  "total_rows": 27,
+  "docx_blob_rows": 2,
+  "docx_blob_hashes_match": true,
+  "source_flyway_version": "11",
+  "flyway_version": "11",
+  "table_checks": [
+    {
+      "table": "audit",
+      "source_count": 5,
+      "restored_count": 5,
+      "source_checksum": "2504683637",
+      "restored_checksum": "2504683637"
+    },
+    {
+      "table": "comments",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "contract_files",
+      "source_count": 2,
+      "restored_count": 2,
+      "source_checksum": "745923650",
+      "restored_checksum": "745923650"
+    },
+    {
+      "table": "contract_members",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "contracts",
+      "source_count": 2,
+      "restored_count": 2,
+      "source_checksum": "642749677",
+      "restored_checksum": "642749677"
+    },
+    {
+      "table": "favorites",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "flyway_schema_history",
+      "source_count": 11,
+      "restored_count": 11,
+      "source_checksum": "1360173557",
+      "restored_checksum": "1360173557"
+    },
+    {
+      "table": "model_bill_records",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "model_cost_ledger",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "model_daily_usage",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "model_runtime_state",
+      "source_count": 1,
+      "restored_count": 1,
+      "source_checksum": "980802377",
+      "restored_checksum": "980802377"
+    },
+    {
+      "table": "notifications",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "pilot_instance",
+      "source_count": 1,
+      "restored_count": 1,
+      "source_checksum": "263678998",
+      "restored_checksum": "263678998"
+    },
+    {
+      "table": "projects",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "reports",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "review_attempts",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "review_requests",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "review_worker_health",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "sessions",
+      "source_count": 1,
+      "restored_count": 1,
+      "source_checksum": "3184867867",
+      "restored_checksum": "3184867867"
+    },
+    {
+      "table": "task_events",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "tasks",
+      "source_count": 0,
+      "restored_count": 0,
+      "source_checksum": "0",
+      "restored_checksum": "0"
+    },
+    {
+      "table": "users",
+      "source_count": 1,
+      "restored_count": 1,
+      "source_checksum": "534593143",
+      "restored_checksum": "534593143"
+    },
+    {
+      "table": "versions",
+      "source_count": 3,
+      "restored_count": 3,
+      "source_checksum": "3786718103",
+      "restored_checksum": "3786718103"
+    }
+  ],
+  "mismatched_tables": [],
+  "result": "PASS"
+}

@@ -1,0 +1,19 @@
+{
+  "verified_at": "2026-10-21T00:49:17.457087+00:00",
+  "artifact": ".runtime/p4-model-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "8c7ef55d529b5e7750781b76a0b5120777cec4e24a0f2d39e6224cc51858f895",
+  "result": "PASS",
+  "reproduced_candidate_sha256": "09a6284ca0e3bfa42a0be5b677dd15e9cdf9470b695194f097041a412cbd4cdb",
+  "private_red_log_sha256": "06e119224b8a555f31fb24aa542fcb9600ef48c5bd7dc3bec4ad3be7dccefe1a",
+  "reproduction": "A valid JAR with a changed ZIP comment and repinned configuration was accepted during counter resume; expected rejection, actual exit 0.",
+  "corrected_checks": [
+    "same artifact SHA-256 as first committed reconciliation",
+    "same approval reference and model file SHA-256",
+    "same deletion sequence and chain head",
+    "startup blocked until identifier counters finalized",
+    "resume does not duplicate ledger totals"
+  ],
+  "green_evidence": "model-recovery-result.json",
+  "negative_cases_embedded_in_mixed_step": 8,
+  "private_logs_and_old_binary_excluded_from_delivery": true
+}

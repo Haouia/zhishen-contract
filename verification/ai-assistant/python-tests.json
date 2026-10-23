@@ -1,0 +1,8 @@
+{
+  "verified_at": "2026-10-21T06:23:27.178099+00:00",
+  "result": "PASS",
+  "tests": 20,
+  "failures": 0,
+  "command": "python -m unittest discover -s tests -p test_*.py",
+  "scope": "17 legacy offline tests and 3 assistant evaluator tests; no external calls"
+}

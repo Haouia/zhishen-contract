@@ -7,11 +7,12 @@ import static cn.zhishen.contracts.Values.*;
 
 @Service
 public class ContractService {
-    private final Db db;private final ReviewService review;
-    public ContractService(Db db,ReviewService review){this.db=db;this.review=review;}
+    private final Db db;private final ReviewService review;private final PilotSettings pilot;private final PilotDeletionJournal deletionJournal;
+    public ContractService(Db db,ReviewService review,PilotSettings pilot,PilotDeletionJournal deletionJournal){this.db=db;this.review=review;this.pilot=pilot;this.deletionJournal=deletionJournal;}
     public Map<String,Object> access(Map<String,Object>u,long cid,boolean edit,boolean lock) {
         var c=db.one("SELECT * FROM contracts WHERE id=?"+(lock?" FOR UPDATE":""),cid);
         if(c==null)throw new ApiException(404,"NOT_FOUND","合同不存在或无权访问");
+        pilot.requireContract(c);
         long uid=num(u.get("id"));boolean allowed="admin".equals(u.get("role"))||num(c.get("owner_id"))==uid;
         if(!allowed&&!edit) {
             // Current locking reads for mutations: never reuse a pre-revocation MVCC snapshot.
@@ -22,8 +23,9 @@ public class ContractService {
         if(!allowed)throw new ApiException(404,"NOT_FOUND","合同不存在或无权访问");return c;
     }
     /** Trusted alias c only; bind the current user id three times. */
+    public static String activeScope() {return "(c.retention_until IS NULL OR c.retention_until>=UTC_DATE())";}
     public static String readScope() {
-        return "(c.owner_id=? OR EXISTS(SELECT 1 FROM contract_members m WHERE m.contract_id=c.id AND m.user_id=? AND m.active=1 AND (m.expires_at IS NULL OR m.expires_at>UTC_TIMESTAMP())) OR EXISTS(SELECT 1 FROM tasks rt WHERE rt.contract_id=c.id AND rt.assignee_id=? AND rt.status='pending'))";
+        return activeScope()+" AND (c.owner_id=? OR EXISTS(SELECT 1 FROM contract_members m WHERE m.contract_id=c.id AND m.user_id=? AND m.active=1 AND (m.expires_at IS NULL OR m.expires_at>UTC_TIMESTAMP())) OR EXISTS(SELECT 1 FROM tasks rt WHERE rt.contract_id=c.id AND rt.assignee_id=? AND rt.status='pending'))";
     }
     public Map<String,Object> members(Map<String,Object>u,long cid) {
         access(u,cid,true,false);
@@ -66,13 +68,19 @@ public class ContractService {
             id(pid);if(db.one("SELECT id FROM projects WHERE id=? AND (owner_id=? OR ?='admin') FOR UPDATE",pid,u.get("id"),u.get("role"))==null)throw new ApiException(400,"项目不存在或无权访问");
         }return pid;
     }
-    private String category(Map<String,Object>d) {return choice(d,"category","网站开发","设计服务","技术服务","其他");}
+    private String category(Map<String,Object>d) {return pilot.category(d);}
     public Map<String,Object> create(Map<String,Object>u,Map<String,Object>d) {
+        return create(u,d,"manual");
+    }
+    public Map<String,Object> create(Map<String,Object>u,Map<String,Object>d,String sourceChannel) {
         if("reviewer".equals(u.get("role")))throw new ApiException(403,"复核员不能创建合同");
         long uid=num(u.get("id"));if(db.count("SELECT COUNT(*) FROM contracts WHERE owner_id=?",uid)>=100)throw new ApiException(409,"演示每个账号最多100份合同");
+        if(pilot.enabled()){pilot.clientId(d);pilot.category(d);pilot.authorizationReference(d);}
         String body=review.content(d);
-        long cid=db.insert("INSERT INTO contracts(owner_id,project_id,title,counterparty,category,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",uid,project(u,d),text(d,"title",120,true),text(d,"counterparty",120,false),category(d),Db.now(),Db.now());
-        db.insert("INSERT INTO versions(contract_id,number,content,note,created_at) VALUES(?,1,?,'初始版本',?)",cid,body,Db.now());db.audit(uid,"创建合同",cid);return Map.of("id",cid);
+        if(pilot.enabled()&&d.containsKey("draft_template"))throw new ApiException(403,"DRAFT_DISABLED","试点环境不接受演示草稿");
+        String note=d.containsKey("draft_template")?"演示草稿 · "+choice(d,"draft_template",DraftService.TEMPLATE):"初始版本";
+        long cid=db.insert("INSERT INTO contracts(owner_id,project_id,title,counterparty,category,client_id,source_channel,authorization_reference,retention_until,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",uid,project(u,d),text(d,"title",120,true),text(d,"counterparty",120,false),category(d),pilot.clientId(d),pilot.enabled()?sourceChannel:null,pilot.authorizationReference(d),pilot.retentionUntil(),Db.now(),Db.now());
+        db.insert("INSERT INTO versions(contract_id,number,content,note,created_at) VALUES(?,1,?,?,?)",cid,body,note,Db.now());db.audit(uid,"创建合同",cid);return Map.of("id",cid);
     }
     public Map<String,Object> metadata(Map<String,Object>u,long cid,Map<String,Object>d) {
         var c=access(u,cid,true,true);editable(c);
@@ -85,12 +93,24 @@ public class ContractService {
         var c=access(u,cid,false,false);var reports=db.all("SELECT * FROM reports WHERE contract_id=? ORDER BY id DESC",cid);parseReports(reports);
         var tasks=db.all("SELECT t.*,u.name assignee_name FROM tasks t JOIN users u ON u.id=t.assignee_id WHERE contract_id=? ORDER BY t.id DESC",cid);
         var events=db.all("SELECT e.id,e.task_id,e.actor_id,e.action,e.reason,e.created_at,u.name actor_name,t.title task_title FROM task_events e JOIN tasks t ON t.id=e.task_id JOIN users u ON u.id=e.actor_id WHERE t.contract_id=? ORDER BY e.id DESC",cid);
-        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"source_files",db.all("SELECT version_id,original_name,size_bytes,sha256 FROM contract_files WHERE contract_id=? ORDER BY version_id DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? ORDER BY id DESC",cid),"tasks",tasks,"task_events",events,"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
+        return Map.of("contract",c,"versions",db.all("SELECT * FROM versions WHERE contract_id=? ORDER BY number DESC",cid),"source_files",db.all("SELECT version_id,original_name,size_bytes,sha256 FROM contract_files WHERE contract_id=? ORDER BY version_id DESC",cid),"reports",reports,"review_requests",db.all("SELECT id,version_id,status,error_code,attempt_count,queued_at,started_at,finished_at,report_id FROM review_requests WHERE contract_id=? AND task_kind='REVIEW' ORDER BY id DESC",cid),"ai_analyses",db.all("SELECT id,version_id,status,error_code,attempt_count,prompt_version,queued_at,finished_at FROM review_requests WHERE contract_id=? AND task_kind='AI_ANALYSIS' ORDER BY id DESC",cid),"tasks",tasks,"task_events",events,"comments",db.all("SELECT cm.*,u.name user_name FROM comments cm JOIN users u ON u.id=cm.user_id WHERE cm.contract_id=? ORDER BY cm.id",cid));
     }
     public Map<String,Object> remove(Map<String,Object>u,long cid) {
         var c=access(u,cid,true,true);if("in_review".equals(c.get("status")))throw new ApiException(409,"请先完成人工复核，再删除合同");
         if(db.count("SELECT COUNT(*) FROM review_requests WHERE contract_id=? AND status IN ('QUEUED','RUNNING','UNCERTAIN')",cid)>0)throw new ApiException(409,"审查排队、进行中或待核对，暂时不能删除合同");
+        deletionJournal.record((String)c.get("recovery_id"),"manual");
         db.update("DELETE FROM contracts WHERE id=?",cid);db.audit(num(u.get("id")),"删除合同及关联数据",cid);return ok();
+    }
+    public Map<String,Object> purgeExpired(Map<String,Object>u) {
+        if(!pilot.enabled()||!"admin".equals(u.get("role")))throw new ApiException(403,"FORBIDDEN","仅试点管理员可清理到期合同");
+        var rows=db.all("SELECT id,recovery_id FROM contracts WHERE client_id=? AND retention_until<UTC_DATE() ORDER BY id LIMIT 100 FOR UPDATE",pilot.configuredClientId());
+        for(var row:rows) {
+            long cid=num(row.get("id"));
+            deletionJournal.record((String)row.get("recovery_id"),"retention");
+            db.update("DELETE FROM contracts WHERE id=? AND client_id=? AND retention_until<UTC_DATE()",cid,pilot.configuredClientId());
+            db.audit(num(u.get("id")),"到期删除合同及关联数据",cid);
+        }
+        return Map.of("deleted",rows.size(),"remaining",db.count("SELECT COUNT(*) FROM contracts WHERE client_id=? AND retention_until<UTC_DATE()",pilot.configuredClientId()));
     }
     public Map<String,Object> archive(Map<String,Object>u,long cid,Map<String,Object>d) {
         var c=access(u,cid,true,true);String status=choice(d,"status","archived","draft");
@@ -181,13 +201,31 @@ public class ContractService {
         var p=new LinkedHashMap<String,Object>();
         p.put("title",c.get("title"));p.put("version",r.get("number"));p.put("notice",notice);p.put("checks",checks);
         p.put("paragraphs",((String)r.get("content")).split("\n"));
-        for(String key:List.of("mode","sample_id","created_at","provider","model_name","prompt_version","policy_version","input_hash","validation_status"))p.put(key,r.get(key));
+        for(String key:List.of("mode","sample_id","created_at","provider","model_name","prompt_version","policy_version","input_hash","validation_status","approval_reference","approval_sha256"))p.put(key,r.get(key));
         String body=review.json(p),type="application/json; charset=utf-8",ext="json";
         if("md".equals(format)) {
             var b=new StringBuilder("# "+c.get("title")+"\n\n"+notice+"\n版本：V"+r.get("number")+" | 模式："+r.get("mode")+" | 供应商："+r.get("provider")+" | 模型："+r.get("model_name")+" | 提示词："+r.get("prompt_version")+" | 规则："+r.get("policy_version")+"\n\n");
+            if(r.get("approval_reference")!=null)b.append("外发批准：").append(r.get("approval_reference")).append(" | 摘要：").append(r.get("approval_sha256")).append("\n\n");
             for(var check:checks)b.append("## ").append(review.ruleNames.get(check.path("rule_code").asText())).append("\n状态：").append(check.path("outcome").asText()).append("\n说明：").append(check.path("reason").asText()).append("\n建议：").append(check.path("suggestion").asText("请人工核对")).append("\n证据：").append(check.path("evidence_text").asText("无定位证据")).append("\n\n");
             body=b.toString();type="text/markdown; charset=utf-8";ext="md";
         }
         return Map.of("_download",body,"_type",type,"_filename","report-"+rid+"."+ext);
+    }
+    public Map<String,Object> exportVersion(Map<String,Object>u,long cid,long vid,String format) {
+        var c=access(u,cid,false,false);
+        var v=db.one("SELECT number,content FROM versions WHERE id=? AND contract_id=?",vid,cid);
+        if(v==null)throw new ApiException(404,"NOT_FOUND","合同版本不存在或无权访问");
+        var decisions=db.all("SELECT t.status,t.decision,t.completed_at,u.name reviewer FROM tasks t JOIN users u ON u.id=t.assignee_id WHERE t.version_id=? AND t.contract_id=? ORDER BY t.id",vid,cid);
+        var payload=new LinkedHashMap<String,Object>();
+        payload.put("title",c.get("title"));payload.put("client_id",c.get("client_id"));payload.put("version",v.get("number"));
+        payload.put("content",v.get("content"));payload.put("human_reviews",decisions);payload.put("notice","人工流程记录，不含模型审查结论或法律意见");
+        String body=review.json(payload),type="application/json; charset=utf-8",ext="json";
+        if("md".equals(format)) {
+            var markdown=new StringBuilder("# "+c.get("title")+"\n\n版本：V"+v.get("number")+" | 客户标识："+c.get("client_id")+"\n\n"+payload.get("notice")+"\n\n## 合同正文\n\n"+v.get("content")+"\n\n## 人工复核\n\n");
+            for(var decision:decisions)markdown.append("- ").append(decision.get("status")).append(" · ").append(decision.get("reviewer")).append(" · ").append(decision.get("decision")).append("\n");
+            body=markdown.toString();type="text/markdown; charset=utf-8";ext="md";
+        }
+        db.audit(num(u.get("id")),"导出合同版本与人工复核",cid+":"+vid);
+        return Map.of("_download",body,"_type",type,"_filename","contract-v"+vid+"."+ext);
     }
 }

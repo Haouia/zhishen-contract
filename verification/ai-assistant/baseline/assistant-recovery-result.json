@@ -1,0 +1,20 @@
+{
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "schema_version": 19,
+  "environment": "synthetic-test",
+  "real_supplier_calls": 0,
+  "steps": [
+    "V19 加密快照保存完整分析、复核意见与采纳后的新版本",
+    "快照后调用和预算意图落入 v4 日志，删除意图独立保存",
+    "无源连接核对恢复：不补造快照后分析，未知费用与主体保留",
+    "恢复后的旧分析与采纳记录可读，Worker 不自动重发",
+    "人工核对后明确重试，新任务仍计入同一累计预算"
+  ],
+  "result": "PASS",
+  "loopback_supplier_calls": 4,
+  "source_connection_port_during_reconcile": 1,
+  "automatic_supplier_retries": 0,
+  "cleanup_completed": true,
+  "verified_at": "2026-10-21T03:09:51.925Z",
+  "passed": 5
+}

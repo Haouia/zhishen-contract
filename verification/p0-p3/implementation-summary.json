@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-10-19T11:33:05.2738125Z",
+  "scope": "fictional client-a, local P0-P3 implementation",
+  "commercial_target": "B: AI assisted review after P5",
+  "overall_release_gate": "NOT_RELEASED",
+  "real_customer_data_used": false,
+  "real_external_model_calls": false,
+  "public_deployment_performed": false,
+  "backend_tests": 160,
+  "backend_result": "PASS",
+  "browser_steps": 8,
+  "recovery_result": "PASS",
+  "restored_tables": 23,
+  "restored_rows": 27,
+  "flyway_version": "11",
+  "artifact_sha256": "0e4d27d6e3e4f02069a08ab6eea2225101f3bea11d306b373fa3f9b01447820c",
+  "source_manifest_sha256": "431d4c8f493699c638332e3b9ab4dabba8354e482d940368b805b22e86a2bfac",
+  "runtime_dependencies": 49,
+  "source_archive": "..\\智审合同-V6.0-Java-P0-P3候选源码与文档.zip",
+  "source_archive_sha256": "6af5237568dc3b968850599b9b5682199c1b1aa83761bed5e2b8686f0826a700",
+  "remaining_gates": [
+    "Real business/data/asset rights approval",
+    "Maintained dependency strategy and commercial distribution review",
+    "Actual HTTPS proxy, secret management and account delivery acceptance",
+    "Backup/audit/export retention and old-snapshot deletion/revocation replay",
+    "P4 operations and P5 AI quality/outbound gates"
+  ],
+  "legacy_c4_recovery_evidence": "Superseded: scalar string indexing defect corrected; current evidence has full table checks and known-count assertions"
+}

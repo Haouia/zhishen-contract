@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-10-21T01:09:57.223Z",
+  "result": "PASS",
+  "passed": 5,
+  "steps": [
+    "匿名存活/就绪仅返回状态，独立进程探测通过",
+    "切断本次 JVM 的数据库连接，就绪 503、存活 200 且触发 critical",
+    "连接恢复后原 JVM 自动恢复就绪，探测回到 healthy",
+    "实际磁盘低阈值告警不受应用健康状态掩盖",
+    "停止本次 JVM 后外部探测发现服务不可达"
+  ],
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "database_fault": "owned loopback TCP gate only; shared MySQL remains running",
+  "real_disk_filled": false,
+  "external_model_calls": 0,
+  "cleanup_completed": true
+}

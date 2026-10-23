@@ -17,7 +17,7 @@ public class CatalogService {
     public Map<String,Object> list(Map<String,Object>u,String type,Map<String,Object>d){
         int page=integer(d,"page",1,10000),size=integer(d,"size",8,50);
         long uid=num(u.get("id"));boolean admin="admin".equals(u.get("role"));
-        List<Object> args=new ArrayList<>();String where=admin?"1=1":ContractService.readScope();
+        List<Object> args=new ArrayList<>();String where=admin?ContractService.activeScope():ContractService.readScope();
         if(!admin)args.addAll(List.of(uid,uid,uid));
         String from="contracts c LEFT JOIN projects p ON p.id=c.project_id",select="c.*,(SELECT COUNT(*) FROM versions WHERE contract_id=c.id) version_count,p.name project_name";
         String title="c.title",date="c.updated_at",created="c.created_at",status="c.status";
@@ -28,6 +28,13 @@ public class CatalogService {
         }else if(type.equals("reports")){
             from="reports r JOIN contracts c ON c.id=r.contract_id JOIN versions v ON v.id=r.version_id LEFT JOIN projects p ON p.id=c.project_id";
             select="r.*,c.title contract_title,v.number version_number";date="r.created_at";created=date;status="r.mode";
+        }
+        String mine=text(d,"mine",16,false);
+        if(!mine.isEmpty()){
+            if(!type.equals("contracts"))throw new ApiException(400,"仅合同列表支持个人筛选");
+            choice(d,"mine","owned","reviewed");
+            where+=mine.equals("owned")?" AND c.owner_id=?":" AND EXISTS(SELECT 1 FROM tasks mt WHERE mt.contract_id=c.id AND mt.assignee_id=? AND mt.status IN ('approved','changes_requested') AND mt.completed_at IS NOT NULL)";
+            args.add(uid);
         }
         String query=text(d,"q",80,false);
         if(!query.isEmpty()){

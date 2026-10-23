@@ -1,0 +1,8 @@
+{
+  "verified_at": "2026-10-20T02:02:43.661879+00:00",
+  "result": "PASS",
+  "archive": "\u667a\u5ba1\u5408\u540c-V6.0-Java-P4\u8fd0\u7ef4\u5019\u9009\u6e90\u7801\u4e0e\u6587\u6863-v1.zip",
+  "private_values_checked": 3,
+  "matches": 0,
+  "scope": "Known local environment credentials and synthetic backup key; not a complete secret detector"
+}

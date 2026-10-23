@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-10-21T06:01:06.024Z",
+  "artifact": ".runtime\\assistant-integrated-build\\target\\contract-site-6.0.0.jar",
+  "artifact_sha256": "5e817f21943c6e1047db3b51edbc7573e9c4d8c9398b055e25d4edfbde8bc538",
+  "passed": 8,
+  "steps": [
+    "试点登录页不显示演示账号",
+    "管理员登录后只显示人工工作流",
+    "虚构合同通过试点表单建档",
+    "版本正文和人工记录可导出",
+    "DOCX 预览先校验授权编号，再保存来源信息",
+    "DOCX 原件摘要、下载与两个版本一致",
+    "使用指南与环境说明匹配试点",
+    "恢复样本包含成员授权与人工复核结果"
+  ]
+}

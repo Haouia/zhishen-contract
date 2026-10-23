@@ -1,0 +1,34 @@
+{
+  "verified_at": "2026-10-20T11:37:32.115973+00:00",
+  "artifact_sha256": "95b703975e39e7e8ec900d62af46abd9e2d58a1dcfa92317291a4b2beddcb687",
+  "inputs": [
+    {
+      "path": "scripts/pilot-recovery.ps1",
+      "sha256": "c31e5b1a5d912f6e5806a8013230036ade4e56adf276c4abf0358ad2b3d36fb2"
+    },
+    {
+      "path": "scripts/read-deletion-journal.ps1",
+      "sha256": "14607108e0223d6f3b8d3cc4dd3c448ffbad93c4d112abe1762aba4bde6fbe0a"
+    },
+    {
+      "path": "tests/recovery-quarantine.cjs",
+      "sha256": "464394c49d7b74040dae13240fc0b5e03a31b03d00b9d068de420512c371cb19"
+    },
+    {
+      "path": "tests/deletion-journal.ps1",
+      "sha256": "8b765dcceefa3da032f29e8acf9271753d04bdb484686d7fd6df150cc5d9db89"
+    },
+    {
+      "path": "tests/browser-pilot-ai.cjs",
+      "sha256": "85751d4dedcff9677d8b018665789fa73932bb4387d8da5d3c66b11304e4c681"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "6d22c58a5cebb4d37d052b225275487cadb81a65c3a1fc0bc316990f43b7dd49"
+    },
+    {
+      "path": "tests/https-proxy.cjs",
+      "sha256": "30d3c69a69dc5275addc7f4186c55695469dbb24e3956c48ee007e56594b2b01"
+    }
+  ]
+}

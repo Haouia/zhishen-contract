@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-10-21T00:49:17.457087+00:00",
+  "artifact": ".runtime/p4-model-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "8c7ef55d529b5e7750781b76a0b5120777cec4e24a0f2d39e6224cc51858f895",
+  "result": "PASS",
+  "inputs": [
+    {
+      "path": "scripts/pilot-recovery.ps1",
+      "sha256": "59a31b46873706016def790988fcab8b1b850bca70d581892fcea7c30ab44e24"
+    },
+    {
+      "path": "scripts/read-deletion-journal.ps1",
+      "sha256": "14607108e0223d6f3b8d3cc4dd3c448ffbad93c4d112abe1762aba4bde6fbe0a"
+    },
+    {
+      "path": "scripts/protect-backup.ps1",
+      "sha256": "b33a55bd88480acf09a7fd69c3723e19ff3d5d13d4589e8e1da7c235e668e1f3"
+    },
+    {
+      "path": "tests/model-recovery.cjs",
+      "sha256": "07740546366025bc596d9b996eac414f160d17e305aad9cbdeb1bdfe11c84f00"
+    },
+    {
+      "path": "tests/recovery-quarantine.cjs",
+      "sha256": "4757a8c3262e0ceabb0d2ed8c6e1b86f561b26d1d39b22d3475fbdf49eb9b8b9"
+    },
+    {
+      "path": "tests/browser-pilot-ai.cjs",
+      "sha256": "95ca6eb981b26b2d0fdcb99c63eef459a0ae12c43ee8e6b69d6c60a3303bca31"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "6d22c58a5cebb4d37d052b225275487cadb81a65c3a1fc0bc316990f43b7dd49"
+    },
+    {
+      "path": "tests/https-proxy.cjs",
+      "sha256": "30d3c69a69dc5275addc7f4186c55695469dbb24e3956c48ee007e56594b2b01"
+    }
+  ]
+}

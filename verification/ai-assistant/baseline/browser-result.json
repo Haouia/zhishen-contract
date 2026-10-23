@@ -1,0 +1,19 @@
+{
+  "environment": "synthetic-test",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "schema_version": 19,
+  "real_supplier_calls": 0,
+  "steps": [
+    "业务人员明确确认版本与外发后，八项要素和五项检查完整显示",
+    "原文定位与缺项提示可见，业务人员不能自行复核候选",
+    "获授权复核员逐条确认并留下意见",
+    "负责人先预览差异，确认后仅生成一个新版本",
+    "历史分析不可再次应用，新版本明确重新审查并保留未知事实",
+    "移动视口无横向溢出，撤权后旧分析访问被拒绝"
+  ],
+  "result": "PASS",
+  "loopback_supplier_calls": 2,
+  "cleanup_completed": true,
+  "verified_at": "2026-10-21T03:02:37.526Z",
+  "passed": 6
+}

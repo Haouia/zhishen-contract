@@ -1,0 +1,122 @@
+{
+  "verified_at": "2026-10-20T01:36:39.0000000+00:00",
+  "recorded_at": "2026-10-20T01:42:50.3465911+00:00",
+  "command": "mvn -o -B -Dmaven.repo.local=.runtime/maven-repo test",
+  "database": "127.0.0.1:13316/zhishen_test",
+  "flyway_version": 13,
+  "tests": 174.0,
+  "failures": 0.0,
+  "errors": 0.0,
+  "skipped": 0.0,
+  "real_external_model_calls": false,
+  "artifact": ".runtime/p4-ops-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "c0ee44b048c33ec25de6425d17bd2579acab6db9ef627115b8432302f5585b27",
+  "result": "PASS",
+  "suites": [
+    {
+      "suite": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.DocxParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.DraftServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.HealthControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.LocalSecurityFilterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlModelReviewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.MysqlWebsiteTest",
+      "tests": 70,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotInitializerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotMysqlTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.PilotSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cn.zhishen.contracts.ReviewWorkerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

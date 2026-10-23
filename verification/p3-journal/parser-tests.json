@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-10-20T11:28:23.1179976+00:00",
+  "result": "PASS",
+  "passed": 12,
+  "steps": [
+    "valid exact-byte hash chain and nanosecond timestamp",
+    "missing file",
+    "incomplete record",
+    "wrong client",
+    "wrong instance",
+    "sequence gap",
+    "wrong predecessor",
+    "unknown field",
+    "duplicate field",
+    "future clock",
+    "numeric contract ID",
+    "invalid UTF8"
+  ],
+  "network_calls": 0
+}

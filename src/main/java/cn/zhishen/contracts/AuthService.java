@@ -20,7 +20,7 @@ public class AuthService {
             // Record before the expensive hash so parallel failures cannot bypass the limit.
             failures.computeIfAbsent(username,k->new ArrayDeque<>()).addLast(now);
         }
-        var user=db.one("SELECT * FROM users WHERE username=? AND active=1 FOR UPDATE",username);
+        var user=db.one("SELECT * FROM users WHERE username=? AND active=1 AND credential_reset_required=0 FOR UPDATE",username);
         if(user==null||!checkPassword(password,(String)user.get("password")))throw new ApiException(401,"LOGIN_FAILED","账号或密码不正确");
         synchronized(failures){failures.remove(username);}
         String token=token(),csrf=token();
@@ -31,7 +31,7 @@ public class AuthService {
     }
     public Map<String,Object> authorize(String token,String csrf,boolean write) {
         if(token==null||token.isBlank())throw new ApiException(401,"UNAUTHENTICATED","请先登录");
-        var user=db.one("SELECT u.*,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.active=1"+(write?" FOR UPDATE":""),sha(token),Instant.now().getEpochSecond());
+        var user=db.one("SELECT u.*,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.active=1 AND u.credential_reset_required=0"+(write?" FOR UPDATE":""),sha(token),Instant.now().getEpochSecond());
         if(user==null)throw new ApiException(401,"UNAUTHENTICATED","登录已过期，请重新登录");
         if(write&&!java.security.MessageDigest.isEqual(bytes(String.valueOf(user.get("csrf"))),bytes(csrf==null?"":csrf)))throw new ApiException(403,"CSRF_FAILED","请求校验失败，请刷新页面");
         return user;

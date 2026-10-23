@@ -9,6 +9,8 @@ assert.equal(process.env.RUN_RECOVERY_TESTS,'true','Set RUN_RECOVERY_TESTS=true 
 const match=(process.env.TEST_DB_URL||'').match(/^jdbc:mysql:\/\/(127\.0\.0\.1|localhost):(\d+)\/zhishen_test(?:\?.*)?$/);
 assert.ok(match,'TEST_DB_URL must name local zhishen_test');
 assert.ok(process.env.DB_USER && process.env.DB_PASSWORD,'Database credentials required');
+// P0 保护：清理入口只允许专用测试实例（端口 13317/13318 + server_uuid/数据目录/auto.cnf 三重校验，拒绝 13316 与业务库）
+require('./test-instance-guard').assertSafeTestInstance();
 const sql="DELETE FROM review_worker_health;DELETE FROM model_bill_records;DELETE FROM model_cost_ledger;"+['review_attempts','model_daily_usage','review_requests','favorites','audit','sessions','notifications','comments','tasks','reports','versions','contracts','projects','users'].map(t=>'DELETE FROM '+t+';'+(['model_daily_usage','favorites','sessions'].includes(t)?'':'ALTER TABLE '+t+' AUTO_INCREMENT=1;')).join('\n');
 const reset=spawnSync(process.env.MYSQL_BIN||'mysql',['--no-defaults','--protocol=TCP','-h',match[1],'-P',match[2],'-u',process.env.DB_USER,'zhishen_test'],{input:sql,encoding:'utf8',windowsHide:true,env:{...process.env,MYSQL_PWD:process.env.DB_PASSWORD}});
 assert.equal(reset.status,0,'Unable to reset zhishen_test; apply migrations with the test build first');

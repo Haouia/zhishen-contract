@@ -1,0 +1,32 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+https://:{$PILOT_TLS_PORT} {
+	bind 127.0.0.1
+	tls {$PILOT_TLS_CERT} {$PILOT_TLS_KEY} {
+		protocols tls1.2 tls1.3
+	}
+	@approved expression `{http.request.hostport} == "{$PILOT_HOST}"`
+	handle @approved {
+		request_body {
+			max_size 3MiB
+		}
+		reverse_proxy 127.0.0.1:{$PILOT_BACKEND_PORT} {
+			request_buffers 3MiB
+			header_up Host {$PILOT_HOST}
+			header_up X-Forwarded-Host {$PILOT_HOST}
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 75s
+			}
+		}
+	}
+	handle {
+		respond 421
+	}
+}

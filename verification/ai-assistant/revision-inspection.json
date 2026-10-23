@@ -1,0 +1,35 @@
+{
+  "inspected_at": "2026-10-21T03:46:24.405257+00:00",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "scope": "Coding-assistant qualitative inspection, not human or legal approval",
+  "result": "PENDING_HUMAN_REVIEW",
+  "candidates": [
+    {
+      "case_id": "assistant-02",
+      "rule_code": "ACCEPTANCE",
+      "paragraph_no": 6,
+      "original_numbers_retained": true,
+      "placeholder_present": true,
+      "concern": "Adds default handling and reinspection terms; all details require confirmation",
+      "reviewed_or_adopted_in_live_run": false
+    },
+    {
+      "case_id": "assistant-05",
+      "rule_code": "PAYMENT_TIME",
+      "paragraph_no": 4,
+      "original_numbers_retained": true,
+      "placeholder_present": true,
+      "concern": "Adds deemed acceptance and payment trigger consequences; requires explicit commercial decision",
+      "reviewed_or_adopted_in_live_run": false
+    },
+    {
+      "case_id": "assistant-06",
+      "rule_code": "ACCEPTANCE",
+      "paragraph_no": 6,
+      "original_numbers_retained": true,
+      "placeholder_present": true,
+      "concern": "Adds deemed acceptance and payment trigger consequences; requires explicit commercial decision",
+      "reviewed_or_adopted_in_live_run": false
+    }
+  ]
+}

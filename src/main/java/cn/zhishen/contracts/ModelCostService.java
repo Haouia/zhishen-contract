@@ -9,18 +9,22 @@ import static cn.zhishen.contracts.Values.*;
 /** Explicit manual pricing; this is not a supplier billing API or a charge guarantee. */
 @Service
 public class ModelCostService {
-    private final Db db; private final boolean enabled;
+    private final Db db; private final boolean enabled;private final PilotModelJournal journal;
     private final BigDecimal inputPrice,outputPrice,dailyLimit;
     private static final BigDecimal MILLION=new BigDecimal("1000000");
-    public ModelCostService(Db db,@Value("${review.cost-enabled:false}")boolean enabled,
+    public ModelCostService(Db db,PilotModelJournal journal,@Value("${review.cost-enabled:false}")boolean enabled,
         @Value("${review.input-price-per-million:0}")BigDecimal inputPrice,
         @Value("${review.output-price-per-million:0}")BigDecimal outputPrice,
         @Value("${review.daily-amount-limit:10}")BigDecimal dailyLimit){
-        this.db=db;this.enabled=enabled;this.inputPrice=inputPrice;this.outputPrice=outputPrice;this.dailyLimit=dailyLimit;
+        this.db=db;this.journal=journal;this.enabled=enabled;this.inputPrice=inputPrice;this.outputPrice=outputPrice;this.dailyLimit=dailyLimit;
         for(var value:List.of(inputPrice,outputPrice,dailyLimit))if(value.signum()<0||value.compareTo(MILLION)>0||value.scale()>6)throw new IllegalArgumentException("Invalid manual model pricing");
         if(enabled&&(dailyLimit.signum()==0||inputPrice.max(outputPrice).signum()==0))throw new IllegalArgumentException("Cost budget requires explicit prices and positive daily limit");
     }
     public Map<String,Object> configuration(){return Map.of("enabled",enabled,"currency","CNY","input_per_million",inputPrice,"output_per_million",outputPrice,"daily_limit",dailyLimit);}
+    public void requireKnownAnalysisCosts(boolean campaign){
+        if(campaign&&!db.all("SELECT l.attempt_id FROM model_cost_ledger l JOIN review_attempts a ON a.id=l.attempt_id WHERE a.task_kind='AI_ANALYSIS' AND l.status='UNRESOLVED' FOR UPDATE").isEmpty())
+            throw new ApiException(429,"AI_VALIDATION_COST_UNRESOLVED","存在未核定的 AI 调用费用，请先核对供应商账单；未发送后续请求");
+    }
     private static BigDecimal cost(long tokens,BigDecimal price){return price.multiply(BigDecimal.valueOf(tokens)).divide(MILLION,8,RoundingMode.CEILING);}
     /** Caller holds the cross-worker runtime lock. Token reservation is rolled back if this fails. */
     public void reserve(long aid,long uid,String day,long tokens,boolean real){
@@ -53,7 +57,8 @@ public class ModelCostService {
         var bill=db.one("SELECT * FROM model_bill_records WHERE attempt_id=?",aid);
         if(bill!=null){if(reference.equals(bill.get("reference"))&&amount.compareTo(new BigDecimal(bill.get("amount").toString()))==0&&reason.equals(bill.get("reason")))return ok();throw new ApiException(409,"此调用已有不可覆盖的核对记录");}
         if(db.count("SELECT COUNT(*) FROM model_bill_records WHERE reference=?",reference)>0)throw new ApiException(409,"账单编号已使用");
-        db.update("INSERT INTO model_bill_records(attempt_id,reference,amount,reason,actor_id,created_at) VALUES(?,?,?,?,?,?)",aid,reference,amount,reason,u.get("id"),Db.now());
+        var recordedAt=journal.bill(aid,u,reference,amount,reason);
+        db.update("INSERT INTO model_bill_records(attempt_id,reference,amount,reason,actor_id,created_at,actor_recovery_id,reason_sha256) VALUES(?,?,?,?,?,?,?,?)",aid,reference,amount,reason,u.get("id"),recordedAt,u.get("recovery_id"),sha(reason));
         db.update("UPDATE model_cost_ledger SET actual_amount=?,status='RECONCILED',updated_at=? WHERE attempt_id=?",amount,Db.now(),aid);
         db.audit(num(u.get("id")),"核对模型账单",aid);return ok();
     }

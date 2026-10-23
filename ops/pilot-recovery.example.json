@@ -1,0 +1,26 @@
+{
+  "environment": "synthetic-test",
+  "client_id": "client-a",
+  "pilot_instance_id": "11111111-1111-4111-8111-111111111111",
+  "expected_schema_version": 19,
+  "candidate_jar": "C:\\APPROVED_PRIVATE_DIR\\contract-site-6.0.0.jar",
+  "candidate_sha256": "TODO-REPLACE-WITH-APPROVED-64-LOWERCASE-HEX-SHA256",
+  "source": {
+    "host": "127.0.0.1",
+    "port": 13316,
+    "database": "zhishen_test",
+    "server_uuid": "22222222-2222-4222-8222-222222222222"
+  },
+  "restore": {
+    "host": "127.0.0.1",
+    "port": 13317,
+    "database": "zhishen_restore_approved_example",
+    "server_uuid": "33333333-3333-4333-8333-333333333333"
+  },
+  "backup_directory": "C:\\APPROVED_PRIVATE_DIR\\encrypted-backups",
+  "passphrase_file": "C:\\APPROVED_PRIVATE_DIR\\backup-key.txt",
+  "key_id": "TODO-APPROVED-KEY-REFERENCE",
+  "gpg_bin": "C:\\APPROVED_TOOLS\\gpg.exe",
+  "mysql_bin": "C:\\APPROVED_TOOLS\\mysql.exe",
+  "mysqldump_bin": "C:\\APPROVED_TOOLS\\mysqldump.exe"
+}

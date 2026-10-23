@@ -1,0 +1,487 @@
+{
+  "generated_at": "2026-10-19T11:30:59.3679946Z",
+  "git_head": "d1aa94b6c9a4ef8a42561823eaadd6e61aff9db5",
+  "working_tree": "uncommitted snapshot, including pre-existing changes",
+  "aggregate_sha256": "431d4c8f493699c638332e3b9ab4dabba8354e482d940368b805b22e86a2bfac",
+  "file_count": 119,
+  "artifact_build_inputs_match": true,
+  "build_input_count": 54,
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "c47f35146cb747ebe33197380d60f09d5071e9f25ceff7c098d0a0c461586363"
+    },
+    {
+      "path": "docs/01-需求规格说明书.md",
+      "sha256": "730fba0766b100193e3f32fb724a707847eaa5cc459d7facec7337a2fb80b3f7"
+    },
+    {
+      "path": "docs/02-后续项目制作流程规划.md",
+      "sha256": "6b9bc97c13323e59198ef30405af612601cee493c91f1f32314590d3fc1755d8"
+    },
+    {
+      "path": "docs/03-架构接口与数据库设计.md",
+      "sha256": "8a65ca50d4fba0e9260225460b65909ffcd3245c8913187518f366701f4acd80"
+    },
+    {
+      "path": "docs/04-验证与迁移说明.md",
+      "sha256": "21c22604a8926de0269927b061341bfc3af9db775cb34804e48213917b9a6928"
+    },
+    {
+      "path": "docs/05-模型接入实施与配置指南.md",
+      "sha256": "72039dfbf29b9528a19ea6f8210dcc134891664fda98a9fb28d12b765a228f3f"
+    },
+    {
+      "path": "docs/06-DeepSeek第二阶段联调与验收报告.md",
+      "sha256": "c995fdabd7a3f677afce730668ab5bcdd4c2619de6daec205e511dd4d227c2cb"
+    },
+    {
+      "path": "docs/07-第三阶段异步可靠性实施报告.md",
+      "sha256": "3ab5809cb7f995158516078f430c173d87efdc7fef24a1fc51e1cf1c86d778da"
+    },
+    {
+      "path": "docs/08-运维告警与故障恢复手册.md",
+      "sha256": "8eef7208e483b3498df93e6e47eb54c69f7d2eaa1905b70f09c642cc8b6a3873"
+    },
+    {
+      "path": "docs/09-合同成员授权与撤权说明.md",
+      "sha256": "24daeef9954bd0a0df5110ea89b48f9668153a62e3d048726556f5ab2b5d9320"
+    },
+    {
+      "path": "docs/10-当前代码上传清单与后续实施计划.md",
+      "sha256": "11bbe1f7369fb7677a7c61ec7c770e5c5d0c9a4ae85a13f894702261489e8d93"
+    },
+    {
+      "path": "docs/11-A阶段收尾与后续操作执行清单.md",
+      "sha256": "e0df38b70e577fe6ee85825c09fb6529404f41a929f923a58602ece8b2c019e8"
+    },
+    {
+      "path": "docs/12-项目检阅与后续实施计划.md",
+      "sha256": "3697367a4b0580895c6f83f5922dfd8ad3e2450340297027ae8bec92d869b356"
+    },
+    {
+      "path": "docs/13-真实业务场景与合同草稿生成规划.md",
+      "sha256": "7636d638545ef332ba03c584ce317d9e09b1bd85f3e4d26657a0b71cc6ad3a22"
+    },
+    {
+      "path": "docs/14-真实数据接入与上线实施规划.md",
+      "sha256": "710d54ccee6806c073bf1fcbd5832f745fe9c9565cdf4c41ae1448fc2a205878"
+    },
+    {
+      "path": "docs/15-client-a-接入首批实施记录.md",
+      "sha256": "5eef62d6360c2389b2e4cf3590c26285d5d1690fafd9ffacc9ec717abcb760e3"
+    },
+    {
+      "path": "docs/16-商业化上线前统一规划.md",
+      "sha256": "d0c3a5889554692440d521493fd214d6f77a43f74c370ca46eea75263a79fb72"
+    },
+    {
+      "path": "docs/17-P0虚构试点范围与资产台账.md",
+      "sha256": "d205ed8bed1871e5f14d61cf31407616eb806458754dea49a7ec5b2588dddf5a"
+    },
+    {
+      "path": "docs/18-P1发布基线与供应链记录.md",
+      "sha256": "55692f9149f2ea07bc5a913cef451cf516b5e7d33955b0f017d8f83f5f076e29"
+    },
+    {
+      "path": "docs/19-P0-P3实施验收与剩余门禁.md",
+      "sha256": "2fe833efe617049a3afb942a066914312c67876c370344ba286d82dfd19367e2"
+    },
+    {
+      "path": "evaluation/mock-predictions-v1.json",
+      "sha256": "a653e1b2f5b886960676ae2e2258a407b170f75e402a861a6b88fd58b332fa28"
+    },
+    {
+      "path": "evaluation/offline-quality-labels-v1.json",
+      "sha256": "122e444c2690834ed438acd7d5ec8e41ca3ba24ae966ac841b51ad96b3fa5276"
+    },
+    {
+      "path": "evaluation/README.md",
+      "sha256": "c576f8f2dbe0745537dea70b82849486e05e360cbc002d8a12fdaba76f22997e"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "029d038a1c728783ea13e128bb16992491e8813afc6a94dd623dabb83c76b0c6"
+    },
+    {
+      "path": "python-assistant/evaluate_reports.py",
+      "sha256": "23cbb6281c6c6d9965d1d63a129b0b0b00a904f5ca5f4ea9c3ce9133704acfb7"
+    },
+    {
+      "path": "python-assistant/java_api_client.py",
+      "sha256": "d397f44e48a721af5fea92bec769a202095c167453afc8a4b09439024137649a"
+    },
+    {
+      "path": "python-assistant/README.md",
+      "sha256": "1c20b8f4d6847f7255b7c31e06d12222fac82412b1d3cc5b0978dedf4ac8e4fa"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0b5dcd755f6fb21f9799baf2efe8182e2e7bee93c61be1a764ea1abe349f862a"
+    },
+    {
+      "path": "scripts/audit-runtime-dependencies.ps1",
+      "sha256": "739ab0b860debffdf116326dc88d051114f3fd65f0c55942e88b2d76e7cb64d9"
+    },
+    {
+      "path": "scripts/check-deepseek-config.ps1",
+      "sha256": "b68726c69b9cd2e7dcb16fc68f1007e2b2e04726995aca8d5316821af67bf72c"
+    },
+    {
+      "path": "scripts/export-third-party-notices.ps1",
+      "sha256": "2604867b150b84dd1042e2c296acc4768d568f527773aff00a11b6c63bcff735"
+    },
+    {
+      "path": "scripts/package-source.py",
+      "sha256": "2e5f2a829f8c308add52610c492bc411111e7d52f73269ff4302dab43f2ce998"
+    },
+    {
+      "path": "scripts/scan-runtime-osv.ps1",
+      "sha256": "cbd8ed164cefd7cfb2d2941c6e7cad1effab52485812eeed1b8e7111e550300d"
+    },
+    {
+      "path": "scripts/start-deepseek.ps1",
+      "sha256": "efd7efdb84ce5e977e158adcaa4887dab503546ef08173aabf00abc9d26e9bd5"
+    },
+    {
+      "path": "scripts/start-local-mysql.ps1",
+      "sha256": "c7c4e00e81e9a59c278b08e2e51efb5436d384590f73830aca51a56019323474"
+    },
+    {
+      "path": "scripts/start.ps1",
+      "sha256": "1497a87899d8f2b13ee6e3122be61bac94214b2b07a523b57891a9f2e026ccf3"
+    },
+    {
+      "path": "scripts/test.ps1",
+      "sha256": "2ab8914f111fcd8917f10a2fbdc17ac7cb99567d19532de5f588e31289e1cc73"
+    },
+    {
+      "path": "scripts/verify-c4-backup.ps1",
+      "sha256": "83b13bb512a3b031fca3ba24c5e8d0abab00889ad1a6c3fafe70b73783f13904"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiAdvice.java",
+      "sha256": "be7eacd0c5530c278ddc398e8f134dc62f549efc64ca42ec1c8e57dd7d5dcb58"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiController.java",
+      "sha256": "6be415dc5d874d0f10973a31f08b80c376dd3269147c729ebe1088fbb9afc3af"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiException.java",
+      "sha256": "8dd69db5ce16d2e82de246547a016974734c26cdaf8c40aae3af477d1c753cc9"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ApiService.java",
+      "sha256": "91170b623648ebc4aad1b75b3a8c5f598d82564bd84269392c6adb2a9546eb18"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/AuthService.java",
+      "sha256": "10c19fa19bba155d356abca32b3d065c9c79d4e491e26b27a8f60f843b01118e"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/CatalogService.java",
+      "sha256": "0701de97a515675f315389868fc154069d0e2f43fddacbadd6b28005206d3138"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractApplication.java",
+      "sha256": "e74dbc26f1aa800e48807ac6b37d40e9983c5390d7cbe950db693095f99d2a76"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractService.java",
+      "sha256": "38759801298e2cff869057acfec18e54e50ec1d8fec8c2183ae24a7a85d48b13"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ContractTextNormalizer.java",
+      "sha256": "fba480d4674fd9a4fd5ec905fa12d0fdfecfcf42cb660677d3cd09fc021eb5f8"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/Db.java",
+      "sha256": "e1f0cabc092e0acc68616a2a4eb59624f95a1465db2b71770b8cdb6f5c0ea6be"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DemoInitializer.java",
+      "sha256": "7748bfbafb63b140a87355f942038c5717d25b7d0aacf826f9ca8cb10fd655aa"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxController.java",
+      "sha256": "bedea649f9a96d5811ebcde385b231bef6b16d0247caa5a216b33750d290489f"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxImportService.java",
+      "sha256": "db8e14dacd52bb7ba3e2957a2b8050f184acd999eff714febc4662968b3f6dc7"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DocxParser.java",
+      "sha256": "d08957ae970fa6789cea5b898e54133a6694f54a90ce0b8cd33b9c8bbd02f09c"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/DraftService.java",
+      "sha256": "144e6b731125ca130e2067514cd59a925cde91081fc798a7f6f6fac588087ad1"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/HttpLlmReviewProvider.java",
+      "sha256": "547d4810761d8d34cc0ac9ee31c70cb7913d36ecaa594dca92e5d9d75de88b4b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/LocalSecurityFilter.java",
+      "sha256": "c06d3c2e7c1f70ee03a850ec104a0ff4d2cc09ef1f713714aef230bc7fded999"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/MockReviewProvider.java",
+      "sha256": "bb8087c0bdac28a44135976c3e4fb187c28a2cdd5fa346eb5b3ed6d48307c680"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ModelCostService.java",
+      "sha256": "1050a5d844a33879e436e593379689acfacb65d0f73aa45bbd2395abbbc56abd"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ModelSettings.java",
+      "sha256": "793d99347af8f74e7a241255ca32967cb45426a28f338f37a92fdc2c4fc0185c"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/PilotInitializer.java",
+      "sha256": "4987cc65ed476c530b91dd7fafea0606b55a4c355e07ad933bb3b6f1dc638f17"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/PilotSettings.java",
+      "sha256": "84e83b19c6d9d76c8160cedcebcd82a0f30380acb6145ab8d4df50166a61b269"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewApplicationService.java",
+      "sha256": "9cb88ba74fe657c93536954b58cac157e88972f03af6bb0a073c8e277ca614fc"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewConfiguration.java",
+      "sha256": "a5e52486c1fea985e752374b2aff4cd4e2b4252918500906fdd98a87429aaa61"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewOperations.java",
+      "sha256": "f8d923fcaeec8b6d877a3b697e00ca05b41bc448630b7257c0331b5e6c085499"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewOutputValidator.java",
+      "sha256": "e40b85c453c91c40738adf2ab7e44ccfc866bc3729a65b3eeef5c1304fa2e30b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewPromptFactory.java",
+      "sha256": "fa4f5bf509c9b7f65ed091a2288ba3222b442e16030b895dcf9b790b0e50f446"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewProvider.java",
+      "sha256": "3595c4da002cffcb6450bd32b410ee8a228ccf91d9f826093760cbb44a06990d"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewResult.java",
+      "sha256": "8314580dde23fba171c2c1fbda9f7272d6a694436e7d53e64e05cef3614b851a"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewRuntimeSettings.java",
+      "sha256": "ee534bd1b40177f14c479d524e072b0b170f0280c77d2c6da687acfda1b89c2b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewService.java",
+      "sha256": "a254208d3ee15e0d89b0eff3b42a43fd4b9f5ba0ce4602f22867567813b52d36"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewWorker.java",
+      "sha256": "1eabd5377a844556df973c205ee3f1f781de5030690cd3e642d63bcd4062d71d"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/Values.java",
+      "sha256": "f518ca63a0b3e6dc62bf24e9b1ccb22ba17686742c22760e9b8d83b7b92cc861"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/WorkspaceService.java",
+      "sha256": "c36ef35d291e6c4ffc51eea7b77ff71cb7afbd1d0a651494459d7cad93db2ae3"
+    },
+    {
+      "path": "src/main/resources/application.yml",
+      "sha256": "67e260b362d031497968588b47c432476589c254754cd08b2552e76cf34e750e"
+    },
+    {
+      "path": "src/main/resources/db/migration/V1__initial_schema.sql",
+      "sha256": "b39ddb14baeb934bb69bd9efd1ef5ebfac394aceb23912cadd32ba6ee34cb210"
+    },
+    {
+      "path": "src/main/resources/db/migration/V10__pilot_client.sql",
+      "sha256": "6926f5ce78623e1bb49de61fe9450374e184c37648ee40fc6f31abd2e93b362a"
+    },
+    {
+      "path": "src/main/resources/db/migration/V11__pilot_provenance.sql",
+      "sha256": "790a46cf348e41353aa63e6df87fec5650f4fd9e86d78e8f1041231c7e82485e"
+    },
+    {
+      "path": "src/main/resources/db/migration/V2__model_review_provenance.sql",
+      "sha256": "23b9aaae48e71400ee77e0f14f1b468445900ca432703ac6fb27bdfcc23af748"
+    },
+    {
+      "path": "src/main/resources/db/migration/V3__async_review_worker.sql",
+      "sha256": "4a4b2797128026dad03313426fb724a2b526d1fc1a9f72a0a96f0617eed22a12"
+    },
+    {
+      "path": "src/main/resources/db/migration/V4__review_accounting_fences.sql",
+      "sha256": "0ae657d37576d121e585eed9f9895b2aed97d383669452774e8c4328df78d989"
+    },
+    {
+      "path": "src/main/resources/db/migration/V5__worker_observability.sql",
+      "sha256": "830b33da882417b6104ed58254f5f8559d5211998c768c1431b2d10d6449d108"
+    },
+    {
+      "path": "src/main/resources/db/migration/V6__contract_members.sql",
+      "sha256": "b88027f806b7172387fe6d89388a751ca1699b40177580a529e3c4e7312fd4b1"
+    },
+    {
+      "path": "src/main/resources/db/migration/V7__workflow_and_expiring_members.sql",
+      "sha256": "d79418da07afc2a262a974ff9cce2999161d0596df0158fc43bd5a3c01043e61"
+    },
+    {
+      "path": "src/main/resources/db/migration/V8__model_cost_ledger.sql",
+      "sha256": "12806444f875417822404eac1b1483fff714d1be696669f46da086273c44d329"
+    },
+    {
+      "path": "src/main/resources/db/migration/V9__docx_sources.sql",
+      "sha256": "13bcb4f898e660959217e60859104c7bbccb0001eff9180d5aa32e5f574ea67f"
+    },
+    {
+      "path": "src/main/resources/fixtures/mock-fixtures.json",
+      "sha256": "bce739262431b6a44a4120e7b17a52a3634843399cd0774fb520725a184cba49"
+    },
+    {
+      "path": "src/main/resources/prompts/contract-review-system-v1.txt",
+      "sha256": "d3f551ea926433f570cc7914a3f68d11e3ffbea72ce79fb731a37a8f7fe26e7a"
+    },
+    {
+      "path": "src/main/resources/spec/review-contract.json",
+      "sha256": "077987116ae05d193043d5ba511a91e2247fd3b33714960f7d1a44a4cc7087bb"
+    },
+    {
+      "path": "src/main/resources/static/app.js",
+      "sha256": "a0a04f69326b1c46d78b3bed4664d457df56c10b5d4549dea421adba2532a88f"
+    },
+    {
+      "path": "src/main/resources/static/favicon.svg",
+      "sha256": "d030f93c413a7874357836a753cf3301bc0f50145d7dd1349be08904fc47e36b"
+    },
+    {
+      "path": "src/main/resources/static/index.html",
+      "sha256": "0091681ca2c14591d916baf11295aa37ae84bdf0a40d7fd2c51bda08020d7412"
+    },
+    {
+      "path": "src/main/resources/static/style.css",
+      "sha256": "6e51ebbff3848b5d6ea90587cd75d91356e4fd693efd93af909bd0da7b671db5"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekBusinessFlowIT.java",
+      "sha256": "4877a312a8c5aa35520bbbc3d60fa2ccebeb47e799baed7bc45fa62cd4191323"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekLiveIT.java",
+      "sha256": "71f3a5ecbc55814ac04977665a708029a9dccf0c1662995cd6803a4addf89fb3"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DeepSeekQualityCasesTest.java",
+      "sha256": "1db88e11dc3e76f788ea09501205217b42149549e911de4d4a18a0843e45fd59"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DocxParserTest.java",
+      "sha256": "35b90dbc8f7895ad35a4e6e866c6718c4f62cd8cdb1f16b7289d67e50b180e3e"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/DraftServiceTest.java",
+      "sha256": "71828f86f20698fbdc2bfccb9b997df2e47ed25362e67c3ae5a4064828f9b768"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/HttpLlmReviewProviderTest.java",
+      "sha256": "bd5060eb7807a7241920b35ce1b2934f3b8334c8593b58480e5e3c0abc19848c"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/LocalSecurityFilterTest.java",
+      "sha256": "354bdc114018ff5f88296eb3d347af2305d2bb7f7e393b16562848b20a31b983"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlAsyncReviewTest.java",
+      "sha256": "53cfa0cbe2289b278183b81fdfae86c972adb4de21805ee314ecd063f8a18339"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlModelReviewTest.java",
+      "sha256": "993d47e2f3ce7efd00f96d6e559f73cbb0dd5ed21be3ce8450f970c800b1aec5"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/MysqlWebsiteTest.java",
+      "sha256": "605855ea983e6fb651f5543a808bf34880ead9a96643eaaf7624a42d770a8f0c"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotInitializerTest.java",
+      "sha256": "3597019c09f0220398ebbbe7756bcfc706b75d41e47885d60f12e9183cba6bd1"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotMysqlTest.java",
+      "sha256": "8ad7bcd26748532b0d982ff5a65c2f00765068001deebae554f490f329a0202a"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/PilotSettingsTest.java",
+      "sha256": "cd0167056f6c83a33726826233874ddcf70c17c58f0585dabbf5f221a7251059"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewPromptFactoryTest.java",
+      "sha256": "20bb8bd634e65b7f89c75472cd2f445ce2db58f66ed7b82d6199998dc0da0c0b"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewServiceTest.java",
+      "sha256": "8cffdb3b63c9aa2f899c35a2a4b4648ec975620394b508e758a8bd5b24e554c8"
+    },
+    {
+      "path": "src/test/java/cn/zhishen/contracts/ReviewWorkerTest.java",
+      "sha256": "833d63515b53443578c2abd713ed7cc20c3d57f811e52b20ec6443490edd413c"
+    },
+    {
+      "path": "src/test/resources/deepseek-quality-cases.json",
+      "sha256": "650a19269e412fcf21ad4bd043ad516102043a59eb1c94d90a735ad5e39e1e28"
+    },
+    {
+      "path": "tests/browser-catalog.cjs",
+      "sha256": "1759491ef0391263604a6471e75b5a20592af8c7d1c451fa809b65118a71fa22"
+    },
+    {
+      "path": "tests/browser-costs.cjs",
+      "sha256": "3c1136275a5bf7f92ad3f47d76a49b1ef98fe7e3aebfe6a720f7d7667d7db64d"
+    },
+    {
+      "path": "tests/browser-deepseek-view.cjs",
+      "sha256": "6bac484bdf562a2f7f13650384f38537e5321215fe5b5c8ad5905e41741c8494"
+    },
+    {
+      "path": "tests/browser-docx.cjs",
+      "sha256": "119b9d890f3e5e9f6c7bbc9bc5f144cd16d43c711c812b58fd6c145f110d54d3"
+    },
+    {
+      "path": "tests/browser-model.cjs",
+      "sha256": "9339b49e5fc9e2d9984bf2af388bff9634ca1547481ce5f7816a6776b76f5333"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "5ee8f4df3f29cbbc004bf7765a8ea8db5fdedfdf7c816cd8da49e75a031a8fee"
+    },
+    {
+      "path": "tests/browser-smoke.cjs",
+      "sha256": "618798832601c24d2be39a62edcd06a153826fb343ea3e75f0ee1f2b55afbfe4"
+    },
+    {
+      "path": "tests/load-c4.cjs",
+      "sha256": "99ab0fec70eb6c7d6d5bd0e187f8d5f21e635ca861b10538e451228e13779988"
+    },
+    {
+      "path": "tests/recovery-drill.cjs",
+      "sha256": "d9089270e4b68a2319cf4693c0a7dc12ba0d64c40cf2db9b26f2d890cfaf9e30"
+    },
+    {
+      "path": "tests/test_python_client.py",
+      "sha256": "726eb4e4e54b61bfa6be5449eea7f34a1c5dae8b0840d86d45537bce4d1d6298"
+    },
+    {
+      "path": "tests/test_quality_evaluator.py",
+      "sha256": "36569c9deafcac075d938d10506cb5a8e137518be24b273b878704bd8cf4ac47"
+    }
+  ]
+}

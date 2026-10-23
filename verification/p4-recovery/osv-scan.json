@@ -1,0 +1,18 @@
+{
+  "scanned_at": "2026-10-20T01:21:53.7308542Z",
+  "source": "https://api.osv.dev/v1/querybatch",
+  "packages_scanned": 84,
+  "packages_with_advisories": 1,
+  "total_package_advisory_matches": 2,
+  "findings": [
+    {
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.2.19",
+      "advisory_count": 2,
+      "advisory_ids": [
+        "GHSA-j9f9-w8pj-32f8",
+        "GHSA-pc63-qcmh-9cmg"
+      ]
+    }
+  ]
+}

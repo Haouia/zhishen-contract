@@ -1,0 +1,8 @@
+{
+  "verified_at": "2026-10-21T06:18:47.7870618Z",
+  "previous_default_preserved": true,
+  "artifact_sha256": "5e817f21943c6e1047db3b51edbc7573e9c4d8c9398b055e25d4edfbde8bc538",
+  "deployed": false,
+  "result": "PASS",
+  "artifact": "target/contract-site-6.0.0.jar"
+}

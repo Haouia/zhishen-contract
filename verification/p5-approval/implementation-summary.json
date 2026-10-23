@@ -1,0 +1,31 @@
+{
+  "verified_at": "2026-10-20T10:47:40.249576+00:00",
+  "result": "PASS",
+  "artifact": ".runtime/p5-approval-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "e0ec2c70673b23728871039ded06b653aa78da58fb386dd1006bc7449cd6a057",
+  "flyway_version": "15",
+  "backend_tests": 213,
+  "ai_browser_tests": 5,
+  "default_pilot_browser_tests": 7,
+  "https_tests": 10,
+  "packaged_dependencies": 49,
+  "real_supplier_calls": 0,
+  "loopback_fixture_calls": 1,
+  "same_artifact_for_all_current_tests": true,
+  "all_build_inputs_match_workspace": true,
+  "dependency_tree_inherited_from": "p2-invitations; identical pom.xml verified",
+  "default_pilot_review_enabled": false,
+  "approval_template_state": "draft",
+  "release_decision": "NO_GO",
+  "remaining": [
+    "Real customer and supplier authorization",
+    "Independent model quality and injection acceptance",
+    "AI ledger recovery and independent deletion checkpoints",
+    "Production operations, capacity and rollback",
+    "Commercial rights, terms and responsible signoffs"
+  ],
+  "notes": [
+    "V14 recovery and V13 fault drills are historical candidate evidence, not repeated for this V15 JAR.",
+    "Repository-wide git diff --check still reports preexisting CRLF-related whitespace findings; no unrelated files normalized. Newly added files checked for trailing spaces."
+  ]
+}

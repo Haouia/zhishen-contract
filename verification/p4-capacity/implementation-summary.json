@@ -1,0 +1,63 @@
+{
+  "verified_at": "2026-10-21T01:18:58.970346+00:00",
+  "artifact": ".runtime/p4-capacity-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "result": "PASS",
+  "release_decision": "NO_GO",
+  "schema_version": 18,
+  "environment": "synthetic-test",
+  "backend_tests": 253,
+  "recovery_steps": 19,
+  "browser_https_checks": 22,
+  "external_fault_checks": 5,
+  "capacity_flow_checks": 4,
+  "capacity_requests": 500,
+  "capacity_independent_sessions": 10,
+  "capacity_contracts": 100,
+  "capacity_version_writes": 100,
+  "real_supplier_calls": 0,
+  "loopback_calls_by_suite": {
+    "capacity": 10,
+    "mixed_recovery": 6,
+    "ai_browser": 1
+  },
+  "packaged_dependencies": 49,
+  "results": {
+    "capacity-result.json": {
+      "passed": 4,
+      "sha256": "913abf2620916d045536b9d09a66b030482ab2543e613de6fd23b24143742b66"
+    },
+    "health-failure-result.json": {
+      "passed": 5,
+      "sha256": "fe65c6dd5f8c387d760e3e4d687492b4a2067972776b765ea653403d95e7eb28"
+    },
+    "ai-browser-result.json": {
+      "passed": 5,
+      "sha256": "261a572d41ab70484122d6393ea97d8833e644316c8a8d4df84847eee69d3e2e"
+    },
+    "pilot-browser/result.json": {
+      "passed": 7,
+      "sha256": "65db9690ec5e08014617f876524693f6e04f9b7771a3628fd9c8657b8be21528"
+    },
+    "https-proxy-result.json": {
+      "passed": 10,
+      "sha256": "6ade329ff1dffac7dbbab92b19fe3ab204c2b7492d771b79e41c7e70cc3a3583"
+    },
+    "model-recovery-result.json": {
+      "passed": 9,
+      "sha256": "0c2d5caaffadbd2db193a3d963831be91600b864f8987ba8e98ba18731504f65"
+    },
+    "quarantine-result.json": {
+      "passed": 10,
+      "sha256": "1f7c0700cca196f26fd7be8d4733d282fe80099f557452fb120a8bc9f9744987"
+    }
+  },
+  "limitations": [
+    "Burst workload only, not sustained production capacity or SLA",
+    "Single local machine and loopback supplier",
+    "Real disk exhaustion, release rollback and production monitoring signoff pending",
+    "Independent storage/latest receipts and production RPO/RTO pending",
+    "Real supplier/client approvals and independent quality acceptance pending",
+    "Commercial ownership/licenses, operating procedures and signoffs pending"
+  ]
+}

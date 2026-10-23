@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-10-19T12:15:24.8535293Z",
+  "database": "127.0.0.1:13316/zhishen_test",
+  "version": "12",
+  "initial_error_code": 1674,
+  "successful_migration_existed": false,
+  "new_columns_existed": false,
+  "action": "Removed only failed V12 history row after verifying atomic DDL left no new columns; application-generated UUID replaces rejected default expression",
+  "successful_prior_migrations_changed": false
+}

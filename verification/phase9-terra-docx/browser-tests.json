@@ -1,0 +1,12 @@
+{
+  "passed": 4,
+  "results": [
+    "创建弹窗 DOCX 预览确认",
+    "版本历史可下载绑定原件",
+    "新增 DOCX 版本且旧原件保留",
+    "手机宽度弹窗可查看并保存"
+  ],
+  "errors": [],
+  "database": "zhishen_test",
+  "external_model_calls": 0
+}

@@ -1,0 +1,50 @@
+{
+  "verified_at": "2026-10-21T00:49:17.457087+00:00",
+  "artifact": ".runtime/p4-model-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "8c7ef55d529b5e7750781b76a0b5120777cec4e24a0f2d39e6224cc51858f895",
+  "result": "PASS",
+  "release_decision": "NO_GO",
+  "schema_version": 18,
+  "environment": "synthetic-test",
+  "backend_tests": 252,
+  "recovery_steps": 19,
+  "browser_and_https_checks": 22,
+  "packaged_dependencies": 49,
+  "real_supplier_calls": 0,
+  "mixed_recovery_loopback_calls": 6,
+  "ai_browser_loopback_calls": 1,
+  "synthetic_claim_only_rollback_fixtures": 1,
+  "automatic_supplier_retries": 0,
+  "results": {
+    "model-recovery-result.json": {
+      "passed": 9,
+      "sha256": "789293178097580997410a2ee5fd6081eb4331a728b2c408c05b182450476505"
+    },
+    "quarantine-result.json": {
+      "passed": 10,
+      "sha256": "dc6308cca7d2acf78e46a21e423e168f5a729bba86a292947b8e4e46a5600584"
+    },
+    "ai-browser-result.json": {
+      "passed": 5,
+      "sha256": "4b3bb7be8dd390967c10b02280fe537252db4002acc29334457ea1005d5a681a"
+    },
+    "pilot-browser/result.json": {
+      "passed": 7,
+      "sha256": "c774c43a095deaa6e479a43210009ac1b7f8d93c50ec7701e5a5856ef41cf45b"
+    },
+    "https-proxy-result.json": {
+      "passed": 10,
+      "sha256": "85a37a6bc07583c0636317fd64178083e974b1bb00678087660ada07bacf2725"
+    }
+  },
+  "restore_instance_shutdown_completed_at": "2026-10-20T13:54:07.789775Z",
+  "limits": [
+    "No deployment or real customer data",
+    "No real supplier calls or invoices",
+    "Independent production storage and trusted latest receipts pending",
+    "Production RPO/RTO not accepted",
+    "Release rollback, peak load and actual disk write failure pending",
+    "Independent model quality, client and supplier approvals pending",
+    "Commercial ownership, distribution licenses and operating signoffs pending"
+  ]
+}

@@ -1,8 +1,10 @@
+param([string]$EvidenceDirectory = 'verification/phase6-c4')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$auditPath = Join-Path $root 'verification/phase6-c4/dependency-audit.json'
-$outPath = Join-Path $root 'verification/phase6-c4/osv-scan.json'
-$detailsPath = Join-Path $root 'verification/phase6-c4/osv-advisories.json'
+$evidence = Join-Path $root $EvidenceDirectory
+$auditPath = Join-Path $evidence 'dependency-audit.json'
+$outPath = Join-Path $evidence 'osv-scan.json'
+$detailsPath = Join-Path $evidence 'osv-advisories.json'
 $audit = Get-Content -LiteralPath $auditPath -Raw | ConvertFrom-Json
 $queries = @($audit.dependencies | ForEach-Object {
     @{ package = @{ ecosystem = 'Maven'; name = ($_.group_id + ':' + $_.artifact_id) }; version = $_.version }
@@ -25,11 +27,13 @@ $result = [ordered]@{
     total_package_advisory_matches = [int](($findings | ForEach-Object { $_.advisory_count } | Measure-Object -Sum).Sum)
     findings = $findings
 }
-$result | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $outPath -Encoding utf8
 $uniqueIds = @($findings | ForEach-Object { $_.advisory_ids } | Sort-Object -Unique)
 $details = [Collections.Generic.List[object]]::new()
 foreach ($id in $uniqueIds) {
-    $advisory = Invoke-RestMethod -Uri "https://api.osv.dev/v1/vulns/$id" -TimeoutSec 20
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try { $advisory = Invoke-RestMethod -Uri "https://api.osv.dev/v1/vulns/$id" -TimeoutSec 20; break }
+        catch { if ($attempt -eq 3) { throw }; Start-Sleep -Seconds $attempt }
+    }
     $details.Add([ordered]@{
         id = $id
         severity = $advisory.database_specific.severity
@@ -40,6 +44,7 @@ foreach ($id in $uniqueIds) {
         fixed_versions = @($advisory.affected | ForEach-Object { $_.ranges } | ForEach-Object { $_.events } | Where-Object fixed | ForEach-Object fixed | Sort-Object -Unique)
     })
 }
+$result | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $outPath -Encoding utf8
 @{ retrieved_at=(Get-Date).ToUniversalTime().ToString('o'); advisory_count=$details.Count; advisories=$details } | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $detailsPath -Encoding utf8
 Write-Output "SCANNED=$($result.packages_scanned) AFFECTED_PACKAGES=$($result.packages_with_advisories) MATCHES=$($result.total_package_advisory_matches)"
 $findings | ForEach-Object { Write-Output "$($_.package):$($_.version)=$($_.advisory_count)" }

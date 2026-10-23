@@ -24,8 +24,7 @@ class DeepSeekBusinessFlowIT {
         assertEquals("true",System.getenv("RUN_DEEPSEEK_LIVE_TEST"),
                 "Set RUN_DEEPSEEK_LIVE_TEST=true to acknowledge one paid external business-flow call");
         String url=System.getenv("TEST_DB_URL");
-        if(url==null||!url.matches("jdbc:mysql://(127\\.0\\.0\\.1|localhost):[0-9]+/zhishen_test(?:\\?.*)?"))
-            throw new IllegalStateException("TEST_DB_URL must point to local zhishen_test; refusing any other schema");
+        TestInstanceGuard.assertSafeTestInstance();
         String key=System.getenv("DEEPSEEK_API_KEY");
         if(key==null||key.isBlank())throw new IllegalStateException("DEEPSEEK_API_KEY must be configured locally");
         r.add("spring.datasource.url",()->url);

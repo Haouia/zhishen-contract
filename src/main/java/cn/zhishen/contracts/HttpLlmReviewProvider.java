@@ -36,10 +36,15 @@ public class HttpLlmReviewProvider implements ReviewProvider {
     @PreDestroy public void close() { client.shutdownNow(); }
 
     public ReviewResult review(String content) {
+        return review(content,"REVIEW");
+    }
+    public ReviewResult review(String content,String kind) {
         String payload;
         try {
-            payload=mapper.writeValueAsString(Map.of("model",settings.model(),"messages",prompts.messages(content),
+            var body=new LinkedHashMap<String,Object>(Map.of("model",settings.model(),"messages",prompts.messages(content,kind),
                     "stream",false,"max_tokens",settings.maxTokens(),"response_format",Map.of("type","json_object")));
+            if("AI_ANALYSIS".equals(kind)&&settings.isDeepSeekEndpoint())body.put("thinking",Map.of("type","disabled"));
+            payload=mapper.writeValueAsString(body);
         } catch(Exception e) { throw new IllegalStateException("Unable to encode model request"); }
         var request=HttpRequest.newBuilder(settings.endpoint()).timeout(settings.deadline())
                 .header("Authorization","Bearer "+settings.apiKey()).header("Content-Type","application/json")

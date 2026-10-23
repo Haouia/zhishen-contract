@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-19T01:44:27.469Z",
+  "baseCommit": null,
+  "source": "working-tree",
+  "database": "zhishen_test",
+  "provider": "mock",
+  "realProviderCalls": 0,
+  "browser": "Microsoft Edge headless",
+  "passed": 14,
+  "results": [
+    {
+      "name": "Create 17 fictional contracts, reports and pending tasks through HTTP",
+      "status": "passed"
+    },
+    {
+      "name": "contracts: first, middle, last pages and stable order",
+      "status": "passed"
+    },
+    {
+      "name": "tasks: first, middle, last pages and stable order",
+      "status": "passed"
+    },
+    {
+      "name": "reports: first, middle, last pages and stable order",
+      "status": "passed"
+    },
+    {
+      "name": "Task project/status/search/due sorting and keyboard controls",
+      "status": "passed"
+    },
+    {
+      "name": "Report source/project/search/title sorting and empty results",
+      "status": "passed"
+    },
+    {
+      "name": "contracts: delayed old search cannot replace newer results",
+      "status": "passed"
+    },
+    {
+      "name": "tasks: delayed old search cannot replace newer results",
+      "status": "passed"
+    },
+    {
+      "name": "reports: delayed old search cannot replace newer results",
+      "status": "passed"
+    },
+    {
+      "name": "Delayed task response after navigation cannot corrupt report state",
+      "status": "passed"
+    },
+    {
+      "name": "Delayed failure after navigation cannot replace page or show stale toast",
+      "status": "passed"
+    },
+    {
+      "name": "Delete last contract on page three and retreat to page two",
+      "status": "passed"
+    },
+    {
+      "name": "Task and report controls fit desktop and 390px mobile",
+      "status": "passed"
+    },
+    {
+      "name": "No JavaScript exceptions or CSP violations",
+      "status": "passed"
+    }
+  ],
+  "errors": []
+}

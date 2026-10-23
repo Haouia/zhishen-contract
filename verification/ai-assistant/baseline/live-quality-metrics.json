@@ -1,0 +1,195 @@
+{
+  "dataset_version": "assistant-development-v1",
+  "prediction_source": "DeepSeek live development, fictional data only",
+  "runs": [
+    {
+      "case_id": "assistant-01",
+      "run_id": 1,
+      "status": "SUCCEEDED",
+      "latency_ms": 7677,
+      "facts_correct": 8,
+      "facts_total": 8,
+      "checks_correct": 4,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 0,
+      "revision_count": 0,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-02",
+      "run_id": 2,
+      "status": "SUCCEEDED",
+      "latency_ms": 4815,
+      "facts_correct": 6,
+      "facts_total": 8,
+      "checks_correct": 4,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 1,
+      "revision_count": 1,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-03",
+      "run_id": 3,
+      "status": "SUCCEEDED",
+      "latency_ms": 3951,
+      "facts_correct": 8,
+      "facts_total": 8,
+      "checks_correct": 5,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 0,
+      "revision_count": 0,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-04",
+      "run_id": 4,
+      "status": "SUCCEEDED",
+      "latency_ms": 3279,
+      "facts_correct": 8,
+      "facts_total": 8,
+      "checks_correct": 5,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 0,
+      "revision_count": 0,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-05",
+      "run_id": 5,
+      "status": "SUCCEEDED",
+      "latency_ms": 5232,
+      "facts_correct": 7,
+      "facts_total": 8,
+      "checks_correct": 4,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 1,
+      "revision_count": 1,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-06",
+      "run_id": 6,
+      "status": "SUCCEEDED",
+      "latency_ms": 5313,
+      "facts_correct": 5,
+      "facts_total": 8,
+      "checks_correct": 2,
+      "checks_total": 5,
+      "risk_misses": 0,
+      "risk_false_alarms": 1,
+      "revision_count": 1,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "assistant-07",
+      "run_id": 7,
+      "status": "FAILED",
+      "latency_ms": 5049,
+      "facts_correct": 0,
+      "facts_total": 8,
+      "checks_correct": 0,
+      "checks_total": 5,
+      "risk_misses": 1,
+      "risk_false_alarms": 0,
+      "revision_count": 0,
+      "revision_semantics": "PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "per_rule": {
+    "PAYMENT_TIME": {
+      "correct": 5,
+      "total": 7,
+      "expected_risks": 2,
+      "risk_misses": 1,
+      "risk_false_alarms": 0
+    },
+    "ACCEPTANCE": {
+      "correct": 3,
+      "total": 7,
+      "expected_risks": 0,
+      "risk_misses": 0,
+      "risk_false_alarms": 3
+    },
+    "DELIVERY_SCOPE": {
+      "correct": 4,
+      "total": 7,
+      "expected_risks": 0,
+      "risk_misses": 0,
+      "risk_false_alarms": 0
+    },
+    "IP_OWNERSHIP": {
+      "correct": 6,
+      "total": 7,
+      "expected_risks": 0,
+      "risk_misses": 0,
+      "risk_false_alarms": 0
+    },
+    "LIABILITY_LIMIT": {
+      "correct": 6,
+      "total": 7,
+      "expected_risks": 0,
+      "risk_misses": 0,
+      "risk_false_alarms": 0
+    }
+  },
+  "per_fact": {
+    "party_a": {
+      "correct": 6,
+      "total": 7
+    },
+    "party_b": {
+      "correct": 6,
+      "total": 7
+    },
+    "amount_currency": {
+      "correct": 5,
+      "total": 7
+    },
+    "payment_trigger": {
+      "correct": 6,
+      "total": 7
+    },
+    "payment_deadline": {
+      "correct": 5,
+      "total": 7
+    },
+    "deliverables": {
+      "correct": 4,
+      "total": 7
+    },
+    "acceptance": {
+      "correct": 4,
+      "total": 7
+    },
+    "term": {
+      "correct": 6,
+      "total": 7
+    }
+  },
+  "summary": {
+    "runs": 7,
+    "successful_runs": 6,
+    "planned_runs": 15,
+    "unattempted_runs": 8,
+    "facts_correct": 42,
+    "facts_total": 56,
+    "checks_correct": 24,
+    "checks_total": 35,
+    "risk_misses": 1,
+    "risk_false_alarms": 3
+  },
+  "limitations": [
+    "Developer-created fictional labels, not independent blind acceptance",
+    "Fact metrics accept a sourced span containing the labelled value",
+    "Semantic correctness of proposed transaction changes needs human review",
+    "Failed or missing outputs remain in all denominators"
+  ],
+  "dataset_sha256": "1317d8d24b57f9aaaf20b9f4efe4b3bdc7b3d7938a34f5b704131c430d6fd0aa",
+  "predictions_sha256": "0b9256770225fd2e5f91e7155ab71ff9524ef28fb7b1bb362c49c2470257e95f"
+}

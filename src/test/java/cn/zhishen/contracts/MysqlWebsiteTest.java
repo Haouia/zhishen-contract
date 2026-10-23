@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MysqlWebsiteTest {
     @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
         String url=System.getenv("TEST_DB_URL");
-        if(url==null||!url.matches("jdbc:mysql://(127\\.0\\.0\\.1|localhost):[0-9]+/zhishen_test(?:\\?.*)?"))throw new IllegalStateException("TEST_DB_URL must point to local zhishen_test; refusing to reset any other schema");
+        TestInstanceGuard.assertSafeTestInstance();
         r.add("spring.datasource.url",()->url);
     }
     @LocalServerPort int port;
@@ -82,6 +82,24 @@ class MysqlWebsiteTest {
     JsonNode detail(long cid)throws Exception {var r=call("GET","/api/contracts/"+cid,null);assertEquals(200,r.status,r.raw);return r.json;}
     @Test void loginCookieAndBootstrap()throws Exception {var c=client();var r=call(c,null,"POST","/api/login",Map.of("username","demo","password","Demo2026!!"));assertTrue(r.headers.firstValue("set-cookie").orElse("").contains("HttpOnly"));assertTrue(r.headers.firstValue("set-cookie").orElse("").contains("SameSite=Strict"));var b=call("GET","/api/bootstrap",null);assertEquals(4,b.json.path("contracts").size());assertEquals(3,b.json.path("reports").size());assertFalse(b.raw.contains("password"));}
     @Test void unauthenticatedAndCsrfAreRejected()throws Exception {assertEquals(401,call(client(),null,"GET","/api/bootstrap",null).status);assertEquals(403,call(owner,null,"POST","/api/projects",Map.of("name","test")).status);}
+    @Test void draftPreviewRequiresPermissionAndSavedVersionKeepsMarker()throws Exception {
+        long before=db.count("SELECT COUNT(*) FROM contracts");
+        var fields=Map.of("category","技术服务","party_a","虚构甲方","scope","虚构系统维护");
+        assertEquals(401,call(client(),null,"POST","/api/drafts/preview",fields).status);
+        assertEquals(403,call(owner,null,"POST","/api/drafts/preview",fields).status);
+        var reviewer=client();String reviewerCsrf=login(reviewer,"reviewer");
+        assertEquals(403,call(reviewer,reviewerCsrf,"POST","/api/drafts/preview",fields).status);
+        var preview=call("POST","/api/drafts/preview",fields);assertEquals(200,preview.status,preview.raw);
+        assertEquals(before,db.count("SELECT COUNT(*) FROM contracts"));
+        assertTrue(preview.json.path("content").asText().contains("【待填写：付款安排】"));
+        String edited=preview.json.path("content").asText().replace("【待填写：付款安排】","虚构付款安排");
+        var saved=call("POST","/api/contracts",Map.of("title","虚构服务合同","category","技术服务","content",edited,"draft_template",DraftService.TEMPLATE));
+        assertEquals(200,saved.status,saved.raw);
+        var detail=detail(saved.json.path("id").asLong());
+        assertEquals("演示草稿 · "+DraftService.TEMPLATE,detail.path("versions").get(0).path("note").asText());
+        assertEquals(edited,detail.path("versions").get(0).path("content").asText());
+        assertEquals(1,db.count("SELECT COUNT(*) FROM contracts WHERE id=?",saved.json.path("id").asLong()));
+    }
     @Test void docxPreviewCommitVersionAndSourceAreBoundTogether()throws Exception {
         byte[] first=docx("虚构合同第一版：付款时间为验收后十日");
         var preview=multipart("/api/docx/preview",first,Map.of());assertEquals(200,preview.status,preview.raw);
@@ -230,6 +248,19 @@ class MysqlWebsiteTest {
         assertEquals(1,db.count("SELECT attempt_count FROM review_requests WHERE contract_id=?",cid));
     }
     @Test void exportsRequireContractPermission()throws Exception {var c=client();String s=login(c,"reviewer");assertEquals(404,call(c,s,"GET","/api/reports/2/export",null).status);assertTrue(call("GET","/api/reports/2/export?format=md",null).raw.contains("非法律意见"));assertEquals("mock",call("GET","/api/reports/2/export",null).json.path("mode").asText());}
+    @Test void manualVersionExportWorksWithoutModelReportAndChecksCurrentPermission()throws Exception {
+        long cid=create("虚构人工复核文本");long vid=detail(cid).path("versions").get(0).path("id").asLong();
+        var reviewer=client();String reviewerCsrf=login(reviewer,"reviewer");
+        assertEquals(404,call(reviewer,reviewerCsrf,"GET","/api/contracts/"+cid+"/versions/"+vid+"/export",null).status);
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","人工核对","assignee_id",3,"due_date","2099-01-01")).status);
+        long taskId=detail(cid).path("tasks").get(0).path("id").asLong();
+        assertEquals(200,call(reviewer,reviewerCsrf,"PATCH","/api/tasks/"+taskId,Map.of("status","approved","decision","已核对虚构事实")).status);
+        var exported=call("GET","/api/contracts/"+cid+"/versions/"+vid+"/export",null);
+        assertEquals(200,exported.status);assertEquals("虚构人工复核文本",exported.json.path("content").asText());
+        assertEquals("已核对虚构事实",exported.json.path("human_reviews").get(0).path("decision").asText());
+        assertEquals(0,detail(cid).path("reports").size());
+        assertEquals(404,call(reviewer,reviewerCsrf,"GET","/api/contracts/"+cid+"/versions/"+vid+"/export",null).status);
+    }
     @Test void versionsPreserveHistoricalReportAndRejectDuplicate()throws Exception {long cid=create();call("POST","/api/contracts/"+cid+"/review",Map.of());assertEquals(409,call("POST","/api/contracts/"+cid+"/versions",Map.of("content",review.sampleContent("A"))).status);assertEquals(200,call("POST","/api/contracts/"+cid+"/versions",Map.of("content",review.sampleContent("F"))).status);assertEquals(2,detail(cid).path("versions").size());assertEquals(1,detail(cid).path("reports").size());}
     @Test void pendingReviewLocksVersionMetadataArchiveAndDelete()throws Exception {assertEquals(409,call("POST","/api/contracts/1/versions",Map.of("content",review.sampleContent("F"))).status);assertEquals(409,call("PATCH","/api/contracts/1/metadata",Map.of()).status);assertEquals(409,call("PATCH","/api/contracts/1",Map.of("status","archived")).status);assertEquals(409,call("DELETE","/api/contracts/1",null).status);}
     @Test void ownerCannotApproveAndReviewerCompletionNotifies()throws Exception {assertEquals(404,call("PATCH","/api/tasks/1",Map.of("status","approved","decision","自行通过")).status);var c=client();String s=login(c,"reviewer");assertEquals(200,call(c,s,"PATCH","/api/tasks/1",Map.of("status","approved","decision","虚构核对完成")).status);assertEquals("approved",detail(1).path("contract").path("status").asText());assertTrue(call("GET","/api/bootstrap",null).raw.contains("人工复核完成"));assertEquals(404,call(c,s,"PATCH","/api/tasks/1",Map.of("status","approved","decision","重复")).status);}
@@ -381,6 +412,23 @@ class MysqlWebsiteTest {
         assertEquals(0,call("GET","/api/lists/contracts?q=%25",null).json.path("total").asInt());
         var r=client();String token=login(r,"reviewer");
         assertEquals(1,call(r,token,"GET","/api/lists/contracts?size=5",null).json.path("total").asInt());
+    }
+    @Test void personalContractsRequireCurrentAccessAndCompletedOwnReview()throws Exception {
+        long cid=create();
+        assertTrue(hasId(call("GET","/api/lists/contracts?mine=owned",null).json.path("items"),"id",cid));
+        assertEquals(400,call("GET","/api/lists/contracts?mine=all",null).status);
+        var reviewer=client();String token=login(reviewer,"reviewer");
+        assertFalse(hasId(call(reviewer,token,"GET","/api/lists/contracts?mine=reviewed",null).json.path("items"),"id",cid));
+        assertEquals(200,call("POST","/api/contracts/"+cid+"/tasks",Map.of("title","个人合同复核","assignee_id",3,"due_date","2099-01-01")).status);
+        long taskId=db.count("SELECT id FROM tasks WHERE contract_id=?",cid);
+        assertEquals(200,call(reviewer,token,"PATCH","/api/tasks/"+taskId,Map.of("status","approved","decision","已核对虚构合同")).status);
+        assertFalse(hasId(call(reviewer,token,"GET","/api/lists/contracts?mine=reviewed",null).json.path("items"),"id",cid));
+        assertEquals(404,call(reviewer,token,"GET","/api/contracts/"+cid,null).status);
+        grant(cid,"reviewer");
+        assertTrue(hasId(call(reviewer,token,"GET","/api/lists/contracts?mine=reviewed",null).json.path("items"),"id",cid));
+        assertEquals(200,call(reviewer,token,"GET","/api/contracts/"+cid,null).status);
+        assertEquals(200,call("DELETE","/api/contracts/"+cid+"/members/3",null).status);
+        assertFalse(hasId(call(reviewer,token,"GET","/api/lists/contracts?mine=reviewed",null).json.path("items"),"id",cid));
     }
     // Direct fixtures exercise existing/shared datasets beyond the per-owner creation quota.
     long catalogFixture(String title,long ownerId,Long projectId) {

@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-10-21T03:14:59.535Z",
+  "artifact": ".runtime\\assistant-build\\target\\contract-site-6.0.0.jar",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "environment": "synthetic-test",
+  "real_supplier_calls": 0,
+  "loopback_fixture_calls": 1,
+  "passed": 5,
+  "steps": [
+    "批准范围显示 AI 入口，演示起草仍关闭",
+    "建档虚构合同并拒绝缺少外发确认的请求",
+    "取消正文外发确认不会调用模型替身",
+    "明确确认后队列生成五项报告并绑定审批和费用",
+    "撤销批准后拒绝新调用，历史报告和管理入口仍可用"
+  ]
+}

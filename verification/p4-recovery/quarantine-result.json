@@ -1,0 +1,19 @@
+{
+  "verified_at": "2026-10-20T01:20:46.803Z",
+  "result": "PASS",
+  "passed": 7,
+  "steps": [
+    "旧快照含原件、已完成复核、待处理任务和有效授权",
+    "快照后删除合同、撤权和停用，并冻结源进程",
+    "旧快照恢复后保持隔离，原管理员配置也不能启动",
+    "过期安全检查点和错误实例均拒绝重放",
+    "存在模型流水时保持隔离，不猜测历史外发或费用状态",
+    "删除重放并清除旧会话、凭据、授权和未完成任务",
+    "新管理员可读保留记录，旧账户和已删除原件不可访问"
+  ],
+  "artifact_sha256": "8f57c5b73213964fbaad1b4946812809a6140256a864645d54c449a44388c09e",
+  "schema_version": 13,
+  "external_model_calls": 0,
+  "source_frozen_before_security_export": true,
+  "deleted_contracts_restored": 0
+}

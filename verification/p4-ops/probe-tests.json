@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-10-20T01:35:26.576Z",
+  "result": "PASS",
+  "passed": 7,
+  "cases": [
+    "健康端点和实际磁盘均通过",
+    "数据库不可用的 503 触发 critical",
+    "跳转、非 JSON、超大响应和未知状态不能冒充就绪",
+    "磁盘阈值触发告警且不实际写满磁盘",
+    "缺失数据目录不能被当作健康",
+    "公网明文 HTTP 地址拒绝使用测试例外",
+    "探测超时返回 critical 且耗时有界"
+  ],
+  "network": "loopback fixture only",
+  "real_disk_filled": false
+}

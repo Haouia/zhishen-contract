@@ -1,0 +1,62 @@
+{
+  "started_at": "2026-10-21T10:28:10.426Z",
+  "base_url": "http://127.0.0.1:8087",
+  "mode": "refresh-race-only",
+  "browser": "Microsoft Edge headless",
+  "viewports": [
+    390,
+    768,
+    1440
+  ],
+  "business_mutations_allowed": false,
+  "results": [
+    {
+      "name": "candidate serves the current workspace UI assets",
+      "status": "passed",
+      "details": {
+        "app.js": "c5399ac69335bfcb1cb88c885ce4f19ee87d0d23324f168e8e9fc998a3254e83",
+        "style.css": "fdeb3a838fea14a9607ee2ea30a6e3e3b926203b8231ebd3b69e53dc9f6fb96e",
+        "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+      }
+    },
+    {
+      "name": "demo login",
+      "status": "passed"
+    },
+    {
+      "name": "delayed dashboard refresh does not overwrite navigation",
+      "status": "failed",
+      "error": "A delayed dashboard refresh replaced the selected contract-management page\n\n'工作台概览' !== '合同管理'\n"
+    },
+    {
+      "name": "demo business data unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "demo logout",
+      "status": "passed"
+    },
+    {
+      "name": "no script or CSP errors",
+      "status": "passed"
+    },
+    {
+      "name": "no external requests, business writes, or model calls",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "blocked_requests": [],
+  "screenshots": [],
+  "coverage": {},
+  "asset_sha256": {
+    "app.js": "c5399ac69335bfcb1cb88c885ce4f19ee87d0d23324f168e8e9fc998a3254e83",
+    "style.css": "fdeb3a838fea14a9607ee2ea30a6e3e3b926203b8231ebd3b69e53dc9f6fb96e",
+    "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+  },
+  "finished_at": "2026-10-21T10:28:14.405Z",
+  "passed": 6,
+  "failed": 1,
+  "not_exercised": 0,
+  "result": "FAIL"
+}

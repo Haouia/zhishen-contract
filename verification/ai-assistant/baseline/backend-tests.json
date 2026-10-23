@@ -1,0 +1,205 @@
+{
+  "verified_at": "2026-10-21T03:36:27.102565+00:00",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "schema_version": 19,
+  "result": "PASS",
+  "tests": 276,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "cn.zhishen.contracts.AiAnalysisValidatorTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "acf397f502a15019792850a6075b26a18f75ff65dbc2b9ebf2026bea21c17018"
+    },
+    {
+      "name": "cn.zhishen.contracts.AiAssistantMysqlTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "8e9cf79db0fa71e6fd176fa9f04c6b15fcdadcb0e3bb2e0bd0b86186aaf49907"
+    },
+    {
+      "name": "cn.zhishen.contracts.AiValidationPolicyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "2b482949d56b31bc44b810d292594298e0033ceca2b7b782e06ff33eb2c5d5be"
+    },
+    {
+      "name": "cn.zhishen.contracts.DeepSeekQualityCasesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "19883c537a6e5dc5a0392a62232a4934a38d17fb2653ea56dbab146fbee33e2a"
+    },
+    {
+      "name": "cn.zhishen.contracts.DocxParserTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "981363e4c91789f8a9c501001ce0a48333ba68e6d54a36ec5a19a5bdea514812"
+    },
+    {
+      "name": "cn.zhishen.contracts.DraftServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "5213c012a80a9daff29aaee139fa1779ab5c292323bc3b7da8f5bf10f1cbc32c"
+    },
+    {
+      "name": "cn.zhishen.contracts.HealthControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "fce613f4ad82ae666dd2aa2eaaa54845def5f47e396a422d84e6ee42e8e50066"
+    },
+    {
+      "name": "cn.zhishen.contracts.HttpLlmReviewProviderTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "0b09cff70a687787dca21cf07c683c3cfb44d736a54d98b4841b0b6a44933146"
+    },
+    {
+      "name": "cn.zhishen.contracts.InvitationServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f7d05e1eece8467a02ca3492cf30dc00699be452d8a2c0ebb0e48a3d91c16952"
+    },
+    {
+      "name": "cn.zhishen.contracts.LocalSecurityFilterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "ebd0ed54f3053765ca5157540653e52d8d4052409d5d74f3676b6b976204bfd0"
+    },
+    {
+      "name": "cn.zhishen.contracts.ModelRecoveryToolTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "8b02179d94c6481a16ae589cd81c4e0c2e369c434208cb16b98a4ee9b0247870"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlAsyncReviewTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "be3fc57fdcbd8bc4d853216515dc6928f2a6023c4519b80eac4ef25984842cde"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlModelReviewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "2fc35571dea5b96ca3b996c89c5be31b224af38d8521a260d93441ccd9c163cf"
+    },
+    {
+      "name": "cn.zhishen.contracts.MysqlWebsiteTest",
+      "tests": 70,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "382984ccdf2f81f507066e6b0568d6861ff6ddc9410b4ece12a02b52ca3a2278"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotDeletionJournalTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "00845306834226d571f7c7f4a0c19999d1781996943d3cb9f2abe0ef8b9ece5d"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotInitializerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "4e25bc2e9a1ff14894b441da156f5b7f1b5d9fde6ae02892689a8345049e2ab6"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotModelApprovalMysqlTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "fb302b7347da2309d6a2c6309587723a2eae98bcf30085b3bddf24abeb54051a"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotModelJournalTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "e59a71e46e1989c3b931113ae2203171c90d4884c034a738a67b9bd7d6dfead1"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotMysqlTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "87a445e8c79c6e77c103788c8bcf1e25561149da114728f9a64f73a8a6b36d12"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotReviewApprovalTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "94f9b3f1fc52d679a5af452e10166592ac1ca4447d025cff75be3da3b2d7f7dc"
+    },
+    {
+      "name": "cn.zhishen.contracts.PilotSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "248c41fd94697029ada7627ac250df97f7f0c02abe1e44556f3a1f26e6889421"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewPromptFactoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "7c393ef1f87e0f160e61962f85723621045cf0867cbd68f14c8d556f5680d36b"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "4e8081c793d787c137636e626914c5628be345b7c8eb4971e72fac402de5cce8"
+    },
+    {
+      "name": "cn.zhishen.contracts.ReviewWorkerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "d1b7f1b15b34fcdac93bb475a91d23c95208d17166b3492672f73e1e5ed3e38d"
+    }
+  ],
+  "scope": "Frozen assistant baseline; local MySQL and local model fixtures only"
+}

@@ -1,0 +1,46 @@
+{
+  "verified_at": "2026-10-19T12:03:01.7869157Z",
+  "scope": "P4 encrypted current-snapshot recovery with fictional client-a",
+  "result": "PASS",
+  "overall_release_gate": "NOT_RELEASED",
+  "backend_artifact_sha256": "0e4d27d6e3e4f02069a08ab6eea2225101f3bea11d306b373fa3f9b01447820c",
+  "business_code_changed": false,
+  "backend_tests_not_repeated_reason": "Operational scripts/tests only; same previously tested JAR",
+  "crypto_tests": 9,
+  "browser_steps": 9,
+  "tables": 23,
+  "rows": 41,
+  "approved_reviews": 1,
+  "active_members": 1,
+  "encrypted": true,
+  "plaintext_removed": true,
+  "elapsed_seconds": 11.483,
+  "gpg_version": "gpg (GnuPG) 2.4.9",
+  "gpg_sha256": "a5140c85353e8399da8d6bd7e3741524cd76a4e69be88af12042b1c9ef022984",
+  "scripts": [
+    {
+      "path": "scripts/protect-backup.ps1",
+      "sha256": "b33a55bd88480acf09a7fd69c3723e19ff3d5d13d4589e8e1da7c235e668e1f3"
+    },
+    {
+      "path": "scripts/verify-c4-backup.ps1",
+      "sha256": "8b176f0c2dcbd914ba103e2d1a22780f35c0257706031f5b20b32ce623b2183e"
+    },
+    {
+      "path": "tests/backup-crypto.ps1",
+      "sha256": "6aec67008b1e547721d2eaae7233c1751c3f6ab0f8469690537094cf9de36f81"
+    },
+    {
+      "path": "tests/browser-pilot.cjs",
+      "sha256": "98bfdb1f593c22a9e5d1dc0d9fbc3c2912edb3b228d7146eda2718481f02e7e3"
+    }
+  ],
+  "external_model_calls": 0,
+  "public_deployment": false,
+  "remaining_scope": [
+    "Old-snapshot deletion and revocation reconciliation",
+    "Production schedule, retention, offsite storage and key custody",
+    "Readiness monitoring, disk alerts, load and rollback",
+    "P5 AI capability and P6 business acceptance"
+  ]
+}

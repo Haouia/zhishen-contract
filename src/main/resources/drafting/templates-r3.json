@@ -1,0 +1,97 @@
+[
+  {
+    "template_id": "TECH_SERVICE-r3-draft-v1",
+    "contract_type": "技术服务",
+    "rule_set_code": "TECH_SERVICE",
+    "template_version": "r3-draft-v1",
+    "role_pairs": [
+      {"code": "PARTY_A", "label": "委托方"},
+      {"code": "PARTY_B", "label": "服务方"}
+    ],
+    "clauses": [
+      {"no": "第一条", "title": "签约主体", "fact_keys": ["party_a", "party_b"], "body": "甲方（委托方）：{party_a}\n乙方（服务方）：{party_b}"},
+      {"no": "第二条", "title": "服务内容与交付成果", "fact_keys": ["deliverables"], "body": "乙方为甲方提供的服务内容及交付成果如下：{deliverables}"},
+      {"no": "第三条", "title": "费用及币种", "fact_keys": ["amount_currency"], "body": "本合同项下服务费用为 {amount_currency}。"},
+      {"no": "第四条", "title": "付款安排", "fact_keys": ["payment_trigger", "payment_deadline"], "body": "付款触发条件：{payment_trigger}。最晚付款期限：{payment_deadline}。"},
+      {"no": "第五条", "title": "履行期限", "fact_keys": ["term"], "body": "服务履行期限：{term}。"},
+      {"no": "第六条", "title": "验收方式", "fact_keys": ["acceptance"], "body": "验收方式与标准：{acceptance}。"},
+      {"no": "第七条", "title": "双方权利义务", "fact_keys": [], "body": "甲方应按约定提供必要的资料与配合；乙方应按约定标准履行服务，并保证交付成果符合约定用途。"},
+      {"no": "第八条", "title": "知识产权", "fact_keys": [], "body": "履行过程中形成的知识产权归属由双方另行书面约定；未作约定的，依照法律规定确定。"},
+      {"no": "第九条", "title": "保密", "fact_keys": [], "body": "双方对履行中知悉的对方商业秘密及其他未公开信息负有保密义务，未经对方书面同意不得向第三方披露，法律另有规定的除外。"},
+      {"no": "第十条", "title": "违约责任", "fact_keys": [], "body": "一方未按约定履行义务，给对方造成损失的，应承担相应的违约责任；具体违约金数额由双方另行约定。"},
+      {"no": "第十一条", "title": "争议解决", "fact_keys": [], "body": "因本合同引起的争议，双方应友好协商解决；协商不成的，依法向有管辖权的人民法院起诉。"},
+      {"no": "第十二条", "title": "其他约定", "fact_keys": [], "body": "本合同未尽事宜，由双方协商签订补充协议；本草案须经人工核对后方可签署。"}
+    ]
+  },
+  {
+    "template_id": "GOODS_PURCHASE-r3-draft-v1",
+    "contract_type": "货物采购",
+    "rule_set_code": "GOODS_PURCHASE",
+    "template_version": "r3-draft-v1",
+    "role_pairs": [
+      {"code": "PARTY_A", "label": "采购方"},
+      {"code": "PARTY_B", "label": "销售方"}
+    ],
+    "clauses": [
+      {"no": "第一条", "title": "签约主体", "fact_keys": ["party_a", "party_b"], "body": "甲方（采购方）：{party_a}\n乙方（销售方）：{party_b}"},
+      {"no": "第二条", "title": "货物规格数量", "fact_keys": ["goods_specification"], "body": "采购货物的名称、规格与数量：{goods_specification}"},
+      {"no": "第三条", "title": "质量标准", "fact_keys": ["quality_standard"], "body": "质量标准与技术要求：{quality_standard}"},
+      {"no": "第四条", "title": "价款付款", "fact_keys": ["price_payment"], "body": "价款及付款安排：{price_payment}"},
+      {"no": "第五条", "title": "交付时间地点", "fact_keys": ["delivery_place"], "body": "交付时间、地点与运输方式：{delivery_place}"},
+      {"no": "第六条", "title": "验收", "fact_keys": ["acceptance"], "body": "验收标准与期限：{acceptance}"},
+      {"no": "第七条", "title": "质保", "fact_keys": ["warranty"], "body": "质保期限与售后服务：{warranty}"},
+      {"no": "第八条", "title": "包装与风险", "fact_keys": [], "body": "货物的包装应符合运输与储存要求；货物毁损、灭失的风险按双方约定及法律规定划分。"},
+      {"no": "第九条", "title": "违约责任", "fact_keys": [], "body": "一方未按约定履行义务的，应承担相应的违约责任；具体违约金数额由双方另行约定。"},
+      {"no": "第十条", "title": "争议解决", "fact_keys": [], "body": "因本合同引起的争议，双方应友好协商解决；协商不成的，依法向有管辖权的人民法院起诉。"},
+      {"no": "第十一条", "title": "其他约定", "fact_keys": [], "body": "本合同未尽事宜，由双方协商签订补充协议；本草案须经人工核对后方可签署。"}
+    ]
+  },
+  {
+    "template_id": "HOUSING_LEASE-r3-draft-v1",
+    "contract_type": "住宅租赁",
+    "rule_set_code": "HOUSING_LEASE",
+    "template_version": "r3-draft-v1",
+    "role_pairs": [
+      {"code": "PARTY_A", "label": "出租方"},
+      {"code": "PARTY_B", "label": "承租方"}
+    ],
+    "clauses": [
+      {"no": "第一条", "title": "签约主体", "fact_keys": ["party_a", "party_b"], "body": "甲方（出租方）：{party_a}\n乙方（承租方）：{party_b}"},
+      {"no": "第二条", "title": "房屋", "fact_keys": ["premises"], "body": "房屋坐落、面积与交付状况：{premises}"},
+      {"no": "第三条", "title": "租期", "fact_keys": ["lease_term"], "body": "租赁期限：{lease_term}"},
+      {"no": "第四条", "title": "租金押金", "fact_keys": ["rent_deposit"], "body": "租金与押金：{rent_deposit}"},
+      {"no": "第五条", "title": "支付", "fact_keys": ["payment_method"], "body": "租金支付方式与期限：{payment_method}"},
+      {"no": "第六条", "title": "交付", "fact_keys": ["handover"], "body": "房屋交付时间与交接事项：{handover}"},
+      {"no": "第七条", "title": "维修", "fact_keys": ["maintenance"], "body": "房屋及设施维修责任：{maintenance}"},
+      {"no": "第八条", "title": "解除返还", "fact_keys": ["termination_return"], "body": "提前解除条件与退租返还：{termination_return}"},
+      {"no": "第九条", "title": "使用要求", "fact_keys": [], "body": "承租方应按约定用途使用房屋，不得擅自转租或改变房屋结构；居住期间应遵守相关管理规定。"},
+      {"no": "第十条", "title": "违约责任", "fact_keys": [], "body": "一方未按约定履行义务的，应承担相应的违约责任；具体违约金数额由双方另行约定。"},
+      {"no": "第十一条", "title": "争议解决", "fact_keys": [], "body": "因本合同引起的争议，双方应友好协商解决；协商不成的，依法向有管辖权的人民法院起诉。"},
+      {"no": "第十二条", "title": "其他约定", "fact_keys": [], "body": "本合同未尽事宜，由双方协商签订补充协议；本草案须经人工核对后方可签署。"}
+    ]
+  },
+  {
+    "template_id": "LABOR_CONTRACT-r3-draft-v1",
+    "contract_type": "劳动合同",
+    "rule_set_code": "LABOR_CONTRACT",
+    "template_version": "r3-draft-v1",
+    "role_pairs": [
+      {"code": "PARTY_A", "label": "用人单位"},
+      {"code": "PARTY_B", "label": "劳动者"}
+    ],
+    "clauses": [
+      {"no": "第一条", "title": "签约主体", "fact_keys": ["party_a", "party_b"], "body": "甲方（用人单位）：{party_a}\n乙方（劳动者）：{party_b}"},
+      {"no": "第二条", "title": "岗位地点", "fact_keys": ["position_location"], "body": "工作岗位与工作地点：{position_location}"},
+      {"no": "第三条", "title": "合同期限", "fact_keys": ["contract_term"], "body": "合同期限：{contract_term}"},
+      {"no": "第四条", "title": "试用", "fact_keys": ["probation"], "body": "试用期：{probation}"},
+      {"no": "第五条", "title": "报酬支付", "fact_keys": ["compensation"], "body": "劳动报酬及发放时间：{compensation}"},
+      {"no": "第六条", "title": "工时休假", "fact_keys": ["working_hours"], "body": "工时制度与休息休假：{working_hours}"},
+      {"no": "第七条", "title": "社保", "fact_keys": ["social_insurance"], "body": "社会保险与住房公积金：{social_insurance}"},
+      {"no": "第八条", "title": "解除交接", "fact_keys": ["termination_handover"], "body": "解除条件与工作交接：{termination_handover}"},
+      {"no": "第九条", "title": "劳动保护", "fact_keys": [], "body": "用人单位应依法提供劳动保护与劳动条件，保障劳动者合法权益。"},
+      {"no": "第十条", "title": "违约责任", "fact_keys": [], "body": "一方违反本合同约定的，应依法承担相应责任；双方可另行约定违约金事项。"},
+      {"no": "第十一条", "title": "争议解决", "fact_keys": [], "body": "因本合同发生的争议，双方应协商解决；协商不成的，依法申请劳动仲裁或提起诉讼。"},
+      {"no": "第十二条", "title": "其他约定", "fact_keys": [], "body": "本合同未尽事宜，按国家有关规定执行或由双方协商补充；本草案须经人工核对后方可签署。"}
+    ]
+  }
+]

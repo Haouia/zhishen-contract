@@ -1,0 +1,24 @@
+{
+  "verified_at": "2026-10-21T03:11:34.378Z",
+  "result": "PASS",
+  "passed": 9,
+  "steps": [
+    "真实 JVM 快照包含已完成报告和账单、SENT 调用及两个排队请求",
+    "快照后完成及新外发、缺失账号和账单留在独立流水中",
+    "回滚领取意图夹具只保留 CLAIM，不伪造供应商调用或完成报告",
+    "缺失、过期、篡改、分叉或错误候选摘要均保持恢复隔离",
+    "无源连接恢复实际调用与账单，未知用量不归零且未外发领取为零",
+    "恢复后 Worker 不重发，历史报告、历史主体及缺失理由均如实保留",
+    "人工核对与明确重试后才新增一次调用，旧未知预算仍保留",
+    "计数器权限故障保持启动门禁，提升权限续办不会重复累加账本",
+    "一个请求恢复出多次未决调用时，明确核对全部尝试且不退还未知预算"
+  ],
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "schema_version": 19,
+  "real_supplier_calls": 0,
+  "loopback_supplier_calls": 6,
+  "source_connection_port_during_reconcile": 1,
+  "source_supplier_calls_before_restore": 5,
+  "synthetic_rollback_claims": 1,
+  "automatic_supplier_retries": 0
+}

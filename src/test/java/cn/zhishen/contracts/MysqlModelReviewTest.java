@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MysqlModelReviewTest {
     @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
         String url=System.getenv("TEST_DB_URL");
-        if(url==null||!url.matches("jdbc:mysql://(127\\.0\\.0\\.1|localhost):[0-9]+/zhishen_test(?:\\?.*)?"))throw new IllegalStateException("TEST_DB_URL must point to local zhishen_test; refusing to reset any other schema");
+        TestInstanceGuard.assertSafeTestInstance();
         r.add("spring.datasource.url",()->url);
         startModel();r.add("review.endpoint",()->"http://127.0.0.1:"+modelServer.getAddress().getPort()+"/chat/completions");
     }

@@ -1,0 +1,24 @@
+{
+  "verified_at": "2026-10-20T13:48:49.782Z",
+  "result": "PASS",
+  "passed": 10,
+  "steps": [
+    "旧快照含原件、已完成复核、待处理任务和有效授权",
+    "快照后删除合同、撤权和停用，并冻结源进程",
+    "旧快照恢复后保持隔离，原管理员配置也不能启动",
+    "过期安全检查点和错误实例均拒绝重放",
+    "缺失、过期、截断或篡改的独立删除检查点均不能解除隔离",
+    "模型请求缺少调用证据时保持隔离，不猜测历史外发或费用状态",
+    "合同请求已删除但独立用量账本仍存在时也保持隔离",
+    "并发核对仅一次生效，删除重放并作废旧安全状态",
+    "新管理员可读保留记录，旧账户和已删除原件不可访问",
+    "源库连接不可用时，超过命令行长度的千条虚构意图仍可重放"
+  ],
+  "artifact_sha256": "8c7ef55d529b5e7750781b76a0b5120777cec4e24a0f2d39e6224cc51858f895",
+  "schema_version": 18,
+  "external_model_calls": 0,
+  "source_frozen_before_security_export": true,
+  "independent_journal": true,
+  "deletion_sequence": 2,
+  "deleted_contracts_restored": 0
+}

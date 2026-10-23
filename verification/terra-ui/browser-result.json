@@ -1,0 +1,1568 @@
+{
+  "started_at": "2026-10-21T11:55:11.202Z",
+  "base_url": "http://127.0.0.1:8087",
+  "mode": "full-ui",
+  "browser": "Microsoft Edge headless",
+  "viewports": [
+    390,
+    768,
+    1440
+  ],
+  "business_mutations_allowed": false,
+  "results": [
+    {
+      "name": "candidate serves the current workspace UI assets",
+      "status": "passed",
+      "details": {
+        "app.js": "31f9e7adcb4b5c2220adcdadfaef19ef0cd3300afd93d63b7c4e1fcd1e57a200",
+        "style.css": "2d712ba8e0128cc82074fa1229c29da641b1e46f25e0a34f2a52a7c834ca18a4",
+        "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+      }
+    },
+    {
+      "name": "demo login",
+      "status": "passed"
+    },
+    {
+      "name": "demo role navigation",
+      "status": "passed"
+    },
+    {
+      "name": "demo navigation #dashboard 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #my-contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #drafts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #projects 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #tasks 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #templates 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #reports 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #messages 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #settings 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #help 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #dashboard 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #my-contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #drafts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #projects 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #tasks 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #templates 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #reports 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #messages 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #settings 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #help 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #dashboard 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #my-contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #drafts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #projects 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #tasks 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #templates 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #reports 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #messages 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #settings 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo navigation #help 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "demo account menu",
+      "status": "passed"
+    },
+    {
+      "name": "demo mobile navigation",
+      "status": "passed"
+    },
+    {
+      "name": "demo contract search and status filter",
+      "status": "passed",
+      "details": {
+        "matching_contracts": 1,
+        "status": "in_review",
+        "filtered_contracts": 2
+      }
+    },
+    {
+      "name": "dashboard screenshots",
+      "status": "passed"
+    },
+    {
+      "name": "delayed dashboard refresh does not overwrite navigation",
+      "status": "passed",
+      "details": {
+        "delayed_refresh_released_after": "contract-management rendered",
+        "final_page": "合同管理"
+      }
+    },
+    {
+      "name": "demo draft preview without saving",
+      "status": "passed",
+      "details": {
+        "template": "SERVICE_DEMO_V1",
+        "missing_fields": [
+          "交付成果",
+          "费用及币种",
+          "付款安排",
+          "履行期限",
+          "验收方式"
+        ]
+      }
+    },
+    {
+      "name": "demo contract detail report and permission controls",
+      "status": "passed",
+      "details": {
+        "editable": true,
+        "checks": 5,
+        "versions": 1
+      }
+    },
+    {
+      "name": "demo contract member dialog read-only",
+      "status": "passed"
+    },
+    {
+      "name": "demo version history and comparison",
+      "status": "passed",
+      "details": {
+        "compared_versions": 2,
+        "historical_version_available": true
+      }
+    },
+    {
+      "name": "demo existing AI analysis",
+      "status": "not_exercised",
+      "reason": "No accessible successful AI analysis in the selected service; no model call was made."
+    },
+    {
+      "name": "demo AI empty state",
+      "status": "passed",
+      "details": {
+        "assistant_enabled": false
+      }
+    },
+    {
+      "name": "demo business data unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "demo logout",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer login",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer role navigation",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer navigation #dashboard 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #my-contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #drafts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #projects 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #tasks 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #templates 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #reports 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #messages 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #settings 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #help 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #dashboard 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #my-contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #drafts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #projects 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #tasks 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #templates 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #reports 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #messages 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #settings 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #help 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #dashboard 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #my-contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #drafts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #projects 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #tasks 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #templates 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #reports 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #messages 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #settings 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer navigation #help 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "reviewer account menu",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer mobile navigation",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer contract search and status filter",
+      "status": "passed",
+      "details": {
+        "matching_contracts": 1,
+        "status": "in_review",
+        "filtered_contracts": 2
+      }
+    },
+    {
+      "name": "reviewer drafting remains unavailable",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer contract detail report and permission controls",
+      "status": "passed",
+      "details": {
+        "editable": false,
+        "checks": 5,
+        "versions": 1
+      }
+    },
+    {
+      "name": "reviewer version history and comparison",
+      "status": "passed",
+      "details": {
+        "compared_versions": 1,
+        "historical_version_available": false
+      }
+    },
+    {
+      "name": "reviewer existing AI analysis",
+      "status": "not_exercised",
+      "reason": "No accessible successful AI analysis in the selected service; no model call was made."
+    },
+    {
+      "name": "reviewer AI empty state",
+      "status": "passed",
+      "details": {
+        "assistant_enabled": false
+      }
+    },
+    {
+      "name": "reviewer business data unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "reviewer logout",
+      "status": "passed"
+    },
+    {
+      "name": "admin login",
+      "status": "passed"
+    },
+    {
+      "name": "admin role navigation",
+      "status": "passed"
+    },
+    {
+      "name": "admin navigation #dashboard 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #my-contracts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #drafts 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #projects 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #tasks 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #templates 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #reports 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #messages 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #settings 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #help 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #team 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #audit 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #model-status 390px",
+      "status": "passed",
+      "details": {
+        "width": 390,
+        "scroll": 390,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #dashboard 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #my-contracts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #drafts 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #projects 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #tasks 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #templates 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #reports 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #messages 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #settings 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #help 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #team 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #audit 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #model-status 768px",
+      "status": "passed",
+      "details": {
+        "width": 768,
+        "scroll": 768,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #dashboard 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #my-contracts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #drafts 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #projects 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #tasks 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #templates 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #reports 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #messages 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #settings 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #help 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #team 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #audit 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin navigation #model-status 1440px",
+      "status": "passed",
+      "details": {
+        "width": 1440,
+        "scroll": 1440,
+        "overflow": 0,
+        "offenders": []
+      }
+    },
+    {
+      "name": "admin account menu",
+      "status": "passed"
+    },
+    {
+      "name": "admin mobile navigation",
+      "status": "passed"
+    },
+    {
+      "name": "admin contract search and status filter",
+      "status": "passed",
+      "details": {
+        "matching_contracts": 1,
+        "status": "in_review",
+        "filtered_contracts": 2
+      }
+    },
+    {
+      "name": "admin draft preview without saving",
+      "status": "passed",
+      "details": {
+        "template": "SERVICE_DEMO_V1",
+        "missing_fields": [
+          "交付成果",
+          "费用及币种",
+          "付款安排",
+          "履行期限",
+          "验收方式"
+        ]
+      }
+    },
+    {
+      "name": "admin contract detail report and permission controls",
+      "status": "passed",
+      "details": {
+        "editable": true,
+        "checks": 5,
+        "versions": 1
+      }
+    },
+    {
+      "name": "admin contract member dialog read-only",
+      "status": "passed"
+    },
+    {
+      "name": "admin version history and comparison",
+      "status": "passed",
+      "details": {
+        "compared_versions": 2,
+        "historical_version_available": true
+      }
+    },
+    {
+      "name": "admin existing AI analysis",
+      "status": "not_exercised",
+      "reason": "No accessible successful AI analysis in the selected service; no model call was made."
+    },
+    {
+      "name": "admin AI empty state",
+      "status": "passed",
+      "details": {
+        "assistant_enabled": false
+      }
+    },
+    {
+      "name": "admin business data unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "admin logout",
+      "status": "passed"
+    },
+    {
+      "name": "no script or CSP errors",
+      "status": "passed"
+    },
+    {
+      "name": "no external requests, business writes, or model calls",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "blocked_requests": [],
+  "screenshots": [
+    "dashboard-desktop.png",
+    "dashboard-mobile.png",
+    "drafts-desktop.png",
+    "drafts-mobile.png",
+    "report-desktop.png",
+    "report-mobile.png",
+    "compare-desktop.png",
+    "compare-mobile.png"
+  ],
+  "coverage": {
+    "demo": {
+      "navigation": [
+        {
+          "href": "#dashboard",
+          "label": "工作台"
+        },
+        {
+          "href": "#contracts",
+          "label": "合同管理"
+        },
+        {
+          "href": "#my-contracts",
+          "label": "个人合同"
+        },
+        {
+          "href": "#drafts",
+          "label": "合同起草"
+        },
+        {
+          "href": "#projects",
+          "label": "项目空间"
+        },
+        {
+          "href": "#tasks",
+          "label": "人工复核2"
+        },
+        {
+          "href": "#templates",
+          "label": "模板中心"
+        },
+        {
+          "href": "#reports",
+          "label": "报告归档"
+        },
+        {
+          "href": "#messages",
+          "label": "消息中心"
+        },
+        {
+          "href": "#settings",
+          "label": "个人设置"
+        },
+        {
+          "href": "#help",
+          "label": "使用指南"
+        }
+      ],
+      "contract_count": 5,
+      "totals": {
+        "projects": 2,
+        "contracts": 5,
+        "pending": 2,
+        "reviewed": 4
+      },
+      "details": {
+        "inspected": 5,
+        "report_contract": 5,
+        "version_contract": 2,
+        "analysis_contract": null
+      }
+    },
+    "reviewer": {
+      "navigation": [
+        {
+          "href": "#dashboard",
+          "label": "工作台"
+        },
+        {
+          "href": "#contracts",
+          "label": "合同管理"
+        },
+        {
+          "href": "#my-contracts",
+          "label": "个人合同"
+        },
+        {
+          "href": "#drafts",
+          "label": "合同起草"
+        },
+        {
+          "href": "#projects",
+          "label": "项目空间"
+        },
+        {
+          "href": "#tasks",
+          "label": "人工复核2"
+        },
+        {
+          "href": "#templates",
+          "label": "模板中心"
+        },
+        {
+          "href": "#reports",
+          "label": "报告归档"
+        },
+        {
+          "href": "#messages",
+          "label": "消息中心"
+        },
+        {
+          "href": "#settings",
+          "label": "个人设置"
+        },
+        {
+          "href": "#help",
+          "label": "使用指南"
+        }
+      ],
+      "contract_count": 2,
+      "totals": {
+        "projects": 0,
+        "contracts": 2,
+        "pending": 2,
+        "reviewed": 2
+      },
+      "details": {
+        "inspected": 2,
+        "report_contract": 5,
+        "version_contract": 5,
+        "analysis_contract": null
+      }
+    },
+    "admin": {
+      "navigation": [
+        {
+          "href": "#dashboard",
+          "label": "工作台"
+        },
+        {
+          "href": "#contracts",
+          "label": "合同管理"
+        },
+        {
+          "href": "#my-contracts",
+          "label": "个人合同"
+        },
+        {
+          "href": "#drafts",
+          "label": "合同起草"
+        },
+        {
+          "href": "#projects",
+          "label": "项目空间"
+        },
+        {
+          "href": "#tasks",
+          "label": "人工复核2"
+        },
+        {
+          "href": "#templates",
+          "label": "模板中心"
+        },
+        {
+          "href": "#reports",
+          "label": "报告归档"
+        },
+        {
+          "href": "#messages",
+          "label": "消息中心"
+        },
+        {
+          "href": "#settings",
+          "label": "个人设置"
+        },
+        {
+          "href": "#help",
+          "label": "使用指南"
+        },
+        {
+          "href": "#team",
+          "label": "成员管理"
+        },
+        {
+          "href": "#audit",
+          "label": "操作日志"
+        },
+        {
+          "href": "#model-status",
+          "label": "模型运行状态"
+        }
+      ],
+      "contract_count": 5,
+      "totals": {
+        "projects": 2,
+        "contracts": 5,
+        "pending": 2,
+        "reviewed": 4
+      },
+      "details": {
+        "inspected": 5,
+        "report_contract": 5,
+        "version_contract": 2,
+        "analysis_contract": null
+      }
+    }
+  },
+  "asset_sha256": {
+    "app.js": "31f9e7adcb4b5c2220adcdadfaef19ef0cd3300afd93d63b7c4e1fcd1e57a200",
+    "style.css": "2d712ba8e0128cc82074fa1229c29da641b1e46f25e0a34f2a52a7c834ca18a4",
+    "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+  },
+  "finished_at": "2026-10-21T11:55:53.242Z",
+  "passed": 148,
+  "failed": 0,
+  "not_exercised": 3,
+  "result": "PASS_WITH_COVERAGE_GAPS"
+}

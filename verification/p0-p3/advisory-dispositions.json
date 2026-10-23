@@ -1,0 +1,47 @@
+{
+  "reviewed_on": "2026-10-19",
+  "component": "org.springframework:spring-webmvc:6.2.19",
+  "assessment": "not_affected_under_current_application_usage",
+  "independent_release_approval": "pending",
+  "scope": "Current source and the artifact identified by dependency-audit.json; no production deployment approval.",
+  "code_evidence": [
+    "src/main/java/cn/zhishen/contracts/ApiController.java: @RestController with JSON/download responses",
+    "src/main/java/cn/zhishen/contracts/DocxController.java: @RestController with JSON/ResponseEntity responses",
+    "No SseEmitter, ServerSentEvent, FragmentsRendering, XsltView, ModelAndView or ViewResolver usage/configuration found in src/main",
+    "LocalSecurityFilter permits only explicit static resource paths outside /api/"
+  ],
+  "advisories": [
+    {
+      "id": "GHSA-j9f9-w8pj-32f8",
+      "cve": "CVE-2026-47890",
+      "osv_severity": "CRITICAL",
+      "vendor_severity": "LOW",
+      "vendor_source": "https://spring.io/security/cve-2026-47890/",
+      "required_feature": "SSE delivery of view fragments containing attacker-controlled data",
+      "current_usage": "No SSE or view-fragment rendering endpoints",
+      "disposition": "not_affected_under_current_usage"
+    },
+    {
+      "id": "GHSA-pc63-qcmh-9cmg",
+      "cve": "CVE-2026-47884",
+      "osv_severity": "CRITICAL",
+      "vendor_severity": "MEDIUM",
+      "vendor_source": "https://spring.io/security/cve-2026-47884/",
+      "required_feature": "XsltView and wildcard view-rendering mapping with an implicit view name",
+      "current_usage": "No XSLT views or application view resolver configuration",
+      "disposition": "not_affected_under_current_usage"
+    }
+  ],
+  "vendor_fixed_versions": {
+    "6.2.20": "Enterprise Support Only",
+    "7.0.9": "OSS"
+  },
+  "reassessment_triggers": [
+    "Framework/dependency upgrade",
+    "Introduction of SSE, view fragments, XSLT or server-side view rendering",
+    "Route or deployment changes",
+    "New or modified upstream advisory",
+    "Any production release"
+  ],
+  "remaining_gate": "Select a maintained framework/patch strategy, re-scan the final artifact and obtain an independent release assessment. The dependency version remains in the affected range."
+}

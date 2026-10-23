@@ -1,0 +1,9 @@
+{
+  "verified_at": "2026-10-20T10:54:15.653207+00:00",
+  "result": "PASS",
+  "archive": "智审合同-V6.0-Java-P5审批与质量工具候选源码与文档-v2.zip",
+  "private_values_checked": 2,
+  "matches": 0,
+  "public_demo_fixture_included": true,
+  "scope": "Known local database password, any non-public demo password, and synthetic backup key; documented public demo fixture is intentional; not a complete secret detector"
+}

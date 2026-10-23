@@ -12,10 +12,10 @@ import static cn.zhishen.contracts.Values.*;
 @Service
 public class DocxImportService {
     public record Source(byte[] bytes,long versionId) {}
-    private final AuthService auth;private final ContractService contracts;private final DocxParser parser;private final Db db;
+    private final AuthService auth;private final ContractService contracts;private final DocxParser parser;private final Db db;private final PilotSettings pilot;
     private final TransactionTemplate tx;
-    public DocxImportService(AuthService auth,ContractService contracts,DocxParser parser,Db db,PlatformTransactionManager manager) {
-        this.auth=auth;this.contracts=contracts;this.parser=parser;this.db=db;this.tx=new TransactionTemplate(manager);
+    public DocxImportService(AuthService auth,ContractService contracts,DocxParser parser,Db db,PilotSettings pilot,PlatformTransactionManager manager) {
+        this.auth=auth;this.contracts=contracts;this.parser=parser;this.db=db;this.pilot=pilot;this.tx=new TransactionTemplate(manager);
     }
     private String token(HttpServletRequest request) {
         if(request.getCookies()!=null)for(var cookie:request.getCookies())if(cookie.getName().equals("session"))return cookie.getValue();
@@ -26,6 +26,12 @@ public class DocxImportService {
     }
     private void mayCreate(Map<String,Object> user) {
         if("reviewer".equals(user.get("role")))throw new ApiException(403,"复核员不能创建合同");
+    }
+    private void pilotScope(String clientId,String category,String authorizationReference) {
+        if(!pilot.enabled())return;
+        var input=new HashMap<String,Object>();input.put("client_id",clientId);
+        input.put("category",category);input.put("authorization_reference",authorizationReference);
+        pilot.clientId(input);pilot.category(input);pilot.authorizationReference(input);
     }
     private long latest(long contractId) {
         var row=db.one("SELECT id FROM versions WHERE contract_id=? ORDER BY number DESC LIMIT 1",contractId);
@@ -52,9 +58,10 @@ public class DocxImportService {
         db.update("INSERT INTO contract_files(version_id,contract_id,uploader_id,original_name,size_bytes,sha256,content,created_at) VALUES(?,?,?,?,?,?,?,?)",
                 versionId,contractId,uploaderId,parsed.name(),parsed.bytes().length,parsed.sha256(),parsed.bytes(),Db.now());
     }
-    public Map<String,Object> preview(HttpServletRequest request,MultipartFile file,Long contractId) {
+    public Map<String,Object> preview(HttpServletRequest request,MultipartFile file,Long contractId,
+                                      String clientId,String category,String authorizationReference) {
         long base=tx.execute(status->{var u=user(request,true);
-            if(contractId==null){mayCreate(u);return 0L;}
+            if(contractId==null){mayCreate(u);pilotScope(clientId,category,authorizationReference);return 0L;}
             long cid=id(contractId);var c=contracts.access(u,cid,true,true);
             if(Set.of("archived","in_review").contains(c.get("status")))throw new ApiException(409,"复核中或归档合同不能修改");
             return latest(cid);
@@ -64,13 +71,14 @@ public class DocxImportService {
                 "size_bytes",parsed.bytes().length,"base_version_id",base);
     }
     public Map<String,Object> create(HttpServletRequest request,MultipartFile file,String sha,String title,
-                                     String counterparty,String category,Long projectId) {
-        tx.executeWithoutResult(status->mayCreate(user(request,true)));
+                                     String counterparty,String category,String clientId,String authorizationReference,Long projectId) {
+        tx.executeWithoutResult(status->{mayCreate(user(request,true));pilotScope(clientId,category,authorizationReference);});
         var parsed=parse(file);matchPreview(parsed,sha);
         return tx.execute(status->{var u=user(request,true);mayCreate(u);
             var data=new HashMap<String,Object>();data.put("title",title);data.put("counterparty",counterparty);
-            data.put("category",category);data.put("project_id",projectId);data.put("content",parsed.content());
-            var created=contracts.create(u,data);long cid=num(created.get("id"));
+            data.put("category",category);data.put("client_id",clientId);data.put("project_id",projectId);data.put("content",parsed.content());
+            if(authorizationReference!=null)data.put("authorization_reference",authorizationReference);
+            var created=contracts.create(u,data,"docx");long cid=num(created.get("id"));
             save(parsed,cid,latest(cid),num(u.get("id")));return created;
         });
     }

@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-10-21T01:18:58.970346+00:00",
+  "artifact": ".runtime/p4-capacity-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "142e39c03af9932b597b79a73ae71be77b963a2ac2463d5d348f1d2db96f9497",
+  "result": "PASS",
+  "reproduced_candidate_sha256": "8c7ef55d529b5e7750781b76a0b5120777cec4e24a0f2d39e6224cc51858f895",
+  "failure": "Ten independent users submitting first reviews concurrently caused MySQL deadlocks; API returned 409 CONFLICT.",
+  "correction": "Remove the absent-row FOR UPDATE from review_requests lookup; existing contract row lock still serializes submissions for that contract.",
+  "regression_test": "PilotModelApprovalMysqlTest.independentUsersCanQueueConcurrentlyWithoutConflicts",
+  "private_red_log_sha256": "0d37693763682eaf939396f1f9ba0f63c68cac5de29cfadabf7b94065fd02152",
+  "private_green_log_sha256": "a3d14206139d96f8fc26dd97e8901ff0748cffd3a352b56ab0319ff835efd106",
+  "http_retest": "capacity-result.json",
+  "automatic_supplier_retry_added": false,
+  "applied_migrations_modified": false,
+  "harness_corrections": [
+    "Use existing bootstrap/self endpoints",
+    "Send mandatory confirmed version_id"
+  ],
+  "thresholds_relaxed": false
+}

@@ -1,0 +1,65 @@
+{
+  "started_at": "2026-10-21T11:54:19.912Z",
+  "base_url": "http://127.0.0.1:8087",
+  "mode": "refresh-race-only",
+  "browser": "Microsoft Edge headless",
+  "viewports": [
+    390,
+    768,
+    1440
+  ],
+  "business_mutations_allowed": false,
+  "results": [
+    {
+      "name": "candidate serves the current workspace UI assets",
+      "status": "passed",
+      "details": {
+        "app.js": "31f9e7adcb4b5c2220adcdadfaef19ef0cd3300afd93d63b7c4e1fcd1e57a200",
+        "style.css": "2d712ba8e0128cc82074fa1229c29da641b1e46f25e0a34f2a52a7c834ca18a4",
+        "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+      }
+    },
+    {
+      "name": "demo login",
+      "status": "passed"
+    },
+    {
+      "name": "delayed dashboard refresh does not overwrite navigation",
+      "status": "passed",
+      "details": {
+        "delayed_refresh_released_after": "contract-management rendered",
+        "final_page": "合同管理"
+      }
+    },
+    {
+      "name": "demo business data unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "demo logout",
+      "status": "passed"
+    },
+    {
+      "name": "no script or CSP errors",
+      "status": "passed"
+    },
+    {
+      "name": "no external requests, business writes, or model calls",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "blocked_requests": [],
+  "screenshots": [],
+  "coverage": {},
+  "asset_sha256": {
+    "app.js": "31f9e7adcb4b5c2220adcdadfaef19ef0cd3300afd93d63b7c4e1fcd1e57a200",
+    "style.css": "2d712ba8e0128cc82074fa1229c29da641b1e46f25e0a34f2a52a7c834ca18a4",
+    "assistant.js": "67b281c1ec6e22b5f54d26b779f81935478b1bead633918ded61b8a9f376bc88"
+  },
+  "finished_at": "2026-10-21T11:54:23.595Z",
+  "passed": 7,
+  "failed": 0,
+  "not_exercised": 0,
+  "result": "PASS"
+}

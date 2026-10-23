@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-10-21T06:23:27.178099+00:00",
+  "artifact": ".runtime/assistant-integrated-build/target/contract-site-6.0.0.jar",
+  "artifact_sha256": "5e817f21943c6e1047db3b51edbc7573e9c4d8c9398b055e25d4edfbde8bc538",
+  "result": "PASS",
+  "baseline_artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "real_validation_rerun_on_integrated_candidate": false,
+  "real_validation_unchanged_input_dataset_sha256": "1317d8d24b57f9aaaf20b9f4efe4b3bdc7b3d7938a34f5b704131c430d6fd0aa",
+  "unchanged_inputs": [
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ModelRecoveryTool.java",
+      "sha256": "56c9d27421be092300cd93825e96ec511ba439d5c6d215816558973b06d12a55"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/AiAnalysisValidator.java",
+      "sha256": "897e36dbb1eb6e82cb114494b6f70a9e3cc6198a9b13fb3c5191da537a679a0c"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewOutputValidator.java",
+      "sha256": "e40b85c453c91c40738adf2ab7e44ccfc866bc3729a65b3eeef5c1304fa2e30b"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/HttpLlmReviewProvider.java",
+      "sha256": "234b4c0f842d112e83177d5bc7a2ba5208d73da38d6e7dda06b6bd0b062172e7"
+    },
+    {
+      "path": "src/main/java/cn/zhishen/contracts/ReviewPromptFactory.java",
+      "sha256": "31cdd2934b59e29d2b3763fad53edc5d982449318bb5fd25f1833c6531347295"
+    },
+    {
+      "path": "src/main/resources/prompts/contract-assistant-system-v1.txt",
+      "sha256": "8c00029f238e06fb523f74c74029d0cf16fd1587989641a263ab266f5d5d0068"
+    },
+    {
+      "path": "src/main/resources/db/migration/V19__contract_ai_assistant.sql",
+      "sha256": "0c3e5482b17f40c2c5c15781f36117bb36ca62f003d5587f5673f27abb2a7471"
+    }
+  ],
+  "scope": "Baseline live results remain baseline evidence; integrated fee control and UI changes are verified by local tests"
+}

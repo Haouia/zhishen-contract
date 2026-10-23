@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-19",
+  "scope": "Local end-to-end regression with fictional data on zhishen_test",
+  "database": "127.0.0.1:13316/zhishen_test",
+  "real_client_data_used": false,
+  "external_model_calls": 0,
+  "backend": {"tests": 147, "failures": 0, "errors": 0, "skipped": 0},
+  "browser": {
+    "total_passed": 72,
+    "suites": [
+      {"name": "frontend", "passed": 37, "evidence": "phase7-frontend-fixed/browser-tests.json"},
+      {"name": "catalog", "passed": 14, "evidence": "phase7-catalog/browser-tests.json"},
+      {"name": "docx", "passed": 4, "evidence": "phase7-docx/browser-tests.json"},
+      {"name": "costs", "passed": 4, "evidence": "phase7-costs/browser-tests.json"},
+      {"name": "local_fake_model", "passed": 13, "evidence": "phase7-local-model/model-browser-tests.json"}
+    ],
+    "javascript_or_csp_errors": 0
+  },
+  "python_unit_tests": {"tests": 14, "failures": 0},
+  "bug_fixed": "Draft confirmation checkbox used an inline style blocked by the existing Content Security Policy; the inline style was removed.",
+  "initial_failure_evidence": "phase7-frontend/browser-tests.json",
+  "limits": ["No real client contracts or external model calls", "No production deployment or legal-quality acceptance"]
+}

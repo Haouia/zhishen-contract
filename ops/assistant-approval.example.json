@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "environment": "synthetic-live",
+  "state": "DRAFT",
+  "approval_reference": "TODO-APPROVAL-REFERENCE",
+  "client_id": "client-a",
+  "contract_category": "技术服务",
+  "provider": "deepseek",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "prompt_version": "contract-assistant-v1",
+  "policy_version": "v4.0",
+  "approved_by": "TODO-OPERATOR-REFERENCE",
+  "approved_at": "TODO-UTC-INSTANT",
+  "expires_at": "TODO-UTC-INSTANT",
+  "supplier_terms_reference": "TODO-SYNTHETIC-TERMS-REFERENCE",
+  "data_authorization_reference": "TODO-FICTIONAL-DATA-REFERENCE",
+  "quality_acceptance_reference": "TODO-DEVELOPMENT-REFERENCE",
+  "cost_approval_reference": "TODO-BUDGET-REFERENCE"
+}

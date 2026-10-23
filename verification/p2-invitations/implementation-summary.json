@@ -1,0 +1,25 @@
+{
+  "recorded_at": "2026-10-20T09:49:51.679417+00:00",
+  "artifact_sha256": "1e616e38d0596136833b963dfd1c4e45859d2da680b8e226640f92329ce14fc2",
+  "flyway_version": 14,
+  "backend_tests": 186,
+  "https_tests": 10,
+  "pilot_browser_tests": 7,
+  "recovery_tests": 8,
+  "external_model_calls": 0,
+  "dependency_tree_provenance": {
+    "source": "verification/p4-ops/dependency-tree.json",
+    "unchanged_pom_verified": true,
+    "current_packaged_jars_audited": true
+  },
+  "evidence_sha256": {
+    "backend-tests.json": "7535b9bdc718550e0d4ce12c0dbec8696c76c36a50586f1f98f820719aad2622",
+    "https-proxy-result.json": "e9be7e78003bc1cb10a3ba2bcdba7e9f2d7ed689a35fcd9da6044667dd36937d",
+    "quarantine-result.json": "2d53ac4b75b9c79d64d6eccaba8657e80ed321e106ad006b471810578ba9c033",
+    "pilot-browser/result.json": "a5805a35a47049097c1bcea26d431d60dd56d5e26eea1329fd243ffb3bf96739",
+    "dependency-audit.json": "2af44eca22f67847640e15c520eb59ce44572ee45ec5d36c40dec3cca53a18d2"
+  },
+  "release_decision": "NO_GO",
+  "remaining_work": "docs/20-上线前执行总账.md",
+  "result": "PASS"
+}

@@ -1,0 +1,75 @@
+{
+  "batch_id": "AI-ASSISTANT-DEV-001",
+  "artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "environment": "synthetic-live",
+  "limit_cny": 30,
+  "max_calls": 15,
+  "pricing": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "input_price_per_million": "2",
+  "output_price_per_million": "8",
+  "policy_sha256": "039f8060c88fdf537a8436ca6aa77c8d3681e040996d5dfab6edb545d7634dd2",
+  "bill_reconciliation": "NOT_PROVIDED",
+  "actual_amount": null,
+  "ledger": [
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 18,
+      "actual_amount": null,
+      "reserved_amount": "0.10944000",
+      "estimated_amount": "0.00916800"
+    },
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 19,
+      "actual_amount": null,
+      "reserved_amount": "0.10944000",
+      "estimated_amount": "0.01118400"
+    },
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 20,
+      "actual_amount": null,
+      "reserved_amount": "0.10944000",
+      "estimated_amount": "0.00882400"
+    },
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 21,
+      "actual_amount": null,
+      "reserved_amount": "0.10944000",
+      "estimated_amount": "0.00860000"
+    },
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 22,
+      "actual_amount": null,
+      "reserved_amount": "0.10925600",
+      "estimated_amount": "0.01088000"
+    },
+    {
+      "status": "ESTIMATED",
+      "attempt_id": 23,
+      "actual_amount": null,
+      "reserved_amount": "0.10942400",
+      "estimated_amount": "0.01127000"
+    },
+    {
+      "status": "UNRESOLVED",
+      "attempt_id": 24,
+      "actual_amount": null,
+      "reserved_amount": "0.11028800",
+      "estimated_amount": null
+    }
+  ],
+  "reserved_lifetime_cny": 0.7667279999999999,
+  "estimated_total_cny": 0.05992600000000001,
+  "unresolved": 1,
+  "claim_count": 7,
+  "dispatch_count": 7,
+  "journal_sha256": "1bbc33737ccee3465078d8bd29851b352c81c76987c90afc50d90d528ff6e22e",
+  "result": "STOPPED",
+  "stop_reason": "Uncertain call or unquantified usage: retained reservation; no further calls sent",
+  "finished_at": "2026-10-21T03:17:38.711Z",
+  "database_preserved": true,
+  "automatic_supplier_retries": 0
+}

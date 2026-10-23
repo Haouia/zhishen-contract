@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-10-21T06:23:27.821281+00:00",
+  "state": "INTEGRATED_LOCAL_ACCEPTANCE_PASSED",
+  "artifact": "target/contract-site-6.0.0.jar",
+  "artifact_sha256": "5e817f21943c6e1047db3b51edbc7573e9c4d8c9398b055e25d4edfbde8bc538",
+  "schema_version": 19,
+  "build_inputs": 100,
+  "backend_tests": 278,
+  "browser_and_https_checks": 29,
+  "assistant_recovery_checks": 5,
+  "offline_python_tests": 20,
+  "runtime_libraries": 49,
+  "scopes": {
+    "browser-result.json": 6,
+    "pilot-browser/result.json": 8,
+    "ai-browser-result.json": 5,
+    "https-proxy-result.json": 10,
+    "assistant-recovery-result.json": 5
+  },
+  "real_validation_artifact_sha256": "60c04e88ecc836e631cb9df40fa479352919a64d3cdd56c5180e99381cdadaea",
+  "real_calls": 7,
+  "real_successful_validations": 6,
+  "real_invalid_outputs": 1,
+  "unresolved_bills": 1,
+  "unattempted_runs": 8,
+  "deployed": false,
+  "commercial_gate": "NO_GO",
+  "source_archive": "智审合同-V6.0-Java-AI助手首版候选源码与文档-v1.zip",
+  "source_archive_receipts": [
+    "package-verification.json",
+    "private-values-scan.json"
+  ],
+  "remaining": [
+    "Reconcile original unresolved supplier bill before further real calls",
+    "Complete remaining eight calls within original lifetime campaign",
+    "Independent commercial evaluation and release gates"
+  ]
+}

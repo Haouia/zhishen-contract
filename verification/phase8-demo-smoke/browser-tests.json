@@ -1,0 +1,156 @@
+{
+  "date": "2026-10-19T03:23:14.059Z",
+  "browser": "Microsoft Edge headless",
+  "passed": 37,
+  "results": [
+    {
+      "name": "登录页正常显示",
+      "status": "passed"
+    },
+    {
+      "name": "负责人登录与动态工作台",
+      "status": "passed"
+    },
+    {
+      "name": "合同搜索与状态筛选",
+      "status": "passed"
+    },
+    {
+      "name": "全局搜索",
+      "status": "passed"
+    },
+    {
+      "name": "创建项目空间",
+      "status": "passed"
+    },
+    {
+      "name": "项目编辑与空项目删除",
+      "status": "passed"
+    },
+    {
+      "name": "模板收藏持久化",
+      "status": "passed"
+    },
+    {
+      "name": "使用模板创建合同",
+      "status": "passed"
+    },
+    {
+      "name": "编辑合同资料且保留正文",
+      "status": "passed"
+    },
+    {
+      "name": "生成五项模拟报告与原文定位",
+      "status": "passed"
+    },
+    {
+      "name": "报告导出 Markdown",
+      "status": "passed"
+    },
+    {
+      "name": "评论文本转义不执行 HTML",
+      "status": "passed"
+    },
+    {
+      "name": "创建新版本与历史报告保留",
+      "status": "passed"
+    },
+    {
+      "name": "版本对比显示新增与删除",
+      "status": "passed"
+    },
+    {
+      "name": "提交人工复核并锁定版本",
+      "status": "passed"
+    },
+    {
+      "name": "复核员只能看到分配合同",
+      "status": "passed"
+    },
+    {
+      "name": "复核员处理任务并通知提交人",
+      "status": "passed"
+    },
+    {
+      "name": "合同详情展示复核记录且说明按文本呈现",
+      "status": "passed"
+    },
+    {
+      "name": "新版本提交第二条复核任务",
+      "status": "passed"
+    },
+    {
+      "name": "负责人转派后旧负责人立即失去临时权限",
+      "status": "passed"
+    },
+    {
+      "name": "取消任务恢复状态并安全展示事件历史",
+      "status": "passed"
+    },
+    {
+      "name": "复核结束收回临时权限且隐藏历史任务",
+      "status": "passed"
+    },
+    {
+      "name": "批量授权拒绝大小写重复并可带有效期恢复提交",
+      "status": "passed"
+    },
+    {
+      "name": "显式成员查看报告评论但不显示管理操作",
+      "status": "passed"
+    },
+    {
+      "name": "撤权后旧页面请求失败并清除缓存正文",
+      "status": "passed"
+    },
+    {
+      "name": "撤权过滤合同报告任务通知且可重新授权",
+      "status": "passed"
+    },
+    {
+      "name": "消息通知与已读状态",
+      "status": "passed"
+    },
+    {
+      "name": "个人资料修改并保存",
+      "status": "passed"
+    },
+    {
+      "name": "管理员创建启用成员",
+      "status": "passed"
+    },
+    {
+      "name": "成员停用后授权记录明确显示账号停用",
+      "status": "passed"
+    },
+    {
+      "name": "管理员操作日志",
+      "status": "passed"
+    },
+    {
+      "name": "未知样例不生成假报告且可保存",
+      "status": "passed"
+    },
+    {
+      "name": "删除合同后列表不可读取",
+      "status": "passed"
+    },
+    {
+      "name": "复核员不能起草合同",
+      "status": "passed"
+    },
+    {
+      "name": "字段起草、缺项提醒、编辑确认与版本保存",
+      "status": "passed"
+    },
+    {
+      "name": "手机 390px 布局与菜单",
+      "status": "passed"
+    },
+    {
+      "name": "浏览器无脚本异常或 CSP 拒绝",
+      "status": "passed"
+    }
+  ],
+  "errors": []
+}

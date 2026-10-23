@@ -1,0 +1,9 @@
+{
+  "verified_at": "2026-10-21T06:28:39.319408+00:00",
+  "result": "PASS",
+  "archive": "智审合同-V6.0-Java-AI助手首版候选源码与文档-v1.zip",
+  "private_values_checked": 4,
+  "matches": 0,
+  "public_demo_fixture_included": true,
+  "scope": "Known source and isolated-test database passwords, any non-public demo password, synthetic backup key and configured model API key; documented public demo fixture is intentional; not a complete secret detector"
+}

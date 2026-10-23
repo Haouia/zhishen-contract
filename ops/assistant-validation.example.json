@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "batch_id": "AI-ASSISTANT-DEV-001",
+  "state": "approved",
+  "environment": "synthetic-live",
+  "limit_cny": "30",
+  "max_calls": 15,
+  "input_price_per_million": "2",
+  "output_price_per_million": "8",
+  "pricing_reference": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "allowed_input_hashes": ["TODO-REPLACE-WITH-SHA256-OF-APPROVED-FICTIONAL-NORMALIZED-TEXT"]
+}
