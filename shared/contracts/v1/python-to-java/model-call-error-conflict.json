@@ -1,0 +1,8 @@
+{
+  "code": "CALL_CONFLICT",
+  "message": "同步骤号但请求指纹不一致，拒绝复用",
+  "details": {
+    "runId": "<UUID>",
+    "stepNo": 0
+  }
+}

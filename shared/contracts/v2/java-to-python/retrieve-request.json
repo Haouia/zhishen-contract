@@ -1,0 +1,7 @@
+{
+  "query": "付款条件",
+  "scope": "kb",
+  "kbVersionLabel": "kb-v1",
+  "contractVersionIds": [],
+  "topK": 5
+}

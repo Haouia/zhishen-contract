@@ -1,0 +1,5 @@
+{
+  "code": "VALIDATION_ERROR",
+  "message": "referenceId 应为 snapshotId:chunkId：bad-ref",
+  "details": {}
+}

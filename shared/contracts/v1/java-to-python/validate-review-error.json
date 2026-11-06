@@ -1,0 +1,5 @@
+{
+  "code": "VALIDATION_ERROR",
+  "message": "五项检查必须各出现一次",
+  "details": {}
+}

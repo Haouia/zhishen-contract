@@ -1,0 +1,30 @@
+{
+  "file": "dev-07.docx",
+  "title": "多问题",
+  "scenario": "付款、交付、验收、IP、责任多项问题叠加",
+  "party": "示例科技有限公司",
+  "sha256": "e8b5d87cfb3f4561285b4cd9cb33bfcb62d3b599d69b3a36798e79ba198cdbf8",
+  "block_count": 6,
+  "known_issues": [
+    {
+      "rule_id": "PAYMENT",
+      "note": "单方满意、无期限"
+    },
+    {
+      "rule_id": "DELIVERY",
+      "note": "交付范围缺失"
+    },
+    {
+      "rule_id": "ACCEPTANCE",
+      "note": "单方主观验收"
+    },
+    {
+      "rule_id": "IP",
+      "note": "既有技术一并转让"
+    },
+    {
+      "rule_id": "LIABILITY",
+      "note": "无限赔偿"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "file": "dev-05.docx",
+  "title": "IP 边界",
+  "scenario": "未付款即转移成果，且既有技术一并无条件转让",
+  "party": "示例科技有限公司",
+  "sha256": "0abdbd4af695b4c739c328ad1524bf198d2875c71033826dacfa6f57d11d95a9",
+  "block_count": 7,
+  "known_issues": [
+    {
+      "rule_id": "IP",
+      "note": "既有技术一并无条件转让"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "code": "VALIDATION_ERROR",
+  "message": "scope 仅支持 kb / contract",
+  "details": {}
+}

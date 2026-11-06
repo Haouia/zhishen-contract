@@ -1,0 +1,14 @@
+{
+  "file": "dev-08.docx",
+  "title": "超长段落",
+  "scenario": "全部条款挤在一个超长段落中",
+  "party": "示例科技有限公司",
+  "sha256": "9429341a99fcfd5b91d3a6fb0447794a88df27782d0f53fea693abc8ae314aff",
+  "block_count": 1,
+  "known_issues": [
+    {
+      "rule_id": "ACCEPTANCE",
+      "note": "验收期限不明确"
+    }
+  ]
+}

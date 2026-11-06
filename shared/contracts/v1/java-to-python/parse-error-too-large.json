@@ -1,0 +1,5 @@
+{
+  "code": "FILE_TOO_LARGE",
+  "message": "文件为空或超过 10 MiB",
+  "details": {}
+}

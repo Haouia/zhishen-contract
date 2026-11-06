@@ -1,0 +1,76 @@
+"""审查工具元数据（工具执行经 Java 网关）。
+
+本模块只保留工具定义（TOOL_SPECS / DESCRIPTIONS / ARGUMENTS / RULES），供 Agent 把工具清单
+传给 Java 的 ``/internal/gateway/model/call``。工具的实际执行（read/search/rules/submit_review）
+在 Java 网关 ``/internal/gateway/tools/execute`` 完成（授权 + 计数上限 + 数据访问 + 审计），
+Python 侧经 ``gateway_client.tool_execute`` 发起，不本地直连数据。
+"""
+
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+
+from .schema import Answer, Review, RuleId, Strict
+
+RULES = json.loads(Path(__file__).with_name("rules.json").read_text(encoding="utf-8"))
+
+
+class ReadArgs(Strict):
+    block_ids: list[str] = Field(min_length=1, max_length=1000)
+
+
+class SearchArgs(Strict):
+    query: str = Field(min_length=1, max_length=100)
+
+
+class RuleArgs(Strict):
+    rule_ids: list[RuleId] = Field(min_length=1, max_length=5)
+
+
+class RetrieveArgs(Strict):
+    query: str = Field(min_length=1, max_length=100)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+class ReadReferenceArgs(Strict):
+    reference_id: str = Field(min_length=1)
+    scope: Literal["kb", "contract"] = "kb"
+
+
+ARGUMENTS = {
+    "read_contract_blocks": ReadArgs,
+    "search_contract": SearchArgs,
+    "get_review_rules": RuleArgs,
+    "submit_review": Review,
+    "retrieve_knowledge": RetrieveArgs,
+    "search_contract_history": RetrieveArgs,
+    "read_reference": ReadReferenceArgs,
+    "submit_answer": Answer,
+}
+DESCRIPTIONS = {
+    "read_contract_blocks": "读取完整原文段落。输入段落 ID；缺失或无问题判定前必须读取全文。",
+    "search_contract": "在当前合同内按字面关键词检索，返回完整段落及来源；无匹配不代表全文缺失。",
+    "get_review_rules": "读取固定的技术服务方商业风险清单，不是法律依据。",
+    "submit_review": "提交五项审查与修改候选。程序验证结构、引用、全文覆盖和原文摘要。",
+    "retrieve_knowledge": "检索已发布参考资料（知识库固定版本），返回命中条文及定位。",
+    "search_contract_history": "只检索用户选定的历史合同版本，返回命中段落及定位。",
+    "read_reference": "读取检索命中对应的完整条文、资料原文或相邻段落并保留定位。",
+    "submit_answer": "提交带引用的问答结果并校验结构、业务状态和引用。ANSWERED 至少一条引用；"
+                     "INSUFFICIENT/NEEDS_INFO 保存说明；FAILED 保存失败原因。",
+}
+
+# 按任务类型分授权子集（阶段⑤补查 4 工具不进入任何子集，由 Java 网关整体禁用）。
+REVIEW_TOOL_NAMES = ["read_contract_blocks", "search_contract", "get_review_rules",
+                     "submit_review", "retrieve_knowledge", "read_reference"]
+QUESTION_TOOL_NAMES = ["read_contract_blocks", "search_contract", "retrieve_knowledge",
+                       "search_contract_history", "read_reference", "submit_answer"]
+
+
+def tool_specs(names: list[str]) -> list[dict]:
+    return [{"type": "function", "function": {"name": name, "description": DESCRIPTIONS[name],
+             "parameters": ARGUMENTS[name].model_json_schema()}} for name in names]
+
+
+TOOL_SPECS = tool_specs(REVIEW_TOOL_NAMES)

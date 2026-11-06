@@ -1,0 +1,15 @@
+{
+  "answer": {
+    "business_status": "ANSWERED",
+    "answer_text": "付款条件存在风险：合同约定付款以甲方单方满意为条件，且甲方收到上游回款后才向乙方付款，付款期限不明确，乙方存在长期无法回款的风险。",
+    "insufficient_reason": null,
+    "needed_info": null,
+    "failure_reason": null,
+    "citations": [
+      {
+        "doc_id": "snap-labor:0001",
+        "quote": "甲方收到上游客户回款后 30 日内，经甲方验收满意后向乙方支付合同价款。"
+      }
+    ]
+  }
+}

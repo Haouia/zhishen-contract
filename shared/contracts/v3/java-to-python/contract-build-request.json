@@ -1,0 +1,19 @@
+{
+  "versionId": "v-demo-0001",
+  "blocks": [
+    {
+      "docId": "v-demo-0001:p0001",
+      "text": "乙方完成交付并经甲方验收合格后，甲方向乙方支付合同价款。",
+      "versionId": "v-demo-0001",
+      "blockId": "p0001",
+      "seqNo": 1
+    },
+    {
+      "docId": "v-demo-0001:p0002",
+      "text": "交付范围以附件一工作说明书为准。",
+      "versionId": "v-demo-0001",
+      "blockId": "p0002",
+      "seqNo": 2
+    }
+  ]
+}

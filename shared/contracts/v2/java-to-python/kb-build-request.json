@@ -1,0 +1,9 @@
+{
+  "kbVersionId": "00000000-0000-0000-0000-000000000001",
+  "versionLabel": "kb-v1",
+  "embeddingModel": "BAAI/bge-small-zh-v1.5",
+  "embeddingModelVersion": "bge-small-zh-v1.5",
+  "chunks": [
+    {"docId": "00000000-0000-0000-0000-000000000002:c0001", "text": "第一条 为了完善劳动合同制度。", "sourceType": "LAW", "sourceId": "00000000-0000-0000-0000-000000000002", "chunkId": "c0001", "articleNo": "第一条", "charStart": 0, "charEnd": 14}
+  ]
+}

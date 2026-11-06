@@ -1,0 +1,18 @@
+{
+  "message": {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+          "name": "get_review_rules",
+          "arguments": "{\"rule_ids\":[\"PAYMENT\"]}"
+        }
+      }
+    ]
+  },
+  "usage": {},
+  "model": "offline-script-not-ai"
+}

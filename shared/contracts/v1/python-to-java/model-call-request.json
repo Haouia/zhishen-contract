@@ -1,0 +1,22 @@
+{
+  "runId": "<UUID>",
+  "stepNo": 1,
+  "messages": [
+    {
+      "role": "user",
+      "content": "…"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_review_rules",
+        "description": "…",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

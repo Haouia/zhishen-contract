@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: contract-review-backend
+  # 本地默认 dev；部署时必须显式指定 profile 并提供密钥（见 InternalTokenStartupGuard）
+  profiles:
+    default: dev
+  datasource:
+    # 生产/部署环境必须显式提供 MYSQL_ROOT_PASSWORD；dev profile 提供本地默认值
+    url: jdbc:mysql://127.0.0.1:${MYSQL_PORT:3307}/contract_review?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${DB_USER:root}
+    password: ${MYSQL_ROOT_PASSWORD:}
+  flyway:
+    enabled: true
+    # SQL/ 为唯一权威源；backend/ 与 SQL/ 平级，故相对路径向上两级
+    locations: filesystem:../SQL/migrations
+    # dev-db-up.sh 已用脚本手动执行 V1~V4（无 flyway 历史表），故基线跳过既有迁移。
+    # 风险：若目标库存在业务表但无 flyway_schema_history，会跳过 V1~V4；
+    # scripts/dev-up.sh 在启动前检查 agent_run 表，空库先走 dev-db-up.sh 迁移。
+    baseline-on-migrate: true
+    baseline-version: "4"
+
+server:
+  port: 8080
+  address: 127.0.0.1
+
+# Java → Python 内部服务（FastAPI，127.0.0.1:8100）
+python-service:
+  base-url: ${PYTHON_SERVICE_URL:http://127.0.0.1:8100}
+  # 无默认值：dev profile 提供开发令牌，其他环境必须显式配置（启动守卫强制）
+  internal-token: ${INTERNAL_TOKEN:}
+
+# Java → 法律 MCP 模拟服务（阶段⑤ T5.2，127.0.0.1:8200；未启动时降级不阻塞本地问答）
+app:
+  mcp:
+    enabled: ${MCP_ENABLED:true}
+    base-url: ${MCP_BASE_URL:http://127.0.0.1:8200}
+    endpoint: ${MCP_ENDPOINT:/mcp}
+    token: ${MCP_TOKEN:}
+    request-timeout: ${MCP_REQUEST_TIMEOUT:5s}
+    # 远端工具清单缓存 TTL：过期后在同步块内刷新，避免永久缓存导致的字段漂移
+    tools-cache-ttl: ${MCP_TOOLS_CACHE_TTL:5m}
+    # 白名单：仅放行这两个远端工具，远端新增工具不自动开放
+    allowed-tools: ${MCP_ALLOWED_TOOLS:search_legal_references,get_legal_reference}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.contractreview: INFO

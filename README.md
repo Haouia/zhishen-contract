@@ -1,0 +1,64 @@
+# 智审合同 · 项目根目录
+
+合同审查与知识问答系统（求职展示用途）。本仓库为**后端实施**主目录，前端为 `UI/` 静态原型（本次后端计划不实现 Streamlit）。
+
+- 需求与计划：`需求pro/`（需求规格说明书、后端实施展开计划 V1.0、后续实施计划 V1.0、功能模块）
+- 数据库设计：`SQL/`（MySQL 8.0.26 + Flyway 迁移 + 一致性巡检）
+- 既有 Python Agent 原型：`contract-review-agent/`（只加测试，阶段②复制改造复用）
+
+## 目录布局（目标态，阶段②定型）
+
+```
+project-01/
+├── SQL/ 需求pro/  UI/  contract-review-agent/   [既有·只读参照]
+├── backend/            [新建] Java Spring Boot 服务（Maven）
+├── python-service/     [新建] FastAPI + LangGraph + LangChain 内部服务（uv）
+├── shared/contracts/   [新建] 接口契约 JSON Schema + 双向样例（F1–F4）
+├── datasets/           [新建] 开发样本（8 合同 / 30 题）
+├── eval/               [新建] 检索调参与评测脚本
+├── docs/  scripts/     [新建] 文档与脚本
+├── data/               [运行时·gitignore] Chroma / 检查点 / 导出临时
+└── docker-compose.yml  [新建] MySQL 8.0.26 + Redis 7（仅本机）
+```
+
+## 阶段状态表
+
+| 阶段 | 名称 | 状态 | 说明 |
+|---|---|---|---|
+| ① | 基础核查与规则 | ✅ 完成 | 治理骨架 / SQL 复验巡检 PASS / 64 测试全绿 / 规则冻结 SHA-256 一致 / 8 样本 + dev-01 报告通过校验 |
+| ② | 服务与持久化 | 🟡 大量实现·P0 未闭环 | 双服务骨架 + 契约 v1/v2/v3（compat_check 通过）+ 状态机/执行槽；排队饿死(P0-2)等阻断待修 |
+| ③ | 本地 RAG | 🟡 大量实现·P0 未闭环 | 检索/缓存/索引已实现；384/64 长段切分未接入(P0-5) |
+| ④ | Agent 工作台 | 🟡 大量实现·P0 未闭环 | 12 工具 + 审查/问答流程已实现；无候选(P0-3)、范围越权(P0-4)、导出(P0-7)待修 |
+| ⑤ | 法律 MCP 与更新 | 🟡 大量实现·P0 未闭环 | 模拟 MCP 已实现；来源监测缺失、问答 MCP 补查不可达(P0-8) |
+| ⑥ | 真实接入与评测 | ⬜ 未启动 | P1-C 条件执行，有门禁（docs/phase6-gate.md） |
+| ⑦ | 求职交付 | ⬜ 未开始 | 部署/演示/验收矩阵/证据文档待补 |
+
+> 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①已完成；阶段②～⑤已实现大量代码但存在 P0 阻断缺陷（P0-1～P0-10），P0 验收未闭环；里程碑 M0～M5 排期与逐项修复见该文档。
+
+## 快速开始（阶段①）
+
+```bash
+# 1. 准备环境变量（可选，默认值即可启动）
+cp .env.example .env
+
+# 2. 启动 MySQL 8.0.26 并执行迁移 + 巡检
+bash scripts/dev-db-up.sh
+
+# 3. 重置开发库（危险，仅本机）
+bash scripts/dev-db-reset.sh
+
+# 4. 旧项目测试（阶段① T1.3 补齐后）
+cd contract-review-agent && uv run pytest -q
+```
+
+## 服务启动（阶段②）
+
+```bash
+# Python 内部服务（FastAPI，127.0.0.1:8100）
+cd python-service && uv sync && uv run uvicorn contract_service.api.main:app --host 127.0.0.1 --port 8100
+
+# Java 后端（Spring Boot，127.0.0.1:8080）
+cd backend && mvn spring-boot:run
+```
+
+> 环境偏差：本机 3306 端口被 MySQL80 系统服务占用，`docker-compose.yml` 将 MySQL 映射到宿主 **3307**（容器内仍 3306）。干净环境若 3306 空闲可改回。

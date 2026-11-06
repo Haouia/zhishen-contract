@@ -1,0 +1,14 @@
+{
+  "hits": [
+    {
+      "docId": "snap-labor:0001",
+      "score": 0.92,
+      "sourceType": "LAW",
+      "sourceId": "src-demo-0001",
+      "title": "中华人民共和国劳动合同法（节选）",
+      "chunkId": "0001",
+      "articleNo": "第十条",
+      "text": "第十条 建立劳动关系，应当订立书面劳动合同。"
+    }
+  ]
+}

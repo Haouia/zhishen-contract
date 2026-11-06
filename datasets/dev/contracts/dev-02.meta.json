@@ -1,0 +1,14 @@
+{
+  "file": "dev-02.docx",
+  "title": "付款风险",
+  "scenario": "付款条件由甲方单方满意决定、无明确期限",
+  "party": "示例科技有限公司",
+  "sha256": "1cdebed64259c003e91975ca3d82adcdc446d427f5f0ef5efc91c26d6d61409f",
+  "block_count": 7,
+  "known_issues": [
+    {
+      "rule_id": "PAYMENT",
+      "note": "单方满意、无明确付款期限"
+    }
+  ]
+}

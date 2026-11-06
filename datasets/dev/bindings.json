@@ -1,0 +1,8 @@
+{
+  "dev-01": {
+    "contract_file": "datasets/dev/contracts/dev-01.docx",
+    "content_sha256": "8e425ad8a6fcb1170b7342fe001e88fd2b3724090b942b8a241faf07eaf288ad",
+    "report_file": "datasets/dev/offline-reports/dev-01-report.json",
+    "note": "离线演示样本：创建 OFFLINE 审查任务时合同版本 content_sha256 必须命中本绑定"
+  }
+}

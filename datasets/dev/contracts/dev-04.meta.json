@@ -1,0 +1,14 @@
+{
+  "file": "dev-04.docx",
+  "title": "验收矛盾",
+  "scenario": "验收标准前后矛盾，一段主观、一段客观",
+  "party": "示例科技有限公司",
+  "sha256": "3be196ec9b12274ed5932992dda39027814868fcf4a25098e370513b0598f541",
+  "block_count": 8,
+  "known_issues": [
+    {
+      "rule_id": "ACCEPTANCE",
+      "note": "验收标准前后矛盾"
+    }
+  ]
+}

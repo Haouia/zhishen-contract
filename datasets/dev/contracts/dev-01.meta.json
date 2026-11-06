@@ -1,0 +1,14 @@
+{
+  "file": "dev-01.docx",
+  "title": "正常合同",
+  "scenario": "条款相对完整的正常技术服务合同，仅付款缺逾期责任",
+  "party": "示例科技有限公司",
+  "sha256": "8e425ad8a6fcb1170b7342fe001e88fd2b3724090b942b8a241faf07eaf288ad",
+  "block_count": 9,
+  "known_issues": [
+    {
+      "rule_id": "PAYMENT",
+      "note": "缺少逾期付款责任"
+    }
+  ]
+}

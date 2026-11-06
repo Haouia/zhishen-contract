@@ -1,0 +1,14 @@
+{
+  "file": "dev-06.docx",
+  "title": "责任无限",
+  "scenario": "乙方承担无限连带赔偿责任",
+  "party": "示例科技有限公司",
+  "sha256": "91c2afe3c2f6c4ec52aca5ce847d131f5330b89e84ade0baa76e8e7f80cab9cf",
+  "block_count": 7,
+  "known_issues": [
+    {
+      "rule_id": "LIABILITY",
+      "note": "无限连带赔偿责任"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "runId": "run-question-0001",
+  "runType": "QUESTION",
+  "contractVersionId": null,
+  "knowledgeBaseVersionId": "kbv-demo-0001",
+  "ruleVersionId": null,
+  "modelId": "offline-dummy",
+  "queryDate": "2026-11-05",
+  "allowedTools": [
+    "read_contract_blocks",
+    "search_contract",
+    "retrieve_knowledge",
+    "search_contract_history",
+    "read_reference",
+    "submit_answer",
+    "search_legal_references",
+    "get_legal_reference"
+  ],
+  "limits": {
+    "modelRounds": 8,
+    "toolCalls": 16,
+    "structureRetries": 1,
+    "searches": 2,
+    "fetches": 3
+  },
+  "question": {
+    "questionText": "这份合同的付款条件存在哪些风险？",
+    "scopeMode": "CURRENT_AND_HISTORY",
+    "relatedRunId": null,
+    "contractVersionIds": ["v-demo-0001", "v-demo-0002"]
+  }
+}

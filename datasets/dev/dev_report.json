@@ -1,0 +1,18 @@
+{
+  "generated": [
+    "dev-01.docx",
+    "dev-02.docx",
+    "dev-03.docx",
+    "dev-04.docx",
+    "dev-05.docx",
+    "dev-06.docx",
+    "dev-07.docx",
+    "dev-08.docx"
+  ],
+  "party": "示例科技有限公司",
+  "bindings": [
+    "dev-01"
+  ],
+  "offline_report": "datasets/dev/offline-reports/dev-01-report.json",
+  "question_count": 30
+}

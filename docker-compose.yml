@@ -1,0 +1,47 @@
+# 智审合同 · 本机依赖服务编排
+#
+# 阶段① 仅启动 mysql；redis 阶段③（本地 RAG 缓存）才启用。
+# 端口映射说明：本机 3306 已被 MySQL80 系统服务占用，MySQL 映射到宿主 3307；
+# 干净环境若 3306 空闲，可改回 "3306:3306"。
+
+services:
+  mysql:
+    image: mysql:8.0.26
+    container_name: contract-review-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-contract_review_dev}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    # 本机网络受限无法拉取 redis:7-alpine；缓存仅用 setex/get，6-alpine 功能等价。
+    image: redis:6-alpine
+    container_name: contract-review-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:
+  redis-data:

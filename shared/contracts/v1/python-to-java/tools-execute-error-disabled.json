@@ -1,0 +1,7 @@
+{
+  "code": "TOOL_DISABLED",
+  "message": "工具已禁用",
+  "details": {
+    "tool": "web_search"
+  }
+}

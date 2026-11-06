@@ -1,0 +1,5 @@
+{
+  "code": "TOOL_NOT_ALLOWED",
+  "message": "工具未在当前任务授权清单内：submit_review",
+  "details": {}
+}

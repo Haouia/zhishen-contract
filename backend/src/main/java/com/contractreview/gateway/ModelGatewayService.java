@@ -1,0 +1,223 @@
+package com.contractreview.gateway;
+
+import com.contractreview.agent.AgentStateMachine;
+import com.contractreview.common.Json;
+import com.contractreview.budget.BudgetService;
+import com.contractreview.common.ConflictException;
+import com.contractreview.common.ErrorCode;
+import com.contractreview.model.ChatModelAdapter;
+import com.contractreview.model.OfflineDummyResponder;
+import com.contractreview.model.SampleBindingService;
+import com.contractreview.persistence.ConfigRepository;
+import com.contractreview.persistence.ConfigRepository.ModelProfile;
+import com.contractreview.persistence.ContractRepository;
+import com.contractreview.persistence.ContractRepository.ContractVersion;
+import com.contractreview.persistence.ExternalCallRepository;
+import com.contractreview.persistence.RunRepository;
+import com.contractreview.persistence.RunRepository.RunHeader;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 模型网关（T2.6）。
+ *
+ * <p>单次调用（禁用自动重试）：{@code claim(runId, stepNo, 请求)} 查 external_call 唯一键 +
+ * 请求指纹 SHA-256——DONE 同指纹复用已存响应、同键异指纹 409 不覆盖、SENDING/UNCERTAIN 拒绝
+ * 自动重发；RESERVED（预算预留）→ SENDING → 分派（离线替身/真实模型）→
+ * DONE/FAILED（释放预留）/UNCERTAIN（保持预留，run 转 PENDING）。</p>
+ *
+ * <p>事务边界（三阶段，避免网络调用持有行锁）：① 事务内 claim→insertReserved→reserve→markSending；
+ * ② 无事务分派（离线替身纯内存/真实模型网络）；③ 事务内 markDone+settle / markFailed+release /
+ * markUncertain+run→PENDING。每段独立提交，异常不回滚已提交的发送状态。</p>
+ *
+ * <p>离线替身（OfflineDummyResponder）放本网关之后：三模式复用 + 服务端绑定才可信。
+ * 真实模型默认禁用（MODEL_DISABLED），阶段⑥启用。</p>
+ */
+@Service
+public class ModelGatewayService {
+
+    private final ExternalCallService externalCallService;
+    private final ExternalCallRepository externalCallRepository;
+    private final BudgetService budgetService;
+    private final RunRepository runRepository;
+    private final ConfigRepository configRepository;
+    private final ContractRepository contractRepository;
+    private final SampleBindingService sampleBindingService;
+    private final OfflineDummyResponder offlineDummyResponder;
+    private final ChatModelAdapter chatModelAdapter;
+    private final RequestFingerprint fingerprint;
+    private final AgentStateMachine stateMachine;
+
+    private final TransactionTemplate tx;
+    private final JsonMapper mapper = Json.MAPPER;
+
+    public ModelGatewayService(ExternalCallService externalCallService,
+            ExternalCallRepository externalCallRepository, BudgetService budgetService,
+            RunRepository runRepository, ConfigRepository configRepository,
+            ContractRepository contractRepository, SampleBindingService sampleBindingService,
+            OfflineDummyResponder offlineDummyResponder, ChatModelAdapter chatModelAdapter,
+            RequestFingerprint fingerprint, AgentStateMachine stateMachine,
+            PlatformTransactionManager transactionManager) {
+        this.externalCallService = externalCallService;
+        this.externalCallRepository = externalCallRepository;
+        this.budgetService = budgetService;
+        this.runRepository = runRepository;
+        this.configRepository = configRepository;
+        this.contractRepository = contractRepository;
+        this.sampleBindingService = sampleBindingService;
+        this.offlineDummyResponder = offlineDummyResponder;
+        this.chatModelAdapter = chatModelAdapter;
+        this.fingerprint = fingerprint;
+        this.stateMachine = stateMachine;
+        this.tx = new TransactionTemplate(transactionManager);
+    }
+
+    /**
+     * 模型单次调用（契约 F1 {@code POST /internal/gateway/model/call}）。
+     *
+     * @return {@code {message, usage, model}}
+     */
+    public Map<String, Object> call(String runId, int stepNo,
+            List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
+        RunHeader run = runRepository.findRunHeader(runId)
+                .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "运行不存在：" + runId));
+
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("runId", runId);
+        request.put("stepNo", stepNo);
+        request.put("messages", messages);
+        request.put("tools", tools);
+        String requestSha256 = fingerprint.fingerprint(request);
+
+        Map<String, Object> reused = reuseIfDone(runId, stepNo, requestSha256);
+        if (reused != null) {
+            return reused;
+        }
+
+        ModelProfile profile = configRepository.findModelById(run.modelProfileId())
+                .orElseThrow(() -> new ConflictException(ErrorCode.MODEL_DISABLED, "模型配置不存在"));
+        boolean offline = "OFFLINE_DUMMY".equals(profile.mode());
+        JsonNode report = offline ? offlineReport(run) : null;
+
+        long callId = reserveCall(runId, stepNo, profile, request, requestSha256);
+        Map<String, Object> response = dispatchOrFail(runId, callId, offline, profile,
+                stepNo, messages, tools, report);
+        completeCall(runId, callId, response);
+        return response;
+    }
+
+    /**
+     * 去重：DONE 复用 / 异指纹冲突 / 发送状态未决禁止自动重发。
+     *
+     * @return 已存响应；{@code null} 表示新建调用
+     */
+    private Map<String, Object> reuseIfDone(String runId, int stepNo, String requestSha256) {
+        ExternalCallService.ClaimResult claim = externalCallService.claim(runId, stepNo, requestSha256);
+        return switch (claim.outcome()) {
+            case REUSE -> parseResponse(claim.call().responsePayload());
+            case CONFLICT -> throw new ConflictException(ErrorCode.CALL_CONFLICT,
+                    "同步骤号但请求指纹不一致，拒绝复用：" + runId + "/" + stepNo);
+            case BLOCKED_SENDING, BLOCKED_UNCERTAIN, BLOCKED_RESERVED ->
+                    throw new ConflictException(ErrorCode.UNCERTAIN_CALL, "调用发送状态未决，禁止自动重发");
+            case BLOCKED_FAILED -> throw new ConflictException(ErrorCode.INTERNAL_ERROR,
+                    "该步骤调用已失败：" + claim.call().errorCode());
+            case NEW -> null;
+        };
+    }
+
+    /** 离线替身服务端绑定校验（FR-EXT-013）：合同版本 content_sha256 必须命中绑定。 */
+    private JsonNode offlineReport(RunHeader run) {
+        String contentSha = contractRepository.findVersionById(run.contractVersionId())
+                .map(ContractVersion::textSha256)
+                .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "合同版本不存在"));
+        return sampleBindingService.reportFor(contentSha)
+                .orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
+                        "非绑定样本，OFFLINE 审查被拒"));
+    }
+
+    /** ① 事务：RESERVED → 预算预留 → SENDING（离线替身免费，金额 0、费用已知）。 */
+    private long reserveCall(String runId, int stepNo, ModelProfile profile,
+            Map<String, Object> request, String requestSha256) {
+        return tx.execute(status -> {
+            // 计数上限：模型轮次 <8 用受影响行数强制（DB CHECK 兜底），超限未发送任何请求
+            if (!runRepository.tryIncrementModelRounds(runId)) {
+                throw new ConflictException(ErrorCode.LIMIT_EXCEEDED, "模型轮次达到上限");
+            }
+            long id = externalCallRepository.insertReserved(runId, stepNo, "MODEL",
+                    profile.provider(), requestSha256, fingerprint.canonicalize(request));
+            budgetService.reserve(runId, id, 0L);
+            externalCallRepository.markSending(id);
+            return id;
+        });
+    }
+
+    /** ② 无事务分派（离线替身内存 / 真实模型禁自动重试）；异常时按语义落库并退费。 */
+    private Map<String, Object> dispatchOrFail(String runId, long callId, boolean offline,
+            ModelProfile profile, int stepNo, List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools, JsonNode report) {
+        try {
+            return dispatch(offline, profile, stepNo, messages, tools, report);
+        } catch (UncertainSendException e) {
+            // ③ 事务：保持预留 + run 转 PENDING 待人工核对
+            tx.executeWithoutResult(status -> {
+                externalCallRepository.markUncertain(callId, ErrorCode.UNCERTAIN_CALL.code(), e.getMessage());
+                stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
+                        AgentStateMachine.RunStatus.PENDING, "外部调用发送结果不明，需人工核对");
+            });
+            throw new ConflictException(ErrorCode.UNCERTAIN_CALL, e.getMessage());
+        } catch (ConflictException e) {
+            // ③ 事务：失败 → 释放预留 + 退模型轮次（明确失败未产生费用）
+            failCall(runId, callId, e.errorCode().code(), e.getMessage());
+            throw e;
+        } catch (RuntimeException e) {
+            // ③ 事务：失败 → 释放预留 + 退模型轮次
+            failCall(runId, callId, ErrorCode.INTERNAL_ERROR.code(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /** ③ 事务：失败落库、释放预算预留并退回模型轮次。 */
+    private void failCall(String runId, long callId, String code, String message) {
+        tx.executeWithoutResult(status -> {
+            externalCallRepository.markFailed(callId, code, message);
+            budgetService.release(runId, callId, 0L);
+            runRepository.decrementModelRounds(runId);
+        });
+    }
+
+    /** ③ 事务：DONE → 结算（离线替身费用 0，已知）。 */
+    private void completeCall(String runId, long callId, Map<String, Object> response) {
+        String payload = fingerprint.canonicalize(response);
+        tx.executeWithoutResult(status -> {
+            externalCallRepository.markDone(callId, payload, fingerprint.sha256Hex(payload),
+                    "{}", null, 0L, "CNY", true, null, null);
+            budgetService.settle(runId, callId, 0L, 0L);
+        });
+    }
+
+    private Map<String, Object> dispatch(boolean offline, ModelProfile profile, int stepNo,
+            List<Map<String, Object>> messages, List<Map<String, Object>> tools, JsonNode report) {
+        boolean hasTools = tools != null && !tools.isEmpty();
+        if (offline) {
+            return offlineDummyResponder.respond(stepNo, messages, report, hasTools);
+        }
+        return chatModelAdapter.call(profile, messages, tools);
+    }
+
+    private Map<String, Object> parseResponse(String payload) {
+        try {
+            return mapper.readValue(payload, new TypeReference<>() {});
+        } catch (JacksonException e) {
+            throw new ConflictException(ErrorCode.INTERNAL_ERROR, "已存响应反序列化失败");
+        }
+    }
+}

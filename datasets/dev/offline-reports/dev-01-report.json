@@ -1,0 +1,71 @@
+{
+  "findings": [
+    {
+      "rule_id": "PAYMENT",
+      "status": "RISK",
+      "explanation": "付款期限明确，但缺少逾期付款责任。",
+      "evidence": [
+        {
+          "block_id": "p0003",
+          "quote": "甲方在 30 日内支付全部款项"
+        }
+      ]
+    },
+    {
+      "rule_id": "DELIVERY",
+      "status": "NO_ISSUE",
+      "explanation": "交付范围明确，引用附件清单。",
+      "evidence": [
+        {
+          "block_id": "p0004",
+          "quote": "乙方按附件一《需求清单》交付全部成果"
+        }
+      ]
+    },
+    {
+      "rule_id": "ACCEPTANCE",
+      "status": "NO_ISSUE",
+      "explanation": "验收标准与期限明确。",
+      "evidence": [
+        {
+          "block_id": "p0005",
+          "quote": "验收期限为交付后 15 日"
+        }
+      ]
+    },
+    {
+      "rule_id": "IP",
+      "status": "NO_ISSUE",
+      "explanation": "成果权属明确。",
+      "evidence": [
+        {
+          "block_id": "p0006",
+          "quote": "本项目成果的知识产权归甲方所有"
+        }
+      ]
+    },
+    {
+      "rule_id": "LIABILITY",
+      "status": "NO_ISSUE",
+      "explanation": "责任限制明确。",
+      "evidence": [
+        {
+          "block_id": "p0007",
+          "quote": "以其已收款项为限"
+        }
+      ]
+    }
+  ],
+  "revisions": [
+    {
+      "id": "rev-payment-1",
+      "rule_id": "PAYMENT",
+      "operation": "replace",
+      "block_id": "p0003",
+      "original": "付款条件：乙方完成交付并通过验收后，甲方在 30 日内支付全部款项。",
+      "replacement": "付款条件：乙方完成交付并通过验收后，甲方在 30 日内支付全部款项。逾期付款的，甲方按【待确认：逾期利率】支付逾期利息。",
+      "reason": "补充逾期付款责任。",
+      "source_sha256": "8e425ad8a6fcb1170b7342fe001e88fd2b3724090b942b8a241faf07eaf288ad"
+    }
+  ]
+}

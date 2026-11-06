@@ -1,0 +1,9 @@
+{
+  "runId": "<UUID>",
+  "tool": "read_contract_blocks",
+  "arguments": {
+    "block_ids": [
+      "p0001"
+    ]
+  }
+}

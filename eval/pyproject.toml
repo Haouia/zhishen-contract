@@ -1,0 +1,17 @@
+[project]
+name = "contract-review-eval"
+version = "0.1.0"
+description = "智审合同 · 检索调参评测（阶段③ T3.5）：keyword/vector/hybrid 三组 Recall@5 对比"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "jieba>=0.42,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[project.optional-dependencies]
+rag = [
+  "sentence-transformers>=3,<5",
+  "chromadb>=0.5,<2",
+]

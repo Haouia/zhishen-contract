@@ -1,0 +1,14 @@
+{
+  "file": "dev-03.docx",
+  "title": "交付缺失",
+  "scenario": "未约定交付范围与成果清单",
+  "party": "示例科技有限公司",
+  "sha256": "1215e2e54b4a0cd0cb408cbae8320c67d3be769d23d2cc3170010dfcd167618f",
+  "block_count": 6,
+  "known_issues": [
+    {
+      "rule_id": "DELIVERY",
+      "note": "交付范围缺失"
+    }
+  ]
+}

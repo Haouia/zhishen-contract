@@ -1,0 +1,107 @@
+# 验收矩阵（acceptance-matrix）
+
+> 本表为 M0-4 骨架：AC 全集 76 项来自 `需求pro/智审合同_需求规格说明书_V1.0.md` §验收标准，初始全部标「未验证」。
+> 执行 M1～M5 各里程碑时逐项填写「证据路径 / 命令 / 结果 / 日期 / 执行人」。**没有证据的 AC 一律不得宣称通过。**
+
+- 状态取值：`✅ 已验证通过` / `❌ 验证失败` / `⏳ 进行中` / `未验证` / `未执行（P1-C，注明原因）`
+- 里程碑映射与排期见 `需求pro/智审合同_后续实施计划_V1.0.md` §4/§6；阶段划分见 `智审合同_后端实施展开计划_V1.0.md` §2。
+- 「命令」列为该 AC 组的主验证命令（来自后续实施计划 §10 附录），实际执行后填入「结果/日期」。
+
+## 基线证据（2026-11-06 实测，供后续填表引用）
+
+| 命令 | 结果 |
+|---|---|
+| `cd contract-review-agent && uv run pytest -q` | ✅ 64 passed |
+| `cd python-service && uv run pytest -q` | ✅ 28 passed |
+| `shared/compat_check.py --version v1 / v2 / v3` | ✅ 三个版本均 PASS |
+| `rules.json` 规范化 SHA-256 | ✅ `ef2079cc…` 与 `docs/rule-freeze-v1.md` 一致 |
+| `dev-01-report.json` 通过 `validate_review` | ✅ PASS，证据为真实子串，正文 SHA-256 `8e425ad8…` |
+| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），45 tests / 0 failures / 0 errors（含 9 个 Testcontainers 集成测试） |
+| `SQL/tools/91_verify_data.sql` 干净重放 | ✅ PASS（`overall=PASS, total_violations=0`，38 项检查全 0；2026-11-06 干净重放复验） |
+
+## 矩阵
+
+| AC | 验收操作（简述） | 里程碑 | 状态 | 证据路径 | 命令 | 结果 | 日期 |
+|---|---|---|---|---|---|---|---|
+| AC-DOC-001 | 三格式导入 + 粘贴文本逐字快照 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-DOC-002 | 10MiB/30页/20000字符边界拒绝 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-DOC-003 | 扫描/加密/无文本/修订拒绝 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-DOC-004 | 原件/正文分离 + 块定位 + 摘要 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-DOC-005 | 正文+主体双确认、不默认乙方 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-DOC-006 | 阅读顺序/表格异常风险提示 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-REV-001 | 五项各一次 + 四态枚举 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-REV-002 | 全文覆盖前置 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-REV-003 | 引用可定位真实子串 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-REV-004 | 结果/原因/证据/依据/候选关联 | M1-7/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-REV-005 | 不表述为法律强制结论 | M1-7/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-QA-001 | 问答版本范围保存 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-002 | ≤10份、未选合同不泄露 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-003 | 可定位引用 + 引用校验 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-004 | INSUFFICIENT 零引用 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-005 | NEEDS_INFO 关联新任务 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-RAG-001 | 范围/版本过滤、无越权 | M1-4/M2 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-RAG-002 | bge 版本记录 + 384/64 切分 | M2 | 未验证 | — | `uv run pytest` + `retrieval_eval.py` | — | — |
+| AC-RAG-003 | 关键词/向量/混合对比 | M2 | 未验证 | — | `cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid` | — | — |
+| AC-RAG-004 | 完整条文/相邻段落补读 | M2 | 未验证 | — | `uv run pytest` | — | — |
+| AC-RAG-005 | 缓存键五要素隔离 | M2 | 未验证 | — | `uv run pytest` + `test-redis-fallback.sh` | — | — |
+| AC-RAG-006 | Redis 回退正常检索 | M2 | 未验证 | — | `bash scripts/test-redis-fallback.sh` | — | — |
+| AC-MOD-001 | 候选绑定 + 逐条决定 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
+| AC-MOD-002 | 新增事实待确认占位 | M1-3/M1-5 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-MOD-003 | 冲突矩阵 + 候选失效 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-004 | 事务原子性 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-005 | 幂等 + 异摘要冲突 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-006 | 先落库后恢复 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-007 | 全拒/无候选完成 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
+| AC-EXP-001 | 统一基础排版 | M1-6 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
+| AC-EXP-002 | 导出严格比对 PASSED/FAILED | M1-6 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
+| AC-RUN-001 | 工具授权 + read_reference/submit_answer 校验 | M1-4/M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-002 | 2 活动槽 + 排队 | M1-2 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-003 | 8/16/1/2/3 上限 + 预算 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-004 | 运行记录固定版本 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-005 | 幂等去重 + 异内容拒绝 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-006 | 发送不明→PENDING→人工核对 | M1-8 | 未验证 | — | `mvn -q verify` + `e2e-supplement.sh` | — | — |
+| AC-RUN-007 | 运行记录完整 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-008 | 重启恢复四场景 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-API-001 | 五组 API 正向/错误请求 | M0/M1-8/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-API-002 | Java/Python 契约交叉兼容 | M0/M1-8/M4 | 未验证 | — | `uv run python ../shared/compat_check.py --version v1,v2,v3` | ✅ 基线 PASS | 2026-11-06 |
+| AC-ARCH-001 | 调用链/单 Agent 循环/存储职责 | M1-4/M4 | 未验证 | — | `mvn -q verify` + 代码走查 | — | — |
+| AC-KB-001 | 快照 + 法律元数据 + 状态 | M3-3/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-KB-002 | 状态流转 + 无自动发布 | M3-3/M4 | 未验证 | — | `mvn -q verify` + `e2e-knowledge.sh` | — | — |
+| AC-KB-003 | 构建验证切换/失败回退 | M3-3/M4 | 未验证 | — | `mvn -q verify` + `e2e-knowledge.sh` | — | — |
+| AC-KB-004 | 来源监测 + 三项独立限制 | M3-3/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-KB-005 | 效力未知/来源保留 | M3-3/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-EXT-001 | MCP Client 适配 + 五类错误 | M3-4/M4 | 未验证 | — | `mvn -q verify` + `uv run pytest` | — | — |
+| AC-EXT-002 | 补查顺序 + 故障继续 | M3-4/M4 | 未验证 | — | `mvn -q verify` + `e2e-supplement.sh` | — | — |
+| AC-EXT-003 | 调用记录完整 + 费用未知 | M3-4/M4 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-EXT-004 | 模拟/真实分列 | M3-4/M4 | 未验证 | — | 代码走查 | — | — |
+| AC-EXT-005 | 真实 MCP 冒烟（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-EXT-006 | 真实双模型+官方来源（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-SEC-001 | 密钥/敏感扫描 | M4-3 | 未验证 | — | grep 扫描 | — | — |
+| AC-SEC-002 | 样本脱敏/无公开部署 | M4-3 | 未验证 | — | 核查 | — | — |
+| AC-SEC-003 | 注入防护 | M4-3 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-SEC-004 | MCP 出站最小化 | M4-3 | 未验证 | — | 代码走查 | — | — |
+| AC-SEC-005 | 错误响应无泄露 | M4-3 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-FLOW-001 | 审查流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-review.sh` | — | — |
+| AC-FLOW-002 | 问答流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-qa.sh` | — | — |
+| AC-FLOW-003 | 知识更新流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-knowledge.sh` | — | — |
+| AC-OFF-001 | 无密钥启动三流程 | M1-1/M4 | 未验证 | — | `bash scripts/dev-up.sh` + e2e | — | — |
+| AC-OFF-002 | 非指定样本拒绝替身审查 | M1-1/M4 | 未验证 | — | `mvn -q verify` + e2e | — | — |
+| AC-UI-001 | 任务详情可见 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
+| AC-UI-002 | 历史追溯 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
+| AC-EVAL-001 | 20合同/100题冻结划分 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
+| AC-EVAL-002 | 三路径评测复算 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
+| AC-EVAL-003 | MCP/网页补查实验（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-EVAL-004 | 硬门槛+效果指标评审 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
+| AC-EVAL-005 | 真实三方案对比（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-PERF-001 | P95 十秒目标 | M5 | 未执行 | — | `cd eval && uv run python perf_test.py` | — | — |
+| AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | 未执行 | — | `perf_test.py --concurrency 1,5,10 --redis on,off` | — | — |
+| AC-PERF-003 | EXPLAIN 索引优化 | M5 | 未执行 | — | `EXPLAIN` 留证 | — | — |
+| AC-DEL-001 | 干净环境启动 | M4 | 未验证 | — | `bash scripts/clean-env-check.sh` | — | — |
+| AC-DEL-002 | 逐阶段命令重跑 | M4 | 未验证 | — | 逐阶段检查命令 | — | — |
+| AC-DEL-003 | 简历证据对应 | M4 | 未验证 | — | `docs/resume-evidence.md` | — | — |
+
+## 说明
+
+- `AC-API-002` 基线证据已具备（compat_check v1/v2/v3 PASS），但「全量验收」须在 M4 与 Java 侧测试一起复跑后判定。
+- `AC-EVAL-*`、`AC-UI-*` 属「另立计划」范围（后端实施计划明确排除 Streamlit 与评测集编制），当前为「未执行」，不得宣称通过。
+- `AC-EXT-005/006`、`AC-EVAL-003/005`、`AC-PERF-*` 属 P1-C 条件执行，须满足 `docs/phase6-gate.md` 门禁后才启动。

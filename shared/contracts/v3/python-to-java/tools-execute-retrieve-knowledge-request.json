@@ -1,0 +1,8 @@
+{
+  "runId": "run-question-0001",
+  "tool": "retrieve_knowledge",
+  "arguments": {
+    "query": "付款条件风险",
+    "top_k": 5
+  }
+}
