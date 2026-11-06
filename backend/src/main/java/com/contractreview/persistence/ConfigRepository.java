@@ -72,6 +72,17 @@ public class ConfigRepository {
                 .optional();
     }
 
+    /** 规则版本是否存在且 ACTIVE（M1-8：创建审查须校验规则版本）。 */
+    public boolean isActiveRuleVersion(String versionId) {
+        Integer count = db.sql("""
+                SELECT COUNT(*) FROM review_rule_version WHERE id = :id AND status = 'ACTIVE'
+                """)
+                .param("id", versionId)
+                .query(Integer.class)
+                .single();
+        return count != null && count > 0;
+    }
+
     /** 按版本查五项规则（seq_no 排序）。 */
     public List<Rule> findRulesByVersion(String versionId) {
         return db.sql("""

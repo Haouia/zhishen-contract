@@ -99,6 +99,10 @@ public class ReviewService {
         String ruleVersionId = req.reviewRuleVersionId() != null ? req.reviewRuleVersionId()
                 : configRepository.findActiveRuleVersionId()
                         .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "无 ACTIVE 规则版本"));
+        // M1-8：规则版本必须存在且 ACTIVE（与知识库版本校验对齐）
+        if (!configRepository.isActiveRuleVersion(ruleVersionId)) {
+            throw new ConflictException(ErrorCode.CONFLICT, "审查规则版本非 ACTIVE：" + ruleVersionId);
+        }
 
         String kbVersionId = req.knowledgeBaseVersionId() != null ? req.knowledgeBaseVersionId()
                 : knowledgeRepository.findActiveKbVersionId()

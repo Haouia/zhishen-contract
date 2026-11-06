@@ -1,5 +1,7 @@
 package com.contractreview.agent;
 
+import com.contractreview.common.ConflictException;
+import com.contractreview.common.ErrorCode;
 import com.contractreview.common.IdempotencyService;
 import com.contractreview.persistence.RunRepository;
 import org.springframework.stereotype.Service;
@@ -60,6 +62,10 @@ public class RunCoordinator {
      */
     @Transactional
     public String createRun(CreateRunRequest req) {
+        // M1-8：拒绝空/空白幂等键，避免命中数据库 NOT NULL 错误或静默复用
+        if (req.idempotencyKey() == null || req.idempotencyKey().isBlank()) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "idempotencyKey 必填");
+        }
         String runId = UUID.randomUUID().toString();
         // scope 以 idempotency_record.scope ENUM 为准（SQL 权威源）
         String scope = "REVIEW".equals(req.runType()) ? "CREATE_REVIEW" : "CREATE_QUESTION";

@@ -101,13 +101,27 @@ public class ApprovalService {
 
         Optional<Confirmation> existing = contractRepository.findConfirmation(versionId, type);
         if (existing.isPresent()) {
-            return toMap(existing.get()); // 幂等：同版本同类型返回已有
+            Confirmation c = existing.get();
+            // M1-8：同版本同类型但载荷不同 → 409，不静默复用旧记录
+            if (!sameConfirmationPayload(c, partyName, partyRole, partyRoleNote, note)) {
+                throw new ConflictException(ErrorCode.CONFLICT, "同版本同类型已存在不同确认载荷");
+            }
+            return toMap(c); // 幂等：同版本同类型同载荷返回已有
         }
         String id = UUID.randomUUID().toString();
         contractRepository.insertConfirmation(id, versionId, type,
                 isParty ? partyName : null, isParty ? partyRole : null,
                 isParty ? partyRoleNote : null, confirmedBy, note);
         return toMap(contractRepository.findConfirmation(versionId, type).orElseThrow());
+    }
+
+    /** 确认载荷是否一致（M1-8）：PARTY 比主体/角色/备注，CONTENT 比备注，均 null 安全。 */
+    private boolean sameConfirmationPayload(Confirmation c, String partyName, String partyRole,
+            String partyRoleNote, String note) {
+        return java.util.Objects.equals(c.partyName(), partyName)
+                && java.util.Objects.equals(c.partyRole(), partyRole)
+                && java.util.Objects.equals(c.partyRoleNote(), partyRoleNote)
+                && java.util.Objects.equals(c.note(), note);
     }
 
     // ── 修改决定（T4.3） ─────────────────────────────────────────────
