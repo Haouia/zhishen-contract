@@ -163,9 +163,9 @@ public class ApprovalService {
         }
 
         List<Revision> candidates = resultRepository.findRevisionsByRunId(runId);
-        if (candidates.isEmpty()) {
-            throw new ConflictException(ErrorCode.CONFLICT, "该运行无修改候选");
-        }
+        // M1-3：无修改候选（如五项全 NO_ISSUE）不是错误——空候选 + 空接受集合应生成
+        // no_content_change=1 的决定并完成运行；空候选 + 非空 acceptedIds 由下方
+        // 「acceptedIds 含未知候选」校验拒绝（VALIDATION_ERROR）。
         String versionId = run.contractVersionId();
         ContractVersion version = contractRepository.findVersionById(versionId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.INTERNAL_ERROR, "运行合同版本不存在"));
