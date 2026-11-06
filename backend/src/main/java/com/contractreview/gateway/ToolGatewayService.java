@@ -470,7 +470,7 @@ public class ToolGatewayService {
         JsonNode findings = validated.path("findings");
         JsonNode revisions = validated.path("revisions");
 
-        validateReview(version, findings, revisions, blockTextById);
+        validateReview(version, findings, revisions, blockTextById, fullTextCovered, new HashSet<>(seen));
 
         // 落库：review_result → finding + citation + finding_citation → revision
         String resultId = UUID.randomUUID().toString();
@@ -484,15 +484,27 @@ public class ToolGatewayService {
         return mapper.convertValue(validated, new TypeReference<Map<String, Object>>() {});
     }
 
-    /** 复验 findings（恰好五项、引用为真实子串）与 revisions（摘要/原文绑定锚点）。 */
+    /** 复验 findings（恰好五项、状态规则、引用为真实且已读覆盖）与 revisions（摘要/原文绑定锚点）。 */
     private void validateReview(ContractVersion version, JsonNode findings, JsonNode revisions,
-            Map<String, String> blockTextById) {
+            Map<String, String> blockTextById, boolean fullTextCovered, Set<String> seen) {
         if (!findings.isArray() || findings.size() != 5) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "审查结果必须恰好五项");
         }
         Set<String> ruleIds = new HashSet<>();
         for (JsonNode f : findings) {
-            ruleIds.add(f.path("rule_id").asText());
+            String ruleId = f.path("rule_id").asText();
+            String status = f.path("status").asText();
+            ruleIds.add(ruleId);
+
+            // M1-7：MISSING 不得有证据
+            if ("MISSING".equals(status) && f.path("evidence").isArray() && f.path("evidence").size() > 0) {
+                throw new ConflictException(ErrorCode.VALIDATION_ERROR, "MISSING 不得伪造引用：" + ruleId);
+            }
+            // M1-7：MISSING/NO_ISSUE 必须全文覆盖
+            if (("MISSING".equals(status) || "NO_ISSUE".equals(status)) && !fullTextCovered) {
+                throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                        "MISSING/NO_ISSUE 判定前必须全文覆盖：" + ruleId);
+            }
             for (JsonNode e : f.path("evidence")) {
                 String blockId = e.path("block_id").asText();
                 String quote = e.path("quote").asText();
@@ -501,10 +513,26 @@ public class ToolGatewayService {
                     throw new ConflictException(ErrorCode.VALIDATION_ERROR,
                             "引用不是合同块的真实子串：" + blockId);
                 }
+                // M1-7：证据块必须属于当前版本且已读覆盖
+                if (!seen.contains(blockId)) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR, "证据块未读取覆盖：" + blockId);
+                }
             }
         }
         if (ruleIds.size() != 5) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "五项检查必须各出现一次");
+        }
+        // M1-7：NO_ISSUE 不得产生修改候选
+        for (JsonNode f : findings) {
+            if ("NO_ISSUE".equals(f.path("status").asText())) {
+                String ruleId = f.path("rule_id").asText();
+                for (JsonNode r : revisions) {
+                    if (ruleId.equals(r.path("rule_id").asText())) {
+                        throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                                "NO_ISSUE 检查项不得产生修改候选：" + ruleId);
+                    }
+                }
+            }
         }
         for (JsonNode r : revisions) {
             if (!version.textSha256().equals(r.path("source_sha256").asText())) {

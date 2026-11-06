@@ -149,7 +149,9 @@ class ToolGatewayIntegrationTest {
 
     @Test
     void submitReview原样回显() {
-        // 五项检查各一次的合法结构；Python 快校验由 mock 顶替，Java 权威落库复验照常执行
+        // M1-7：NO_ISSUE 判定前须全文覆盖，先读取全部段落再提交
+        toolGatewayService.execute(runId, "read_contract_blocks",
+                Map.of("block_ids", List.of("p0001", "p0003")));
         Map<String, Object> review = Map.of("findings", List.of(
                 finding("PAYMENT"), finding("DELIVERY"), finding("ACCEPTANCE"),
                 finding("IP"), finding("LIABILITY")));
