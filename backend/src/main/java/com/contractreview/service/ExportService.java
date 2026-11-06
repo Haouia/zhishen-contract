@@ -82,6 +82,15 @@ public class ExportService {
         contractRepository.updateExportVerification(exportId, reparsed.sha256(), status,
                 details(passed, blocksMatch, version.textSha256(), reparsed.sha256()));
 
+        // M1-6：FAILED 不交付文件——保留导出记录与两端摘要，返回 409 供排查（AC-EXP-002）
+        if (!passed) {
+            throw new ConflictException(ErrorCode.CONFLICT,
+                    "导出校验失败（导出记录已保留）：exportId=" + exportId
+                    + "，expectedTextSha256=" + version.textSha256()
+                    + "，verifiedTextSha256=" + reparsed.sha256()
+                    + "，blocksMatch=" + blocksMatch);
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("exportId", exportId);
         result.put("versionId", versionId);
