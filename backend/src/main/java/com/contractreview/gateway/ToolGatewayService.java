@@ -223,11 +223,12 @@ public class ToolGatewayService {
         Object scopeObj = arguments.get("scope");
         String scope = scopeObj == null ? "kb" : scopeObj.toString();
         return "contract".equals(scope)
-                ? readContractReference(referenceId)
-                : referenceResolver.readKb(referenceId);
+                ? readContractReference(run, referenceId)
+                : readKbReference(run, referenceId);
     }
 
-    private Map<String, Object> readContractReference(String referenceId) {
+    /** M1-4：合同补读只允许当前运行允许的版本（审查=本 run 版本，问答=选定历史版本）。 */
+    private Map<String, Object> readContractReference(RunHeader run, String referenceId) {
         int idx = referenceId.indexOf(':');
         if (idx <= 0) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR,
@@ -235,6 +236,11 @@ public class ToolGatewayService {
         }
         String versionId = referenceId.substring(0, idx);
         String blockId = referenceId.substring(idx + 1);
+        List<String> allowed = allowedContractVersionIds(run);
+        if (!allowed.contains(versionId)) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                    "合同版本不在当前运行允许范围：" + versionId);
+        }
         ContractBlock block = contractRepository.findBlocksByIds(versionId, List.of(blockId)).stream()
                 .findFirst().orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND,
                         "合同块不存在：" + referenceId));
@@ -245,6 +251,19 @@ public class ToolGatewayService {
         result.put("text", block.text());
         result.put("source", block.source());
         return result;
+    }
+
+    /** M1-4：知识补读只允许当前运行固定知识库版本的成员（且 PUBLISHED）。 */
+    private Map<String, Object> readKbReference(RunHeader run, String referenceId) {
+        return referenceResolver.readKb(referenceId, run.knowledgeBaseVersionId());
+    }
+
+    /** 当前运行允许读取的合同版本范围。 */
+    private List<String> allowedContractVersionIds(RunHeader run) {
+        if ("QUESTION".equals(run.runType())) {
+            return runRepository.findQuestionContractVersionIds(run.id());
+        }
+        return run.contractVersionId() == null ? List.of() : List.of(run.contractVersionId());
     }
 
     /**
@@ -314,7 +333,8 @@ public class ToolGatewayService {
 
         int seq = 1;
         for (JsonNode c : citations) {
-            ResolvedCitation rc = resolveAnswerCitation(c.path("doc_id").asText(), versionIds);
+            ResolvedCitation rc = resolveAnswerCitation(c.path("doc_id").asText(), versionIds,
+                    run.knowledgeBaseVersionId());
             String quote = c.path("quote").asText();
             if (!rc.text().contains(quote)) {
                 throw new ConflictException(ErrorCode.VALIDATION_ERROR,
@@ -330,13 +350,19 @@ public class ToolGatewayService {
     }
 
     /** 解析问答引用 docId（snapshotId:chunkId 或 versionId:blockId）到统一来源。 */
-    private ResolvedCitation resolveAnswerCitation(String docId, List<String> versionIds) {
+    private ResolvedCitation resolveAnswerCitation(String docId, List<String> versionIds,
+            String kbVersionId) {
         int idx = docId == null ? -1 : docId.indexOf(':');
         if (idx > 0) {
             String first = docId.substring(0, idx);
             String rest = docId.substring(idx + 1);
             KnowledgeChunk chunk = knowledgeRepository.findChunkById(first, rest).orElse(null);
             if (chunk != null) {
+                // M1-4：知识引用必须属于当前运行固定的知识库版本成员
+                if (kbVersionId == null || !knowledgeRepository.isKbVersionMember(kbVersionId, first)) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                            "知识引用不在当前知识库版本：" + docId);
+                }
                 KnowledgeSnapshot snapshot = knowledgeRepository.findSnapshotById(first).orElse(null);
                 return new ResolvedCitation("KNOWLEDGE_CHUNK", docId, first,
                         snapshot == null ? null : snapshot.versionLabel(), chunk.text(),

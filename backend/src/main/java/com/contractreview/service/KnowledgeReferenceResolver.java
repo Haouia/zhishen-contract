@@ -16,7 +16,8 @@ import java.util.Map;
  * 知识条文补读（read-reference / knowledge/reference 共用）。
  *
  * <p>输入 {@code snapshotId:chunkId}，返回该条号下全部相邻 chunk 的拼接正文。
- * 原先 GatewayController 与 ToolGatewayService 各有一份实现，逻辑漂移风险高（E2 去重）。</p>
+ * M1-4：补读必须携带 {@code kbVersionId}——快照须为该版本成员且 PUBLISHED，否则拒绝，
+ * 防止读取未纳入当前知识库版本的任意快照/chunk。</p>
  */
 @Component
 public class KnowledgeReferenceResolver {
@@ -27,10 +28,13 @@ public class KnowledgeReferenceResolver {
         this.knowledgeRepository = knowledgeRepository;
     }
 
-    /** 读取完整条文；{@code referenceId} 为空或格式非法时抛 VALIDATION_ERROR（不触发 NPE）。 */
-    public Map<String, Object> readKb(String referenceId) {
+    /** 读取完整条文；须命中指定知识库版本成员（PUBLISHED），否则 VALIDATION_ERROR/NOT_FOUND。 */
+    public Map<String, Object> readKb(String referenceId, String kbVersionId) {
         if (referenceId == null || referenceId.isBlank()) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "referenceId 必填");
+        }
+        if (kbVersionId == null || kbVersionId.isBlank()) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "知识补读必须绑定知识库版本");
         }
         int idx = referenceId.indexOf(':');
         if (idx <= 0) {
@@ -41,9 +45,16 @@ public class KnowledgeReferenceResolver {
         String chunkId = referenceId.substring(idx + 1);
         KnowledgeSnapshot snapshot = knowledgeRepository.findSnapshotById(snapshotId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "快照不存在：" + snapshotId));
+        if (!"PUBLISHED".equals(snapshot.publishStatus())) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "快照未发布，不可补读：" + snapshotId);
+        }
+        if (!knowledgeRepository.isKbVersionMember(kbVersionId, snapshotId)) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                    "快照不在当前知识库版本：" + kbVersionId);
+        }
         List<KnowledgeChunk> chunks = knowledgeRepository.findChunksBySnapshot(snapshotId);
         String articleNo = chunks.stream().filter(c -> c.chunkId().equals(chunkId))
-                .map(KnowledgeChunk::articleNo).findFirst().orElse(null);
+                .findFirst().map(KnowledgeChunk::articleNo).orElse(null);
 
         List<String> parts = new ArrayList<>();
         if (articleNo != null) {

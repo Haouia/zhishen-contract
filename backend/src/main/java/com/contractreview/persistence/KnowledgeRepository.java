@@ -404,6 +404,19 @@ public class KnowledgeRepository {
                 .list();
     }
 
+    /** 快照是否属于指定知识库版本成员（KB 引用/补读越权校验）。 */
+    public boolean isKbVersionMember(String kbVersionId, String snapshotId) {
+        Integer count = db.sql("""
+                SELECT COUNT(*) FROM knowledge_base_version_item
+                 WHERE kb_version_id = :kbVersionId AND snapshot_id = :snapshotId
+                """)
+                .param("kbVersionId", kbVersionId)
+                .param("snapshotId", snapshotId)
+                .query(Integer.class)
+                .single();
+        return count != null && count > 0;
+    }
+
     public Optional<KnowledgeBaseVersion> findKbVersionById(String id) {
         return db.sql("""
                 SELECT id, version_label, status, embedding_model, embedding_model_version,

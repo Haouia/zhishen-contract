@@ -156,7 +156,7 @@ public class GatewayController {
         if (!"kb".equals(scope)) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "read-reference 仅支持 kb scope");
         }
-        return referenceResolver.readKb(body.get("referenceId"));
+        return referenceResolver.readKb(body.get("referenceId"), body.get("kbVersionId"));
     }
 
 }
