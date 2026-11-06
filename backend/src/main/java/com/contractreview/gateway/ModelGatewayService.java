@@ -106,10 +106,11 @@ public class ModelGatewayService {
         ModelProfile profile = configRepository.findModelById(run.modelProfileId())
                 .orElseThrow(() -> new ConflictException(ErrorCode.MODEL_DISABLED, "模型配置不存在"));
         boolean offline = "OFFLINE_DUMMY".equals(profile.mode());
-        JsonNode report = offline ? offlineReport(run) : null;
+        boolean question = "QUESTION".equals(run.runType());
+        JsonNode report = offline ? offlineFixture(run, question) : null;
 
         long callId = reserveCall(runId, stepNo, profile, request, requestSha256);
-        Map<String, Object> response = dispatchOrFail(runId, callId, offline, profile,
+        Map<String, Object> response = dispatchOrFail(runId, callId, offline, question, profile,
                 stepNo, messages, tools, report);
         completeCall(runId, callId, response);
         return response;
@@ -134,7 +135,12 @@ public class ModelGatewayService {
         };
     }
 
-    /** 离线替身服务端绑定校验（FR-EXT-013）：合同版本 content_sha256 必须命中绑定。 */
+    /** 离线替身服务端绑定：审查按合同版本 content_sha256，问答按问题+KB+合同范围（M1-1）。 */
+    private JsonNode offlineFixture(RunHeader run, boolean question) {
+        return question ? offlineAnswer(run) : offlineReport(run);
+    }
+
+    /** 离线审查绑定（FR-EXT-013）：合同版本 content_sha256 必须命中绑定。 */
     private JsonNode offlineReport(RunHeader run) {
         String contentSha = contractRepository.findVersionById(run.contractVersionId())
                 .map(ContractVersion::textSha256)
@@ -142,6 +148,17 @@ public class ModelGatewayService {
         return sampleBindingService.reportFor(contentSha)
                 .orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
                         "非绑定样本，OFFLINE 审查被拒"));
+    }
+
+    /** 离线问答绑定（M1-1）：问题摘要 + KB 版本 + 合同版本范围命中绑定，不得复用审查报告。 */
+    private JsonNode offlineAnswer(RunHeader run) {
+        RunRepository.QuestionTask question = runRepository.findQuestionTask(run.id())
+                .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "问答任务不存在"));
+        List<String> versionIds = runRepository.findQuestionContractVersionIds(run.id());
+        return sampleBindingService.answerFor(question.questionText(),
+                run.knowledgeBaseVersionId(), versionIds)
+                .orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
+                        "非绑定问答样本，OFFLINE 问答被拒"));
     }
 
     /** ① 事务：RESERVED → 预算预留 → SENDING（离线替身免费，金额 0、费用已知）。 */
@@ -162,10 +179,10 @@ public class ModelGatewayService {
 
     /** ② 无事务分派（离线替身内存 / 真实模型禁自动重试）；异常时按语义落库并退费。 */
     private Map<String, Object> dispatchOrFail(String runId, long callId, boolean offline,
-            ModelProfile profile, int stepNo, List<Map<String, Object>> messages,
+            boolean question, ModelProfile profile, int stepNo, List<Map<String, Object>> messages,
             List<Map<String, Object>> tools, JsonNode report) {
         try {
-            return dispatch(offline, profile, stepNo, messages, tools, report);
+            return dispatch(offline, question, profile, stepNo, messages, tools, report);
         } catch (UncertainSendException e) {
             // ③ 事务：保持预留 + run 转 PENDING 待人工核对
             tx.executeWithoutResult(status -> {
@@ -204,11 +221,14 @@ public class ModelGatewayService {
         });
     }
 
-    private Map<String, Object> dispatch(boolean offline, ModelProfile profile, int stepNo,
-            List<Map<String, Object>> messages, List<Map<String, Object>> tools, JsonNode report) {
+    private Map<String, Object> dispatch(boolean offline, boolean question, ModelProfile profile,
+            int stepNo, List<Map<String, Object>> messages, List<Map<String, Object>> tools,
+            JsonNode report) {
         boolean hasTools = tools != null && !tools.isEmpty();
         if (offline) {
-            return offlineDummyResponder.respond(stepNo, messages, report, hasTools);
+            return question
+                    ? offlineDummyResponder.respondQuestion(stepNo, messages, report, hasTools)
+                    : offlineDummyResponder.respond(stepNo, messages, report, hasTools);
         }
         return chatModelAdapter.call(profile, messages, tools);
     }

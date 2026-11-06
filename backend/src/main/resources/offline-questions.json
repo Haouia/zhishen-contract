@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "sampleId": "dev-q-answered",
+      "questionText": "付款期限是什么？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contractVersionIds": ["11111111-0000-4000-8000-000000000001"],
+      "answer": {
+        "business_status": "ANSWERED",
+        "answer_text": "根据合同，乙方完成交付并通过验收后，甲方在 30 日内支付全部款项。"
+      }
+    },
+    {
+      "sampleId": "dev-q-insufficient",
+      "questionText": "合同约定了哪些知识产权许可方式？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contractVersionIds": ["11111111-0000-4000-8000-000000000001"],
+      "answer": {
+        "business_status": "INSUFFICIENT",
+        "insufficient_reason": "未检索到关于知识产权许可方式的充分证据。"
+      }
+    },
+    {
+      "sampleId": "dev-q-needs-info",
+      "questionText": "合同签订时适用的增值税税率是多少？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contractVersionIds": ["11111111-0000-4000-8000-000000000001"],
+      "answer": {
+        "business_status": "NEEDS_INFO",
+        "needed_info": "请提供合同签订日期，以确定适用的增值税税率。"
+      }
+    }
+  ]
+}
