@@ -71,10 +71,17 @@ public class RunDispatcher {
         // thread_id=runId 固定，回填检查点引用（重启恢复据此外理 RUNNING/COMPLETED）
         runRepository.updateCheckpointRef(runId, runId);
         executor.submit(() -> executeRun(runId));
+        log.info("run {} 已入执行槽并启动（QUEUED→RUNNING）", runId);
         return true;
     }
 
-    /** 按 queue_position 提升 QUEUED 运行，直至槽满或队列清空。 */
+    /**
+     * 按 queue_position 提升 QUEUED 运行，直至槽满或队列清空。
+     *
+     * <p>并发安全由 {@link #dispatch} 内 {@code QUEUED→RUNNING} 乐观锁保证：多个线程
+     * （槽释放、任务创建、启动恢复）同时提升/调度同一任务时，仅一个线程迁移成功，
+     * 其余归还槽并跳过，不会重复执行。</p>
+     */
     public void promoteQueued() {
         List<String> queued = runRepository.findQueuedRunIdsOrderByQueuePosition(PROMOTE_BATCH);
         for (String runId : queued) {
@@ -128,6 +135,10 @@ public class RunDispatcher {
             failIfStillRunning(runId, ErrorCode.INTERNAL_ERROR, e.getMessage());
         } finally {
             slotManager.release();
+            // M1-2：槽释放后立即提升排队任务，避免 QUEUED 饿死（此前仅启动/恢复时提升，
+            // 运行完成后释放的槽无人接管，导致排队任务永久停留在 QUEUED）。
+            log.info("run {} 释放执行槽（空闲 {}），尝试提升排队任务", runId, slotManager.availableSlots());
+            promoteQueued();
         }
     }
 
