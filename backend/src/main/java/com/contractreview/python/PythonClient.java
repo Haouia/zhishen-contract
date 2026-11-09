@@ -44,8 +44,9 @@ public class PythonClient {
     public record KnowledgeChunk(String chunkId, String text, int charStart, int charEnd,
             String chunkType, String articleNo) {}
 
-    /** Python {@code /internal/kb/build} 的索引构建结果（阶段③ T3.3）。 */
-    public record KbBuildResult(String collection, int chunkCount, boolean degraded) {}
+    /** Python {@code /internal/kb/build} 的索引构建结果（阶段③ T3.3 / M2-2 实际加载模型）。 */
+    public record KbBuildResult(String collection, int chunkCount, boolean degraded,
+            String modelName, String modelVersion) {}
 
     /** Python {@code /internal/kb/validate} 的抽样对账结果。 */
     public record KbValidateResult(String validationStatus, String details) {}
@@ -176,7 +177,9 @@ public class PythonClient {
         return new KbBuildResult(
                 body.path("collection").asText(),
                 body.path("chunkCount").asInt(),
-                body.path("degraded").asBoolean());
+                body.path("degraded").asBoolean(),
+                body.path("modelName").asText(null),
+                body.path("modelVersion").asText(null));
     }
 
     /** 调用 Python {@code POST /internal/contract/build} 构建合同版本索引（历史检索）。 */
@@ -199,7 +202,9 @@ public class PythonClient {
         return new KbBuildResult(
                 body.path("collection").asText(),
                 body.path("chunkCount").asInt(),
-                body.path("degraded").asBoolean());
+                body.path("degraded").asBoolean(),
+                body.path("modelName").asText(null),
+                body.path("modelVersion").asText(null));
     }
 
     /** 调用 Python {@code POST /internal/kb/validate} 抽样自检索对账。 */

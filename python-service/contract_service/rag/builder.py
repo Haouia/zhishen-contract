@@ -66,6 +66,9 @@ def build_kb_index(version_label: str, chunks: list[dict], bm25_dir: str = "data
         "collection": collection,
         "chunkCount": len(chunks),
         "degraded": embedder.degraded or chroma.degraded,
+        # M2-2：返回实际加载的模型标识/版本（degraded 时版本为 fallback 标识），供 Java 落库。
+        "modelName": embedder.model_name,
+        "modelVersion": embedder.model_version,
     }
 
 
@@ -95,6 +98,8 @@ def build_contract_index(version_id: str, blocks: list[dict],
         "collection": collection,
         "chunkCount": len(blocks),
         "degraded": embedder.degraded or chroma.degraded,
+        "modelName": embedder.model_name,
+        "modelVersion": embedder.model_version,
     }
 
 

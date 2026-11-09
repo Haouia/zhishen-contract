@@ -8,6 +8,7 @@ import contract_service.rag.chunking as chunking_mod
 from contract_service.rag.bm25 import BM25
 from contract_service.rag.builder import build_kb_index, get_chroma, get_embedder, validate_kb_index
 from contract_service.rag.chroma_store import kb_collection
+from contract_service.rag.embedding import Embedder, FALLBACK_MODEL_VERSION, MODEL_NAME, MODEL_VERSION
 from contract_service.rag.chunking import (
     MAX_TOKENS,
     OVERLAP_TOKENS,
@@ -143,6 +144,40 @@ def test_split_handbook长条目切分(monkeypatch):
 
 def test_tokenizer_mode返回合法取值():
     assert tokenizer_mode() in ("bge", "char_approx")
+
+
+# ── M2-2：真实嵌入与版本记录（降级必须明确标识，不冒充 bge） ──
+
+def test_embedder_model_version反映降级状态():
+    embedder = Embedder()
+    assert embedder.model_name == MODEL_NAME
+    embedder._degraded = False
+    assert embedder.model_version == MODEL_VERSION
+    # 降级时返回 fallback 标识，绝不继续伪装 bge 版本
+    embedder._degraded = True
+    assert embedder.model_version == FALLBACK_MODEL_VERSION
+
+
+def test_build_kb_index返回实际加载模型与降级标识(tmp_path, monkeypatch):
+    class FakeEmbedder:
+        model_name = MODEL_NAME
+        degraded = True
+
+        @property
+        def model_version(self):
+            return FALLBACK_MODEL_VERSION
+
+        def embed(self, texts):
+            return [[0.0] * 4 for _ in texts]
+
+    monkeypatch.setattr(builder, "_embedder", FakeEmbedder())
+    chunks = [{"docId": "c0001", "text": "第一条 内容甲", "sourceType": "LAW",
+               "sourceId": "s1", "chunkId": "c0001", "articleNo": "第一条",
+               "charStart": 0, "charEnd": 6}]
+    built = build_kb_index("m2-v1", chunks, bm25_dir=str(tmp_path))
+    assert built["modelName"] == MODEL_NAME
+    assert built["modelVersion"] == FALLBACK_MODEL_VERSION
+    assert built["degraded"] is True
 
 
 def test_bm25关键词检索命中():

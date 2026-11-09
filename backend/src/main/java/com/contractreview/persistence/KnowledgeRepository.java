@@ -43,7 +43,8 @@ public class KnowledgeRepository {
     /** 知识库版本。 */
     public record KnowledgeBaseVersion(String id, String versionLabel, String status,
             String embeddingModel, String embeddingModelVersion, String chunkConfig,
-            String retrievalConfig, String chromaCollection, Integer snapshotCount, Integer chunkCount) {}
+            String retrievalConfig, String chromaCollection, Integer snapshotCount, Integer chunkCount,
+            boolean indexDegraded) {}
 
     /** 知识库版本成员快照。 */
     public record VersionItem(String kbVersionId, String snapshotId, String snapshotContentSha256) {}
@@ -420,7 +421,8 @@ public class KnowledgeRepository {
     public Optional<KnowledgeBaseVersion> findKbVersionById(String id) {
         return db.sql("""
                 SELECT id, version_label, status, embedding_model, embedding_model_version,
-                       chunk_config, retrieval_config, chroma_collection, snapshot_count, chunk_count
+                       chunk_config, retrieval_config, chroma_collection, snapshot_count, chunk_count,
+                       index_degraded
                   FROM knowledge_base_version WHERE id = :id
                 """)
                 .param("id", id)
@@ -430,7 +432,8 @@ public class KnowledgeRepository {
                         rs.getString("chunk_config"), rs.getString("retrieval_config"),
                         rs.getString("chroma_collection"),
                         nullableInt(rs.getObject("snapshot_count")),
-                        nullableInt(rs.getObject("chunk_count"))))
+                        nullableInt(rs.getObject("chunk_count")),
+                        rs.getBoolean("index_degraded")))
                 .optional();
     }
 
@@ -469,18 +472,25 @@ public class KnowledgeRepository {
                 .update();
     }
 
-    /** 回填索引构建结果（chroma_collection + 计数 + index_built_at）。 */
-    public int markBuilt(String id, String chromaCollection, int snapshotCount, int chunkCount) {
+    /** 回填索引构建结果（chroma_collection + 计数 + index_built_at + 实际加载模型 + 降级标识）。 */
+    public int markBuilt(String id, String chromaCollection, int snapshotCount, int chunkCount,
+            String embeddingModel, String embeddingModelVersion, boolean indexDegraded) {
         return db.sql("""
                 UPDATE knowledge_base_version
                    SET chroma_collection = :collection, snapshot_count = :snapshotCount,
-                       chunk_count = :chunkCount, index_built_at = CURRENT_TIMESTAMP(3)
+                       chunk_count = :chunkCount, index_built_at = CURRENT_TIMESTAMP(3),
+                       embedding_model = :embeddingModel,
+                       embedding_model_version = :embeddingModelVersion,
+                       index_degraded = :indexDegraded
                  WHERE id = :id
                 """)
                 .param("id", id)
                 .param("collection", chromaCollection)
                 .param("snapshotCount", snapshotCount)
                 .param("chunkCount", chunkCount)
+                .param("embeddingModel", embeddingModel)
+                .param("embeddingModelVersion", embeddingModelVersion)
+                .param("indexDegraded", indexDegraded)
                 .update();
     }
 

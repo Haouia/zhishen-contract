@@ -9,6 +9,8 @@ import math
 
 MODEL_NAME = "BAAI/bge-small-zh-v1.5"
 MODEL_VERSION = "bge-small-zh-v1.5"
+# 降级（模型不可用）时的明确标识：不冒充 bge，写入 embedding_model_version 供追溯。
+FALLBACK_MODEL_VERSION = "char-count-fallback-64"
 _FALLBACK_DIM = 64
 
 
@@ -20,8 +22,11 @@ class Embedder:
 
     @property
     def model_version(self) -> str:
-        """嵌入模型制品版本（写入 knowledge_base_version.embedding_model_version）。"""
-        return MODEL_VERSION
+        """实际加载的嵌入制品版本（写入 knowledge_base_version.embedding_model_version）。
+
+        模型不可用降级时返回 ``char-count-fallback-64``，明确标识，不冒充 bge。
+        """
+        return FALLBACK_MODEL_VERSION if self._degraded else MODEL_VERSION
 
     @property
     def degraded(self) -> bool:

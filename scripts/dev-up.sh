@@ -50,6 +50,11 @@ if [ ! -f backend/target/contract-review-backend-0.1.0.jar ]; then
   (cd backend && mvn -q package -DskipTests)
 fi
 
+echo "==> 安装 Python 依赖（含 rag 可选组：真实 bge 嵌入 + Chroma）"
+# M2-2：显式安装 rag 组；未安装时 Embedder/Chroma 自动降级为字符计数嵌入/内存余弦，
+# 且 knowledge_base_version.index_degraded=1，明确标识不冒充真实 bge 索引。
+(cd python-service && uv sync --extra rag)
+
 echo "==> 启动 Python 服务（127.0.0.1:8100）"
 (cd python-service && nohup uv run uvicorn contract_service.api.main:app \
   --host 127.0.0.1 --port 8100 --app-dir . </dev/null > /tmp/contract-python.log 2>&1 &)

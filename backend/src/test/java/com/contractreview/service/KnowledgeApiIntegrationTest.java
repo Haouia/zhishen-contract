@@ -189,7 +189,7 @@ class KnowledgeApiIntegrationTest {
                 List.of(s1.snapshotId(), s2.snapshotId(), s3.snapshotId()), "tester");
 
         when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
-                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 3, false));
+                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 3, false, "BAAI/bge-small-zh-v1.5", "bge-small-zh-v1.5"));
         when(pythonClient.kbValidate(anyString(), anyString(), anyList()))
                 .thenReturn(new PythonClient.KbValidateResult("PASSED", "{\"checked\":3,\"matched\":3}"));
 
@@ -222,7 +222,7 @@ class KnowledgeApiIntegrationTest {
                 List.of(snapshot.snapshotId()), "tester");
 
         when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
-                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 1, false));
+                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 1, false, "BAAI/bge-small-zh-v1.5", "bge-small-zh-v1.5"));
         // Python 不可达（rest 客户端抛 ResourceAccessException，属 RuntimeException）
         when(pythonClient.kbValidate(anyString(), anyString(), anyList()))
                 .thenThrow(new org.springframework.web.client.ResourceAccessException("Python 服务不可达"));
@@ -260,7 +260,7 @@ class KnowledgeApiIntegrationTest {
         VersionResult version = knowledgeService.createVersion("kb-v1", null, null, null, null,
                 List.of(snapshot.snapshotId()), "tester");
         when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
-                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 1, false));
+                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 1, false, "BAAI/bge-small-zh-v1.5", "bge-small-zh-v1.5"));
         when(pythonClient.kbValidate(anyString(), anyString(), anyList()))
                 .thenReturn(new PythonClient.KbValidateResult("PASSED", "{\"checked\":1,\"matched\":1}"));
         knowledgeService.buildVersion(version.versionId());
@@ -280,5 +280,35 @@ class KnowledgeApiIntegrationTest {
         assertThat(hit.get("text")).isEqualTo("付款条件三十日内支付");
         assertThat(hit.get("sourceType")).isEqualTo("LAW");
         assertThat(hit.get("articleNo")).isEqualTo("第一条");
+    }
+
+    @Test
+    void 构建后记录实际加载模型与降级标识() {
+        knowledgeService.registerSource("src-a", "法规A", "LAW", "机关", "中国大陆", "MANUAL_IMPORT");
+        when(pythonClient.parseKnowledgeText(anyString(), anyString(), anyString())).thenAnswer(inv -> {
+            String content = inv.getArgument(1);
+            String sha = String.format("%064x", (long) content.hashCode() & 0xffffffffL);
+            return new KnowledgeParseResult(inv.getArgument(0), content, sha,
+                    List.of(new KnowledgeChunk("c0001", content, 0, content.length(),
+                            "ARTICLE", "第一条")));
+        });
+        SnapshotResult snapshot = importSnapshot("src-a", "付款条件三十日内支付");
+        knowledgeService.submitSnapshot(snapshot.snapshotId(), "tester");
+        // M2-2：客户端创建时传入占位模型，构建后必须以 Python 实际加载为准（不信任客户端传值）
+        VersionResult version = knowledgeService.createVersion("kb-v1", "placeholder-model",
+                "placeholder-v", null, null, List.of(snapshot.snapshotId()), "tester");
+
+        when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
+                .thenReturn(new PythonClient.KbBuildResult("kb-kb-v1-b-v1", 1, true,
+                        "BAAI/bge-small-zh-v1.5", "char-count-fallback-64"));
+        when(pythonClient.kbValidate(anyString(), anyString(), anyList()))
+                .thenReturn(new PythonClient.KbValidateResult("PASSED", "{\"checked\":1,\"matched\":1}"));
+
+        knowledgeService.buildVersion(version.versionId());
+
+        Map<String, Object> detail = knowledgeService.getVersion(version.versionId());
+        assertThat(detail.get("embeddingModel")).isEqualTo("BAAI/bge-small-zh-v1.5");
+        assertThat(detail.get("embeddingModelVersion")).isEqualTo("char-count-fallback-64");
+        assertThat(detail.get("indexDegraded")).isEqualTo(true);
     }
 }

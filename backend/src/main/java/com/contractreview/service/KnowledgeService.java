@@ -231,8 +231,10 @@ public class KnowledgeService {
             knowledgeRepository.markFailed(versionId, "索引构建失败：" + e.getMessage());
             throw e;
         }
+        // M2-2：记录实际加载的模型标识/版本与降级标识，不直接信任客户端传值。
         knowledgeRepository.markBuilt(versionId, built.collection(),
-                countSnapshots(versionId), built.chunkCount());
+                countSnapshots(versionId), built.chunkCount(),
+                built.modelName(), built.modelVersion(), built.degraded());
 
         List<Map<String, Object>> samples = chunks.stream().limit(3)
                 .map(c -> Map.of("docId", c.get("docId"), "text", c.get("text")))
@@ -349,6 +351,7 @@ public class KnowledgeService {
         m.put("status", version.status());
         m.put("embeddingModel", version.embeddingModel());
         m.put("embeddingModelVersion", version.embeddingModelVersion());
+        m.put("indexDegraded", version.indexDegraded());
         m.put("chromaCollection", version.chromaCollection());
         m.put("snapshotCount", version.snapshotCount());
         m.put("chunkCount", version.chunkCount());
