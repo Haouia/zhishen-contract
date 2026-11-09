@@ -81,9 +81,9 @@
 | AC-SEC-003 | 注入防护 | M4-3 | ✅ 已验证通过 | `ContractRepository.searchBlocks`（LIKE 转义）、`documents.py`（DOCX XXE 防护） | `mvn -q verify` + `uv run pytest` | LIKE 特殊字符转义 + DOCX 声明/实体拒绝 | 2026-11-09 |
 | AC-SEC-004 | MCP 出站最小化 | M4-3 | ✅ 已验证通过 | `McpGatewayService.java` | 代码走查 | 出站仅 query/filters/ref_id，绝不携带合同全文 | 2026-11-09 |
 | AC-SEC-005 | 错误响应无泄露 | M4-3 | ✅ 已验证通过 | `ApiExceptionHandler.java`、`api/main.py` | `mvn -q verify` | 兜底返回稳定错误码，不泄露堆栈/密钥/连接串 | 2026-11-09 |
-| AC-FLOW-001 | 审查流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-review.sh` | `bash scripts/e2e-review.sh` | 脚本就绪（bash -n 通过）；运行验证待服务启动 | 2026-11-09 |
-| AC-FLOW-002 | 问答流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-qa.sh` | `bash scripts/e2e-qa.sh` | 脚本就绪；运行验证待服务启动 | 2026-11-09 |
-| AC-FLOW-003 | 知识更新流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-knowledge.sh` | `bash scripts/e2e-knowledge.sh` | 脚本就绪；运行验证待服务启动 | 2026-11-09 |
+| AC-FLOW-001 | 审查流程 e2e | M4-1 | ✅ 已验证通过 | `scripts/e2e-review.sh` | `bash scripts/e2e-review.sh` | 实测 PASS：导入→确认→离线审查→AWAITING_APPROVAL→决定→COMPLETED（五项结果） | 2026-11-09 |
+| AC-FLOW-002 | 问答流程 e2e | M4-1 | ✅ 已验证通过 | `scripts/e2e-qa.sh` | `bash scripts/e2e-qa.sh` | 实测 PASS：ANSWERED + 1 引用（经 search_contract_history 正常工具链） | 2026-11-09 |
+| AC-FLOW-003 | 知识更新流程 e2e | M4-1 | ✅ 已验证通过 | `scripts/e2e-knowledge.sh` | `bash scripts/e2e-knowledge.sh` | 实测 PASS：登记→导入→核验→建版本→构建(VALIDATED)→激活(ACTIVE)→检索命中 | 2026-11-09 |
 | AC-OFF-001 | 无密钥启动三流程 | M1-1/M4 | 未验证 | — | `bash scripts/dev-up.sh` + e2e | — | — |
 | AC-OFF-002 | 非指定样本拒绝替身审查 | M1-1/M4 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + e2e | 专项通过（非绑定样本 SAMPLE_NOT_BOUND）；e2e 待 M4 | 2026-11-09 |
 | AC-UI-001 | 任务详情可见 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
@@ -96,8 +96,8 @@
 | AC-PERF-001 | P95 十秒目标 | M5 | 未执行 | — | `cd eval && uv run python perf_test.py` | — | — |
 | AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | 未执行 | — | `perf_test.py --concurrency 1,5,10 --redis on,off` | — | — |
 | AC-PERF-003 | EXPLAIN 索引优化 | M5 | 未执行 | — | `EXPLAIN` 留证 | — | — |
-| AC-DEL-001 | 干净环境启动 | M4 | ⏳ 进行中 | `scripts/clean-env-check.sh` | `bash scripts/clean-env-check.sh` | 检查脚本实测通过（正确识别依赖/端口/服务状态）；Java/Python 服务启动后全绿 | 2026-11-09 |
-| AC-DEL-002 | 逐阶段命令重跑 | M4 | ⏳ 进行中 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 41 tests + compat_check 均 PASS；e2e 待服务启动 | 2026-11-09 |
+| AC-DEL-001 | 干净环境启动 | M4 | ✅ 已验证通过 | `scripts/clean-env-check.sh` | `bash scripts/clean-env-check.sh` | 实测全绿（依赖/端口/数据库/服务健康 10 项 OK） | 2026-11-09 |
+| AC-DEL-002 | 逐阶段命令重跑 | M4 | ✅ 已验证通过 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 41 tests + compat_check + 四条 e2e 均 PASS | 2026-11-09 |
 | AC-DEL-003 | 简历证据对应 | M4 | ✅ 已验证通过 | `docs/resume-evidence.md` | 核查 | 成果↔证据映射 + 模拟/真实边界已写 | 2026-11-09 |
 
 ## 说明
