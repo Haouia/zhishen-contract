@@ -28,14 +28,14 @@ project-01/
 | 阶段 | 名称 | 状态 | 说明 |
 |---|---|---|---|
 | ① | 基础核查与规则 | ✅ 完成 | 治理骨架 / SQL 复验巡检 PASS / 64 测试全绿（contract-agent）/ 规则冻结 SHA-256 一致 / 8 样本 + dev-01 报告通过校验 |
-| ② | 服务与持久化 | 🟡 大量实现·M1 P0 已闭环 | 双服务骨架 + 契约 v1/v2/v3（compat_check 通过）+ 状态机/执行槽；排队饿死(P0-2)已修 |
-| ③ | 本地 RAG | ✅ M2 已闭环 | 检索/缓存/索引已实现；384/64 切分接入 + 真实嵌入版本记录 + 子版本索引重建 + 真实 Recall@5 评测（P0-5 已修） |
-| ④ | Agent 工作台 | 🟡 大量实现·M1 P0 已闭环 | 12 工具 + 审查/问答流程已实现；离线问答(P0-1)、无候选(P0-3)、失效候选(P0-6)、导出(P0-7)、Java 复验(P0-9)已修 |
-| ⑤ | 法律 MCP 与更新 | ✅ M3 已闭环 | 问答工具清单对齐 + 范围校验 + 模拟来源监测 + 补查人工核对闭环（P0-8 已修） |
-| ⑥ | 真实接入与评测 | ⬜ 未启动 | P1-C 条件执行，有门禁（docs/phase6-gate.md） |
-| ⑦ | 求职交付 | ⬜ 未开始 | 部署/演示/验收矩阵/证据文档待补；交付基础(P0-10)待 M4 |
+| ② | 服务与持久化 | ✅ 完成 | 双服务骨架 + 契约 v1/v2/v3（compat_check 通过）+ 状态机/执行槽 + 排队提升 |
+| ③ | 本地 RAG | ✅ 完成 | 检索/缓存/索引 + 384/64 切分 + 真实嵌入版本记录 + 子版本索引重建 + 真实 Recall@5 评测 |
+| ④ | Agent 工作台 | ✅ 完成 | 12+2 工具 + 审查/问答流程 + 离线问答/无候选/失效候选/导出/Java 复验闭环 |
+| ⑤ | 法律 MCP 与更新 | ✅ 完成 | 问答工具清单对齐 + 范围校验 + 模拟来源监测 + 补查人工核对闭环 |
+| ⑥ | 真实接入与评测 | ⬜ 未启动 | P1-C 条件执行，有门禁（docs/phase6-gate.md），需真实凭证 |
+| ⑦ | 求职交付 | ✅ 完成 | 部署/演示/验收矩阵/证据文档齐全（P0-10 已补），里程碑标签 m1~m4 |
 
-> 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①已完成；M1 八项正确性 P0 已闭环；**M2 RAG 真实性已闭环**（P0-5 已修：384/64 长段切分 + 真实嵌入版本记录 + 子版本合同索引 + 检索评测真实 Recall@5）；**M3 问答/MCP/知识更新已闭环**（P0-8 已修：问答工具清单 + 范围校验 + 来源监测 + 补查人工核对）；剩余 P0-10（M4 交付）按里程碑继续。里程碑 M0～M5 排期与逐项修复见该文档。
+> 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①～⑤、⑦ 已完成，**P0 全 10 项清零**；阶段⑥真实接入为 P1-C 条件执行（`docs/phase6-gate.md` 门禁未满足，未启动）。里程碑标签 `m1-correctness`/`m2-rag`/`m3-qa-mcp`/`m4-delivery`。
 
 ## 快速开始（阶段①）
 
@@ -56,11 +56,43 @@ cd contract-review-agent && uv run pytest -q
 ## 服务启动（阶段②）
 
 ```bash
+# 一键启动 MySQL + Redis + Java + Python（含 rag 可选组）
+bash scripts/dev-up.sh
+```
+
+单独启动：
+
+```bash
 # Python 内部服务（FastAPI，127.0.0.1:8100）
-cd python-service && uv sync && uv run uvicorn contract_service.api.main:app --host 127.0.0.1 --port 8100
+cd python-service && uv sync --extra rag && uv run uvicorn contract_service.api.main:app --host 127.0.0.1 --port 8100
 
 # Java 后端（Spring Boot，127.0.0.1:8080）
 cd backend && mvn spring-boot:run
 ```
+
+## 测试与验收
+
+```bash
+cd backend && mvn -q verify                          # 85 tests（Testcontainers，需 Docker）
+cd python-service && uv run pytest -q                # 41 passed
+cd python-service && uv run python ../shared/compat_check.py --version v1   # 及 v2/v3
+cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
+bash scripts/clean-env-check.sh                       # 干净环境检查
+```
+
+## 演示（全程 OFFLINE / SIMULATED，无真实密钥/合同/公网）
+
+```bash
+bash scripts/demo-flow-1.sh    # 合同审查（离线替身，五项 + 修改候选）
+bash scripts/demo-flow-2.sh    # 合同问答（ANSWERED 带引用 / INSUFFICIENT）
+bash scripts/demo-flow-3.sh    # 知识更新（登记→导入→核验→建版本→构建→激活→检索）
+```
+
+## 已知限制 / 未验证项
+
+- **纯后端范围**：Streamlit 前端（AC-UI）与评测集编制（AC-EVAL）不在本期，不宣称通过。
+- **阶段⑥真实接入未启动**：真实模型 / 真实 MCP / 官方网页抓取为 P1-C 条件执行，需满足 `docs/phase6-gate.md` 门禁（预算、真实凭证）后方可启动。
+- **模拟与真实分离**：离线替身、模拟 MCP、模拟来源监测均持续标识（`OFFLINE`/`SIMULATED`）；检索嵌入在 bge 未安装时降级为字符计数（`index_degraded=1`），不冒充真实索引。
+- 完整 AC 验收矩阵见 `docs/acceptance-matrix.md`；简历证据对应见 `docs/resume-evidence.md`。
 
 > 环境偏差：本机 3306 端口被 MySQL80 系统服务占用，`docker-compose.yml` 将 MySQL 映射到宿主 **3307**（容器内仍 3306）。干净环境若 3306 空闲可改回。
