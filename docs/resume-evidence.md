@@ -30,10 +30,11 @@
 | 项 | 状态 | 标识 |
 |---|---|---|
 | 离线审查替身 | 模拟 | `offline-dummy` / `OFFLINE` 持续标识 |
-| 法律 MCP 补查 | 模拟 | `provider=SIMULATED` |
+| 法律 MCP 补查 | **真实（北大法宝）** | `provider=PKULAW_MCP`（模拟态 `SIMULATED` 仅在 mcp_mock 测试） |
 | 来源监测 | 模拟 | `simulated=true` / `SIMULATED` |
 | 检索嵌入 | 真实（bge）或降级（字符计数） | `index_degraded` / `degraded` 显式标识 |
-| 真实模型 / 真实 MCP / 网页抓取 | 未启用 | P1-C，`docs/phase6-gate.md` 门禁 |
+| 真实模型 | **真实（DeepSeek）** | `deepseek-chat`，费用记录 `external_call.cost_estimate_micro` |
+| 网页抓取 | 未启用 | P1-C，`docs/phase6-gate.md` 门禁（官方网页未接入） |
 
 ## 4. 验收矩阵
 
