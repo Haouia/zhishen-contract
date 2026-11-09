@@ -12,11 +12,11 @@
 | 命令 | 结果 |
 |---|---|
 | `cd contract-review-agent && uv run pytest -q` | ✅ 64 passed |
-| `cd python-service && uv run pytest -q` | ✅ 28 passed |
+| `cd python-service && uv run pytest -q` | ✅ 37 passed（M2 后，含 RAG 切分/嵌入/检索专项） |
 | `shared/compat_check.py --version v1 / v2 / v3` | ✅ 三个版本均 PASS |
 | `rules.json` 规范化 SHA-256 | ✅ `ef2079cc…` 与 `docs/rule-freeze-v1.md` 一致 |
 | `dev-01-report.json` 通过 `validate_review` | ✅ PASS，证据为真实子串，正文 SHA-256 `8e425ad8…` |
-| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），**65 tests / 0 failures / 0 errors / 0 skipped**（2026-11-09，M1 全量回归，含 19 个测试类） |
+| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），**68 tests / 0 failures / 0 errors / 0 skipped**（2026-11-09，M2 全量回归，含 20 个测试类） |
 | `SQL/tools/91_verify_data.sql` 干净重放 | ✅ PASS（`overall=PASS, total_violations=0`，38 项检查全 0；2026-11-06 干净重放复验） |
 
 ## 矩阵
@@ -40,11 +40,11 @@
 | AC-QA-004 | INSUFFICIENT 零引用 | M1-1/M3-2 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + `e2e-qa.sh` | 专项通过；e2e 待 M4 | 2026-11-09 |
 | AC-QA-005 | NEEDS_INFO 关联新任务 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
 | AC-RAG-001 | 范围/版本过滤、无越权 | M1-4/M2 | ✅ 已验证通过 | `backend/.../ReferenceScopeTest.java` | `uv run pytest` + `mvn -q verify` | 专项 4 通过（KB 成员校验 + 版本范围） | 2026-11-09 |
-| AC-RAG-002 | bge 版本记录 + 384/64 切分 | M2 | 未验证 | — | `uv run pytest` + `retrieval_eval.py` | — | — |
-| AC-RAG-003 | 关键词/向量/混合对比 | M2 | 未验证 | — | `cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid` | — | — |
-| AC-RAG-004 | 完整条文/相邻段落补读 | M2 | 未验证 | — | `uv run pytest` | — | — |
-| AC-RAG-005 | 缓存键五要素隔离 | M2 | 未验证 | — | `uv run pytest` + `test-redis-fallback.sh` | — | — |
-| AC-RAG-006 | Redis 回退正常检索 | M2 | 未验证 | — | `bash scripts/test-redis-fallback.sh` | — | — |
+| AC-RAG-002 | bge 版本记录 + 384/64 切分 | M2 | ✅ 已验证通过 | `python-service/tests/test_rag.py`、`backend/.../KnowledgeApiIntegrationTest.java`、`SQL/migrations/V5__rag_embedding_degraded.sql` | `uv run pytest` + `mvn -q verify` | 384/64 边界与降级标识专项通过；构建后以实际加载模型回填 embedding_model_version | 2026-11-09 |
+| AC-RAG-003 | 关键词/向量/混合对比 | M2 | ✅ 已验证通过 | `eval/retrieval_eval.py`、`docs/retrieval-tuning-v1.md` | `cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid` | 自检索对账 + 真实 Recall@5（5 金标题）三组留档 | 2026-11-09 |
+| AC-RAG-004 | 完整条文/相邻段落补读 | M2 | ✅ 已验证通过 | `backend/.../ReferenceScopeTest.java` | `uv run pytest` + `mvn -q verify` | read_reference 范围校验 + 完整条文/段落补读（M1-4 已实现） | 2026-11-09 |
+| AC-RAG-005 | 缓存键五要素隔离 | M2 | ✅ 已验证通过 | `python-service/tests/test_cache.py` | `uv run pytest` | 缓存键 query/范围/版本/模型/配置哈希逐项隔离 | 2026-11-09 |
+| AC-RAG-006 | Redis 回退正常检索 | M2 | ✅ 已验证通过 | `scripts/test-redis-fallback.sh`、`python-service/tests/test_cache.py` | `bash scripts/test-redis-fallback.sh` | 停 Redis 回退直查不报错、事实不变 | 2026-11-09 |
 | AC-MOD-001 | 候选绑定 + 逐条决定 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
 | AC-MOD-002 | 新增事实待确认占位 | M1-3/M1-5 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
 | AC-MOD-003 | 冲突矩阵 + 候选失效 | M1-3/M1-5 | ✅ 已验证通过 | `backend/.../InvalidationPersistenceTest.java` | `mvn -q verify` | 专项 2 通过（独立事务持久化 INVALIDATED） | 2026-11-09 |
@@ -106,3 +106,4 @@
 - `AC-EVAL-*`、`AC-UI-*` 属「另立计划」范围（后端实施计划明确排除 Streamlit 与评测集编制），当前为「未执行」，不得宣称通过。
 - `AC-EXT-005/006`、`AC-EVAL-003/005`、`AC-PERF-*` 属 P1-C 条件执行，须满足 `docs/phase6-gate.md` 门禁后才启动。
 - M1 闭环（2026-11-09）：M1-1～M1-8 共 8 项 P0 正确性修复 + M0-2 基线，对应 AC 已在上表标注「✅ 已验证通过」（专项测试直接覆盖、无 e2e 依赖）或「⏳ 进行中」（代码+专项通过，完整 e2e 待 M4）。变更清单与范围冻结见 `docs/scope-freeze-m1.md`。
+- M2 RAG 真实性闭环（2026-11-09）：M2-1～M2-4 完成，P0-5（384/64 长段切分）已修，AC-RAG-001～006 全部「✅ 已验证通过」。检索评测的「真实 Recall@5」基于开发集金标（演示夹具），与阶段⑥评测集（12 合同 + 70 题）边界在 `docs/retrieval-tuning-v1.md` 中明确标注。
