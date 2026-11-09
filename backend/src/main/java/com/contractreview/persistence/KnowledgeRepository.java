@@ -518,6 +518,99 @@ public class KnowledgeRepository {
                 .update();
     }
 
+    // ── 来源监测（M3-3） ─────────────────────────────────────────
+
+    /** 已启用监测的官方来源（is_enabled=1）。 */
+    public record OfficialSource(String id, String sourceCode, String name, String domain,
+            String baseUrl, String allowedPathPattern, String issuingAuthority) {}
+
+    /** 知识来源与官方来源登记的关联信息（模拟变化用）。 */
+    public record KnowledgeSourceRef(String id, String officialSourceId, String title, String sourceType) {}
+
+    public List<OfficialSource> findEnabledOfficialSources() {
+        return db.sql("""
+                SELECT id, source_code, name, domain, base_url, allowed_path_pattern, issuing_authority
+                  FROM official_source_registry WHERE is_enabled = 1
+                """)
+                .query((rs, i) -> new OfficialSource(
+                        rs.getString("id"), rs.getString("source_code"), rs.getString("name"),
+                        rs.getString("domain"), rs.getString("base_url"),
+                        rs.getString("allowed_path_pattern"), rs.getString("issuing_authority")))
+                .list();
+    }
+
+    /** 按官方来源登记 id 查关联的知识来源（仅一处，避免歧义）。 */
+    public Optional<String> findKnowledgeSourceIdByOfficialSource(String officialSourceId) {
+        return db.sql("SELECT id FROM knowledge_source WHERE official_source_id = :id LIMIT 1")
+                .param("id", officialSourceId)
+                .query(String.class)
+                .optional();
+    }
+
+    /** 按知识来源 code 查关联信息（id + 官方来源登记 id + 标题 + 来源类型）。 */
+    public Optional<KnowledgeSourceRef> findSourceRefByCode(String sourceCode) {
+        return db.sql("""
+                SELECT id, official_source_id, title, source_type FROM knowledge_source
+                 WHERE source_code = :code
+                """)
+                .param("code", sourceCode)
+                .query((rs, i) -> new KnowledgeSourceRef(
+                        rs.getString("id"), rs.getString("official_source_id"),
+                        rs.getString("title"), rs.getString("source_type")))
+                .optional();
+    }
+
+    /** 查知识来源最新快照的正文摘要（作为来源监测的 previous_content_sha256）。 */
+    public Optional<String> findLatestSnapshotSha(String knowledgeSourceId) {
+        return db.sql("""
+                SELECT content_sha256 FROM knowledge_snapshot
+                 WHERE source_id = :id ORDER BY revision_no DESC LIMIT 1
+                """)
+                .param("id", knowledgeSourceId)
+                .query(String.class)
+                .optional();
+    }
+
+    /** 插入官方来源检查记录（NO_CHANGE / CHANGED / FAILED，受 CHECK 约束）。 */
+    public int insertSourceCheck(String id, String officialSourceId, String knowledgeSourceId,
+            String checkedUrl, String status, Integer httpStatus, String contentSha256,
+            String previousContentSha256, String snapshotId, String errorMessage, Integer elapsedMs) {
+        return db.sql("""
+                INSERT INTO official_source_check
+                    (id, official_source_id, knowledge_source_id, checked_url, status, http_status,
+                     content_sha256, previous_content_sha256, snapshot_id, error_message, elapsed_ms)
+                VALUES (:id, :officialSourceId, :knowledgeSourceId, :checkedUrl, :status, :httpStatus,
+                     :contentSha256, :previousContentSha256, :snapshotId, :errorMessage, :elapsedMs)
+                """)
+                .param("id", id)
+                .param("officialSourceId", officialSourceId)
+                .param("knowledgeSourceId", knowledgeSourceId, Types.VARCHAR)
+                .param("checkedUrl", checkedUrl, Types.VARCHAR)
+                .param("status", status)
+                .param("httpStatus", httpStatus, Types.INTEGER)
+                .param("contentSha256", contentSha256, Types.VARCHAR)
+                .param("previousContentSha256", previousContentSha256, Types.VARCHAR)
+                .param("snapshotId", snapshotId, Types.VARCHAR)
+                .param("errorMessage", errorMessage, Types.VARCHAR)
+                .param("elapsedMs", elapsedMs, Types.INTEGER)
+                .update();
+    }
+
+    /** 更新来源最后检查时间与结果（失败保留旧 ACTIVE 版本，仅记录时间与错误）。 */
+    public int updateSourceLastCheck(String officialSourceId, boolean success, String error) {
+        return db.sql("""
+                UPDATE official_source_registry
+                   SET last_checked_at = CURRENT_TIMESTAMP(3),
+                       last_success_at = CASE WHEN :success THEN CURRENT_TIMESTAMP(3) ELSE last_success_at END,
+                       last_error = :error
+                 WHERE id = :id
+                """)
+                .param("success", success)
+                .param("error", error, Types.VARCHAR)
+                .param("id", officialSourceId)
+                .update();
+    }
+
     private static Integer nullableInt(Object value) {
         return value == null ? null : ((Number) value).intValue();
     }

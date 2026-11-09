@@ -41,6 +41,14 @@ app:
     tools-cache-ttl: ${MCP_TOOLS_CACHE_TTL:5m}
     # 白名单：仅放行这两个远端工具，远端新增工具不自动开放
     allowed-tools: ${MCP_ALLOWED_TOOLS:search_legal_references,get_legal_reference}
+  # 官方来源监测（M3-3，模拟检查）：默认关闭；开启后每日按 cron 遍历登记且启用的来源。
+  source-monitor:
+    enabled: ${SOURCE_MONITOR_ENABLED:false}
+    cron: ${SOURCE_MONITOR_CRON:0 0 2 * * *}
+    # 三项独立限制：抓取大小（字节）、处理超时、批次；不套用合同 20,000 字符上限。
+    max-fetch-bytes: ${SOURCE_MONITOR_MAX_FETCH_BYTES:500000}
+    timeout: ${SOURCE_MONITOR_TIMEOUT:30s}
+    batch-size: ${SOURCE_MONITOR_BATCH_SIZE:5}
 
 management:
   endpoints:

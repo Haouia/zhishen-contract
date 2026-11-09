@@ -1,6 +1,7 @@
 package com.contractreview.api.rest.knowledge;
 
 import com.contractreview.service.KnowledgeService;
+import com.contractreview.service.SourceMonitorService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,10 +50,16 @@ public class KnowledgeController {
     /** 知识检索请求。 */
     public record RetrieveRequest(String query, String kbVersionId, Integer topK) {}
 
-    private final KnowledgeService knowledgeService;
+    /** 模拟来源变化请求（M3-3，SIMULATED）。 */
+    public record SimulateChangeRequest(String content) {}
 
-    public KnowledgeController(KnowledgeService knowledgeService) {
+    private final KnowledgeService knowledgeService;
+    private final SourceMonitorService sourceMonitorService;
+
+    public KnowledgeController(KnowledgeService knowledgeService,
+            SourceMonitorService sourceMonitorService) {
         this.knowledgeService = knowledgeService;
+        this.sourceMonitorService = sourceMonitorService;
     }
 
     /** 登记知识来源。 */
@@ -140,5 +147,18 @@ public class KnowledgeController {
         int requested = request.topK() == null ? 5 : request.topK();
         int topK = Math.max(1, Math.min(20, requested));
         return knowledgeService.retrieveKb(request.query(), request.kbVersionId(), topK);
+    }
+
+    /** 手动触发来源监测（M3-3，模拟 official_source_check；返回 NO_CHANGE/CHANGED/FAILED 汇总）。 */
+    @PostMapping("/sources/check")
+    public Map<String, Object> checkSources() {
+        return sourceMonitorService.runSourceChecks();
+    }
+
+    /** 模拟来源变化（M3-3，SIMULATED）：记录 CHANGED + 生成 PENDING_VERIFICATION 快照，不自动发布。 */
+    @PostMapping("/sources/{sourceCode}/simulate-change")
+    public Map<String, Object> simulateChange(@PathVariable String sourceCode,
+            @RequestBody SimulateChangeRequest request) {
+        return sourceMonitorService.simulateSourceChange(sourceCode, request.content());
     }
 }
