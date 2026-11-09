@@ -338,6 +338,32 @@ public class ContractRepository {
                 .update();
     }
 
+    /** 回填子版本的创建决定（两段式：先建子版本再落决定，最后回填 created_by_decision_id）。 */
+    public int backfillChildVersionDecision(String versionId, String decisionId) {
+        return db.sql("""
+                UPDATE contract_version SET created_by_decision_id = :decisionId WHERE id = :id
+                """)
+                .param("decisionId", decisionId)
+                .param("id", versionId)
+                .update();
+    }
+
+    /** 更新合同版本派生索引状态（NOT_BUILT / BUILT / FAILED，M2-3）。 */
+    public int markIndexStatus(String versionId, String status) {
+        return db.sql("UPDATE contract_version SET index_status = :status WHERE id = :id")
+                .param("status", status)
+                .param("id", versionId)
+                .update();
+    }
+
+    /** 查询合同版本派生索引状态（缺省 NOT_BUILT）。 */
+    public Optional<String> findIndexStatus(String versionId) {
+        return db.sql("SELECT index_status FROM contract_version WHERE id = :id")
+                .param("id", versionId)
+                .query(String.class)
+                .optional();
+    }
+
     // ── 导出（contract_export，T4.3） ─────────────────────────────
 
     /** 导出校验结果（回读）。 */

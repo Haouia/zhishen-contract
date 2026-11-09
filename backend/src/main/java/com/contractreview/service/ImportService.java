@@ -118,9 +118,12 @@ public class ImportService {
         }
         try {
             pythonClient.contractBuild(versionId, blocks);
+            // M2-3：索引状态显式化——构建成功方可参与历史检索
+            contractRepository.markIndexStatus(versionId, "BUILT");
         } catch (Exception e) {
-            // 降级设计：派生索引失败不阻断合同导入，历史检索对未建索引版本返回空
-            log.warn("合同版本 {} 索引构建失败（历史检索将返回空）：{}", versionId, e.getMessage());
+            // 降级设计：派生索引失败不阻断合同导入，历史检索跳过该版本并明确降级
+            contractRepository.markIndexStatus(versionId, "FAILED");
+            log.warn("合同版本 {} 索引构建失败（历史检索将跳过并降级）：{}", versionId, e.getMessage());
         }
     }
 

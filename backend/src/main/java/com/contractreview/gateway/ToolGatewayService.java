@@ -196,20 +196,28 @@ public class ToolGatewayService {
         return result;
     }
 
-    /** 只检索用户选定的历史合同版本（question_task_contract ≤10，逐版本校验存在）。 */
+    /** 只检索用户选定的历史合同版本（question_task_contract ≤10，逐版本校验存在；未建索引版本跳过并降级）。 */
     private Map<String, Object> searchContractHistory(RunHeader run, Map<String, Object> arguments) {
         List<String> versionIds = runRepository.findQuestionContractVersionIds(run.id());
+        List<String> searchable = new ArrayList<>();
+        boolean skipped = false;
         for (String vid : versionIds) {
             contractRepository.findVersionById(vid).orElseThrow(() ->
                     new ConflictException(ErrorCode.NOT_FOUND, "选定合同版本不存在：" + vid));
+            // M2-3：仅 BUILT 版本参与检索；未建/失败版本跳过并显式降级，不返回空结果冒充无资料
+            if ("BUILT".equals(contractRepository.findIndexStatus(vid).orElse("NOT_BUILT"))) {
+                searchable.add(vid);
+            } else {
+                skipped = true;
+            }
         }
         String query = stringArg(arguments, "query");
         int topK = topKArg(arguments);
-        RetrieveResponse response = pythonClient.retrieve(query, "contract", null, versionIds, topK);
+        RetrieveResponse response = pythonClient.retrieve(query, "contract", null, searchable, topK);
         List<Map<String, Object>> hits = enrichContractHits(response.hits());
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("hits", hits);
-        result.put("degraded", response.degraded());
+        result.put("degraded", skipped || response.degraded());
         return result;
     }
 

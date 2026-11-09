@@ -15,6 +15,9 @@ import com.contractreview.persistence.ResultRepository;
 import com.contractreview.persistence.ResultRepository.Revision;
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.RunRepository.RunHeader;
+import com.contractreview.python.PythonClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -62,13 +65,16 @@ public class ApprovalService {
     private final IdempotencyService idempotencyService;
     private final RequestFingerprint fingerprint;
     private final RunDispatcher runDispatcher;
+    private final PythonClient pythonClient;
     private final TransactionTemplate tx;
     private final TransactionTemplate newTx;
+
+    private static final Logger log = LoggerFactory.getLogger(ApprovalService.class);
 
     public ApprovalService(ContractRepository contractRepository, ResultRepository resultRepository,
             DecisionRepository decisionRepository, RunRepository runRepository,
             ConflictResolver conflictResolver, IdempotencyService idempotencyService,
-            RequestFingerprint fingerprint, RunDispatcher runDispatcher,
+            RequestFingerprint fingerprint, RunDispatcher runDispatcher, PythonClient pythonClient,
             PlatformTransactionManager transactionManager) {
         this.contractRepository = contractRepository;
         this.resultRepository = resultRepository;
@@ -78,6 +84,7 @@ public class ApprovalService {
         this.idempotencyService = idempotencyService;
         this.fingerprint = fingerprint;
         this.runDispatcher = runDispatcher;
+        this.pythonClient = pythonClient;
         this.tx = new TransactionTemplate(transactionManager);
         // M1-5：失效候选须在独立事务持久化——本事务随后抛冲突回滚，同事务写入会一并丢失
         this.newTx = new TransactionTemplate(transactionManager);
@@ -154,6 +161,11 @@ public class ApprovalService {
         // 事务提交成功后才恢复图（先落库后恢复图）；resume 幂等命中返回既有版本。
         // 复用（幂等命中）时不再 resume，避免 apply_node → apply_decision 的重复触发。
         if (!result.reused()) {
+            // M2-3：修改决定生成的子版本此前不重建合同索引，历史问答检索不到。
+            // 派生索引构建在事务外、幂等、失败不阻断业务（标记 FAILED 并跳过检索）。
+            if (result.resultVersionId() != null) {
+                buildChildVersionIndex(result.resultVersionId());
+            }
             runDispatcher.resumeAfterDecision(runId, sorted);
         }
         return result;
@@ -262,6 +274,10 @@ public class ApprovalService {
         String decidedBy = operator == null || operator.isBlank() ? "system" : operator;
         decisionRepository.insertReviewDecision(decisionId, runId, key, accepted.size(), rejected.size(),
                 resultVersionId, noContentChange, decidedBy);
+        // 回填子版本的创建决定（决定已落库，满足 fk_cv_created_decision）
+        if (resultVersionId != null) {
+            contractRepository.backfillChildVersionDecision(resultVersionId, decisionId);
+        }
         for (Revision r : accepted) {
             decisionRepository.insertDecisionItem(decisionId, r.id(), "ACCEPTED", null);
         }
@@ -291,9 +307,11 @@ public class ApprovalService {
         String newText = applied.stream().map(ConflictResolver.AppliedBlock::text)
                 .collect(Collectors.joining("\n"));
         String newSha = fingerprint.sha256Hex(newText);
+        // created_by_decision_id 先置 NULL：决定（review_decision）尚未落库，两表循环外键须两段式——
+        // 先建子版本（result_contract_version_id 指向它），再落决定，最后回填 created_by_decision_id。
         contractRepository.insertChildVersion(childVersionId, parent.contractId(), versionNo, parent.id(),
                 "PASTED_TEXT", "TEXT", newText, newSha, newText.length(),
-                DECISION_PARSER, "v1", NORMALIZATION_VERSION, null, null, run.id(), decisionId);
+                DECISION_PARSER, "v1", NORMALIZATION_VERSION, null, null, run.id(), null);
 
         int seq = 1;
         for (ConflictResolver.AppliedBlock b : applied) {
@@ -304,6 +322,32 @@ public class ApprovalService {
         }
         contractRepository.updateCurrentVersion(parent.contractId(), childVersionId);
         return childVersionId;
+    }
+
+    /**
+     * 重建子版本合同索引（M2-3，供历史检索 search_contract_history）。
+     *
+     * <p>派生索引构建在决定事务提交之后执行，幂等（Chroma/BM25 按 docId upsert），
+     * 不改变 MySQL 业务事实；失败仅标记 {@code FAILED}，该版本不再参与历史检索。</p>
+     */
+    private void buildChildVersionIndex(String versionId) {
+        try {
+            List<Map<String, Object>> blocks = new ArrayList<>();
+            for (ContractBlock b : contractRepository.findBlocksByVersion(versionId)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("docId", versionId + ":" + b.blockId());
+                m.put("text", b.text());
+                m.put("versionId", versionId);
+                m.put("blockId", b.blockId());
+                m.put("seqNo", b.seqNo());
+                blocks.add(m);
+            }
+            pythonClient.contractBuild(versionId, blocks);
+            contractRepository.markIndexStatus(versionId, "BUILT");
+        } catch (Exception e) {
+            contractRepository.markIndexStatus(versionId, "FAILED");
+            log.warn("子版本 {} 索引构建失败（历史检索将跳过并降级）：{}", versionId, e.getMessage());
+        }
     }
 
     private Map<String, Object> toMap(Confirmation c) {
