@@ -148,8 +148,15 @@ def validate_review(raw, doc: Document, seen: set[str]) -> Review:
         if statuses[r.rule_id] == "NO_ISSUE":
             raise ValueError("未发现问题的检查项不应生成修改")
         # Numbers in existing facts may be retained; new terms require an explicit placeholder.
+        # 个位整数（如（1）（2）或「第 1 条」的列表编号）不视为金额/期限，避免真实模型按列表
+        # 编号组织修订候选时被误判；两位及以上、或含小数点/千分位的数字视为具体金额/期限，
+        # 须在原文出现或使用【待确认：具体内容】占位。
         numbers = set(re.findall(r"\d+(?:[.,]\d+)*", doc.text()))
         proposed = re.sub(r"【待确认[^】]*】", "", r.replacement)
-        if set(re.findall(r"\d+(?:[.,]\d+)*", proposed)) - numbers:
-            raise ValueError("新增金额或期限请使用【待确认：具体内容】占位")
+        for token in re.findall(r"\d+(?:[.,]\d+)*", proposed):
+            if token in numbers:
+                continue
+            int_part = token.split(".")[0].split(",")[0]
+            if len(int_part) >= 2 or "." in token or "," in token:
+                raise ValueError("新增金额或期限请使用【待确认：具体内容】占位")
     return result
