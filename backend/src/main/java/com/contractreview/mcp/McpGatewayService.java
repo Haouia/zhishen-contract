@@ -60,7 +60,7 @@ public class McpGatewayService {
 
     private static final String STAGE = "LEGAL_MCP";
     private static final String CALL_KIND = "LEGAL_MCP";
-    private static final String PROVIDER = "SIMULATED";
+    private static final String PROVIDER = "PKULAW_MCP";
 
     private final boolean enabled;
     private final String baseUrl;
@@ -129,26 +129,22 @@ public class McpGatewayService {
         this.tx = new TransactionTemplate(transactionManager);
     }
 
-    /** {@code search_legal_references(query, filters)}：按关键词检索公开法规条文摘录。 */
+    /** {@code search_legal_references(query)}：语义检索北大法宝条文（映射 search_law_articles）。 */
     public Map<String, Object> searchLegalReferences(String runId, Map<String, Object> arguments) {
         Map<String, Object> outbound = new LinkedHashMap<>();
-        outbound.put("query", strArg(arguments, "query", ""));
-        Object filters = arguments == null ? null : arguments.get("filters");
-        if (filters != null) {
-            outbound.put("filters", filters);
-        }
-        return invoke(runId, "search_legal_references", outbound, true);
+        outbound.put("query_text", strArg(arguments, "query", ""));
+        return invoke(runId, "search_law_articles", outbound, true);
     }
 
-    /** {@code get_legal_reference(ref_id)}：读取单条条文全文。 */
+    /** {@code get_legal_reference(ref_id)}：检索单条条文全文（search_law_articles 已返回全文）。 */
     public Map<String, Object> getLegalReference(String runId, Map<String, Object> arguments) {
         String refId = strArg(arguments, "ref_id", null);
         if (refId == null || refId.isBlank()) {
             return degradedReference("FAILED", ErrorCode.MCP_UNAVAILABLE.code(), "缺少参数 ref_id");
         }
         Map<String, Object> outbound = new LinkedHashMap<>();
-        outbound.put("ref_id", refId);
-        return invoke(runId, "get_legal_reference", outbound, false);
+        outbound.put("query_text", refId);
+        return invoke(runId, "search_law_articles", outbound, false);
     }
 
     /**
@@ -265,33 +261,28 @@ public class McpGatewayService {
                 : degradedReference("FAILED", code.code(), errText);
     }
 
-    /** 检索成功：结构化为命中清单（仅 snippet，不落 full-content legal_reference）。 */
+    /** 检索成功：结构化为命中清单（北大法宝 search_law_articles 返回 result[]，含全文）。 */
     private Map<String, Object> handleSearch(long callId, String attemptId, String runId, JsonNode node) {
-        JsonNode results = node.get("results");
+        JsonNode results = node.get("result");
         if (results == null || !results.isArray()) {
-            if (node.get("items") != null) {
-                failAttempt(callId, attemptId, runId, "search_legal_references",
-                        ErrorCode.MCP_SCHEMA_CHANGED, "字段漂移：results→items");
-                return degradedSearch("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "字段漂移：results→items");
-            }
-            failAttempt(callId, attemptId, runId, "search_legal_references",
-                    ErrorCode.MCP_SCHEMA_CHANGED, "缺少 results 字段");
-            return degradedSearch("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "缺少 results 字段");
+            failAttempt(callId, attemptId, runId, "search_law_articles",
+                    ErrorCode.MCP_SCHEMA_CHANGED, "缺少 result 字段");
+            return degradedSearch("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "缺少 result 字段");
         }
 
         List<Map<String, Object>> hits = new ArrayList<>();
         for (JsonNode r : results) {
             Map<String, Object> h = new LinkedHashMap<>();
-            h.put("refId", text(r, "ref_id"));
-            h.put("title", text(r, "title"));
-            h.put("articleNo", text(r, "article_no"));
-            h.put("effectStatus", text(r, "effect_status"));
-            h.put("snippet", text(r, "snippet"));
+            h.put("refId", text(r, "gid"));
+            h.put("title", text(r, "law_title"));
+            h.put("articleNo", text(r, "article_label"));
+            h.put("effectStatus", text(r, "timeliness"));
+            h.put("snippet", text(r, "article_content"));
             hits.add(h);
         }
 
         String summary = writeJson(Map.of("hitCount", hits.size()));
-        succeedAttempt(callId, attemptId, runId, "search_legal_references", node.toString(),
+        succeedAttempt(callId, attemptId, runId, "search_law_articles", node.toString(),
                 "检索命中 " + hits.size() + " 条");
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -300,41 +291,37 @@ public class McpGatewayService {
         return result;
     }
 
-    /** 全文读取成功：结构化为 legal_reference（provider=SIMULATED）并落库。 */
+    /** 全文读取：search_law_articles 已返回全文，取 result[0] 结构化为 legal_reference 落库。 */
     private Map<String, Object> handleFetch(long callId, String attemptId, String runId, JsonNode node) {
-        // no_content：content 为空；schema_changed：content→body 漂移
-        String content = text(node, "content");
-        if (node.has("content") && (content == null || content.isEmpty())) {
-            failAttempt(callId, attemptId, runId, "get_legal_reference",
-                    ErrorCode.MCP_NO_CONTENT, "响应缺正文（content 为空）");
+        JsonNode results = node.get("result");
+        if (results == null || !results.isArray() || results.size() == 0) {
+            String payload = "{\"notFound\":true}";
+            succeedAttempt(callId, attemptId, runId, "search_law_articles", payload, "条文不存在，空结果");
+            return degradedReference("SUCCEEDED", null, "条文不存在");
+        }
+        JsonNode r = results.get(0);
+        String content = text(r, "article_content");
+        if (content == null || content.isEmpty()) {
+            failAttempt(callId, attemptId, runId, "search_law_articles",
+                    ErrorCode.MCP_NO_CONTENT, "响应缺正文（article_content 为空）");
             return degradedReference("FAILED", ErrorCode.MCP_NO_CONTENT.code(), "响应缺正文");
         }
-        if (!node.has("content")) {
-            if (node.has("body")) {
-                failAttempt(callId, attemptId, runId, "get_legal_reference",
-                        ErrorCode.MCP_SCHEMA_CHANGED, "字段漂移：content→body");
-                return degradedReference("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "字段漂移：content→body");
-            }
-            failAttempt(callId, attemptId, runId, "get_legal_reference",
-                    ErrorCode.MCP_SCHEMA_CHANGED, "缺少 content 字段");
-            return degradedReference("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "缺少 content 字段");
-        }
 
-        String refId = text(node, "ref_id");
-        String title = text(node, "title");
-        String articleNo = text(node, "article_no");
-        String issuer = text(node, "issuer");
-        LocalDate issueDate = parseDate(text(node, "issue_date"));
-        LocalDate effectiveDate = parseDate(text(node, "effective_date"));
-        String effectStatusSource = text(node, "effect_status_source");
-        String effectStatus = normalizeEffectStatus(text(node, "effect_status"), effectStatusSource);
-        String contentSha = content == null ? null : fingerprint.sha256Hex(content);
+        String refId = text(r, "gid");
+        String title = text(r, "law_title");
+        String articleNo = text(r, "article_label");
+        String issuer = text(r, "issue_department");
+        LocalDate issueDate = parseDate(text(r, "issue_date"));
+        LocalDate effectiveDate = parseDate(text(r, "implementation_date"));
+        String sourceUrl = text(r, "citation");
+        String effectStatus = normalizeEffectStatus(text(r, "timeliness"), sourceUrl);
+        String contentSha = fingerprint.sha256Hex(content);
 
         // ③ 事务：external_call DONE + legal_reference 落库 + supplement SUCCEEDED
         tx.executeWithoutResult(status -> {
             legalReferenceRepository.insert(UUID.randomUUID().toString(), PROVIDER, refId, title,
-                    articleNo, issuer, issueDate, effectiveDate, effectStatus, effectStatusSource,
-                    null, content, contentSha, callId, attemptId);
+                    articleNo, issuer, issueDate, effectiveDate, effectStatus, sourceUrl,
+                    sourceUrl, content, contentSha, callId, attemptId);
             externalCallRepository.markDone(callId, node.toString(), fingerprint.sha256Hex(node.toString()),
                     "{}", null, 0L, "CNY", true, null, null);
             supplementRepository.finish(attemptId, "SUCCEEDED", "读取条文 " + refId, null);
@@ -351,7 +338,7 @@ public class McpGatewayService {
         result.put("issueDate", issueDate == null ? null : issueDate.toString());
         result.put("effectiveDate", effectiveDate == null ? null : effectiveDate.toString());
         result.put("effectStatus", effectStatus);
-        result.put("effectStatusSource", effectStatusSource);
+        result.put("effectStatusSource", sourceUrl);
         result.put("content", content);
         result.put("provider", PROVIDER);
         result.put("verificationStatus", "UNVERIFIED");
