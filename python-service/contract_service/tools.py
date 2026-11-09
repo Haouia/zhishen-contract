@@ -39,6 +39,15 @@ class ReadReferenceArgs(Strict):
     scope: Literal["kb", "contract"] = "kb"
 
 
+class SearchLegalRefsArgs(Strict):
+    query: str = Field(min_length=1, max_length=100)
+    filters: dict | None = None
+
+
+class GetLegalRefArgs(Strict):
+    ref_id: str = Field(min_length=1)
+
+
 ARGUMENTS = {
     "read_contract_blocks": ReadArgs,
     "search_contract": SearchArgs,
@@ -48,6 +57,8 @@ ARGUMENTS = {
     "search_contract_history": RetrieveArgs,
     "read_reference": ReadReferenceArgs,
     "submit_answer": Answer,
+    "search_legal_references": SearchLegalRefsArgs,
+    "get_legal_reference": GetLegalRefArgs,
 }
 DESCRIPTIONS = {
     "read_contract_blocks": "读取完整原文段落。输入段落 ID；缺失或无问题判定前必须读取全文。",
@@ -59,13 +70,17 @@ DESCRIPTIONS = {
     "read_reference": "读取检索命中对应的完整条文、资料原文或相邻段落并保留定位。",
     "submit_answer": "提交带引用的问答结果并校验结构、业务状态和引用。ANSWERED 至少一条引用；"
                      "INSUFFICIENT/NEEDS_INFO 保存说明；FAILED 保存失败原因。",
+    "search_legal_references": "本地资料不足时按关键词检索公开法规条文摘录（法律 MCP 补查），返回命中及定位。",
+    "get_legal_reference": "读取补查命中的单条法规条文全文（法律 MCP 补查）。",
 }
 
-# 按任务类型分授权子集（阶段⑤补查 4 工具不进入任何子集，由 Java 网关整体禁用）。
+# 按任务类型分授权子集（与 Java ToolAllowlist 顺序一致）。官方网页 2 工具
+# （search_official_sources / fetch_official_source）不进入任何子集，由 Java 网关整体禁用。
 REVIEW_TOOL_NAMES = ["read_contract_blocks", "search_contract", "get_review_rules",
                      "submit_review", "retrieve_knowledge", "read_reference"]
 QUESTION_TOOL_NAMES = ["read_contract_blocks", "search_contract", "retrieve_knowledge",
-                       "search_contract_history", "read_reference", "submit_answer"]
+                       "search_contract_history", "read_reference", "submit_answer",
+                       "search_legal_references", "get_legal_reference"]
 
 
 def tool_specs(names: list[str]) -> list[dict]:

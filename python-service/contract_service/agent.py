@@ -76,6 +76,7 @@ def graph_for(gateway: GatewayClient, kind: str):
     is_review = kind == "review"
     final_tool = "submit_review" if is_review else "submit_answer"
     specs = tool_specs(REVIEW_TOOL_NAMES if is_review else QUESTION_TOOL_NAMES)
+    allowed_names = set(REVIEW_TOOL_NAMES if is_review else QUESTION_TOOL_NAMES)
 
     def model_node(state):
         rounds = state.get("rounds", 0)
@@ -119,22 +120,27 @@ def graph_for(gateway: GatewayClient, kind: str):
                 return {"error": f"{final_tool} 必须为最后一个调用"}
             name = (call.get("function") or {}).get("name", "")
             raw_args = (call.get("function") or {}).get("arguments", "{}")
-            try:
-                args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
-            except (ValueError, TypeError):
+            # M3-1：未知/越权工具名不再直接转发到 Java 网关，先在本侧校验清单。
+            if name not in allowed_names:
                 errors += 1
-                output = {"error": "工具参数非法 JSON"}
+                output = {"error": f"未知工具或不在当前任务授权清单：{name}"}
             else:
                 try:
-                    output = gateway.tool_execute(state["rid"], name, args)
-                    if name == final_tool:
-                        report = output
-                    if name == "read_contract_blocks":
-                        for b in output.get("blocks", []) or []:
-                            seen.add(b.get("id"))
-                except GatewayError as exc:
+                    args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
+                except (ValueError, TypeError):
                     errors += 1
-                    output = {"error": exc.message}
+                    output = {"error": "工具参数非法 JSON"}
+                else:
+                    try:
+                        output = gateway.tool_execute(state["rid"], name, args)
+                        if name == final_tool:
+                            report = output
+                        if name == "read_contract_blocks":
+                            for b in output.get("blocks", []) or []:
+                                seen.add(b.get("id"))
+                    except GatewayError as exc:
+                        errors += 1
+                        output = {"error": exc.message}
             count += 1
             messages.append({
                 "role": "tool",
