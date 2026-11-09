@@ -96,11 +96,18 @@ public class QuestionService {
         if (versionIds.size() > 10) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "检索范围最多 10 个合同版本");
         }
+        // M3-2：检索范围必须非空；逐版本校验存在并判定是否当前版本
+        if (versionIds.isEmpty()) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "检索范围至少需要一个合同版本");
+        }
+        List<Boolean> currents = new ArrayList<>();
         for (String vid : versionIds) {
             contractRepository.findVersionById(vid).orElseThrow(() ->
                     new ConflictException(ErrorCode.NOT_FOUND, "合同版本不存在：" + vid));
+            currents.add(contractRepository.isCurrentVersion(vid));
         }
-        List<String> kinds = normalizeKinds(req.selectionKinds(), versionIds.size());
+        validateScope(scopeMode, versionIds, currents);
+        List<String> kinds = resolveKinds(req.selectionKinds(), versionIds, currents);
 
         String kbVersionId = req.knowledgeBaseVersionId() != null ? req.knowledgeBaseVersionId()
                 : knowledgeRepository.findActiveKbVersionId()
@@ -118,7 +125,7 @@ public class QuestionService {
                     "模型未启用或非离线替身：" + OfflineModel.DUMMY_PROFILE_ID);
         }
 
-        LocalDate queryDate = LocalDate.now();
+        LocalDate queryDate = resolveQueryDate(req.relatedRunId());
         String requestSha256 = buildRequestSha256(req.questionText(), scopeMode, versionIds,
                 kinds, req.relatedRunId(), kbVersionId, profile.profileCode(), queryDate);
 
@@ -172,19 +179,69 @@ public class QuestionService {
         return c.sourceVersionId() + ":" + c.sourceRef();
     }
 
-    private List<String> normalizeKinds(List<String> kinds, int size) {
-        if (kinds == null) {
-            kinds = List.of();
-        }
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < size; i++) {
-            String kind = i < kinds.size() && kinds.get(i) != null ? kinds.get(i) : "HISTORY";
-            if (!"CURRENT".equals(kind) && !"HISTORY".equals(kind)) {
-                throw new ConflictException(ErrorCode.VALIDATION_ERROR, "未知选择类型：" + kind);
+    /**
+     * 校验范围模式与所选版本当前性一致（M3-2）。
+     *
+     * <p>空范围已在入口拒绝；此处按 scope 校验：CURRENT_CONTRACT 至少一个当前版本；
+     * CURRENT_AND_HISTORY 必须同时含当前与历史版本；HISTORY_CONTRACTS 至少一个版本（已保证）。</p>
+     */
+    private void validateScope(String scopeMode, List<String> versionIds, List<Boolean> currents) {
+        long currentCount = currents.stream().filter(Boolean::booleanValue).count();
+        switch (scopeMode) {
+            case "CURRENT_CONTRACT" -> {
+                if (currentCount == 0) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                            "CURRENT_CONTRACT 必须包含至少一个当前合同版本");
+                }
             }
-            out.add(kind);
+            case "CURRENT_AND_HISTORY" -> {
+                if (currentCount == 0 || currentCount == versionIds.size()) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                            "CURRENT_AND_HISTORY 必须同时包含当前与历史版本");
+                }
+            }
+            default -> { /* HISTORY_CONTRACTS：至少一个版本已由非空保证 */ }
+        }
+    }
+
+    /**
+     * 解析选择类型（CURRENT/HISTORY）：以版本实际状态为准，显式传入的类型须与实际一致。
+     */
+    private List<String> resolveKinds(List<String> kinds, List<String> versionIds, List<Boolean> currents) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < versionIds.size(); i++) {
+            String actual = currents.get(i) ? "CURRENT" : "HISTORY";
+            if (kinds != null && i < kinds.size() && kinds.get(i) != null) {
+                String provided = kinds.get(i);
+                if (!"CURRENT".equals(provided) && !"HISTORY".equals(provided)) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR, "未知选择类型：" + provided);
+                }
+                if (!provided.equals(actual)) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                            "选择类型与版本实际状态不一致：" + versionIds.get(i));
+                }
+            }
+            out.add(actual);
         }
         return out;
+    }
+
+    /**
+     * 解析查询日期（M3-2）：补充信息任务（relatedRunId 非空）关联原任务，
+     * 原任务的查询日期不得被改写，新任务沿用原查询日期；独立问答用当天。
+     */
+    private LocalDate resolveQueryDate(String relatedRunId) {
+        if (relatedRunId == null || relatedRunId.isBlank()) {
+            return LocalDate.now();
+        }
+        RunHeader related = runRepository.findRunHeader(relatedRunId)
+                .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND,
+                        "关联原任务不存在：" + relatedRunId));
+        if (!"QUESTION".equals(related.runType())) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR,
+                    "关联任务必须是问答任务：" + relatedRunId);
+        }
+        return related.queryDate();
     }
 
     private Map<String, Object> parseJson(String json) {

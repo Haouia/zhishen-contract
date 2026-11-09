@@ -364,6 +364,19 @@ public class ContractRepository {
                 .optional();
     }
 
+    /** 版本是否为所属合同的当前版本（contract.current_version_id = version.id，M3-2）。 */
+    public boolean isCurrentVersion(String versionId) {
+        Integer count = db.sql("""
+                SELECT COUNT(*) FROM contract_version cv
+                  JOIN contract c ON c.id = cv.contract_id
+                 WHERE cv.id = :versionId AND c.current_version_id = cv.id
+                """)
+                .param("versionId", versionId)
+                .query(Integer.class)
+                .single();
+        return count != null && count > 0;
+    }
+
     // ── 导出（contract_export，T4.3） ─────────────────────────────
 
     /** 导出校验结果（回读）。 */
