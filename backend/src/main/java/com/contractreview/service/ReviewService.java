@@ -116,17 +116,19 @@ public class ReviewService {
         ModelProfile profile = configRepository.findModelById(modelProfileId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.MODEL_DISABLED,
                         "模型配置不存在：" + modelProfileId));
-        if (!profile.enabled() || !"OFFLINE_DUMMY".equals(profile.mode())) {
+        if (!profile.enabled()) {
             throw new ConflictException(ErrorCode.MODEL_DISABLED,
-                    "模型未启用或非离线替身：" + modelProfileId);
+                    "模型未启用：" + modelProfileId);
         }
+        // M5：mode 按 profile 的 mode 映射（OFFLINE_DUMMY→OFFLINE，LIVE→LIVE）
+        String runMode = "OFFLINE_DUMMY".equals(profile.mode()) ? "OFFLINE" : "LIVE";
 
         LocalDate queryDate = LocalDate.now();
         String requestSha256 = buildRequestSha256(req.contractVersionId(), content, party,
                 kbVersionId, ruleVersionId, modelProfileId, profile.profileCode(), queryDate);
 
         String runId = runCoordinator.createRun(new RunCoordinator.CreateRunRequest(
-                "REVIEW", "OFFLINE", req.contractVersionId(), kbVersionId, ruleVersionId,
+                "REVIEW", runMode, req.contractVersionId(), kbVersionId, ruleVersionId,
                 modelProfileId, profile.profileCode(), queryDate, requestSha256,
                 party.partyName(), party.partyRole(), content.id(), party.id(),
                 null, null, null, null, null, req.idempotencyKey()));

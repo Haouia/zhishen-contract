@@ -211,14 +211,41 @@ public class ModelGatewayService {
         });
     }
 
-    /** ③ 事务：DONE → 结算（离线替身费用 0，已知）。 */
+    /** ③ 事务：DONE → 结算（离线替身费用 0；真实模型按用量×单价计费，未知则显式 NULL）。 */
     private void completeCall(String runId, long callId, Map<String, Object> response) {
         String payload = fingerprint.canonicalize(response);
+        Map<String, Object> usage = usageOf(response);
+        Long costMicro = costMicroOf(usage);
+        boolean costKnown = costKnownOf(usage);
         tx.executeWithoutResult(status -> {
             externalCallRepository.markDone(callId, payload, fingerprint.sha256Hex(payload),
-                    "{}", null, 0L, "CNY", true, null, null);
-            budgetService.settle(runId, callId, 0L, 0L);
+                    fingerprint.canonicalize(usage), null, costMicro, "CNY", costKnown, null, null);
+            budgetService.settle(runId, callId, 0L, costMicro);
         });
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> usageOf(Map<String, Object> response) {
+        Object usage = response == null ? null : response.get("usage");
+        return usage instanceof Map ? (Map<String, Object>) usage : Map.of();
+    }
+
+    private Long costMicroOf(Map<String, Object> usage) {
+        Object cost = usage.get("cost_micro");
+        if (cost instanceof Number n) {
+            return n.longValue();
+        }
+        // 离线替身：无 usage → 费用 0（已知免费）
+        return 0L;
+    }
+
+    private boolean costKnownOf(Map<String, Object> usage) {
+        Object known = usage.get("cost_known");
+        if (known instanceof Boolean b) {
+            return b;
+        }
+        // 离线替身：无 usage → 费用已知（0）
+        return true;
     }
 
     private Map<String, Object> dispatch(boolean offline, boolean question, ModelProfile profile,

@@ -33,6 +33,7 @@ public enum ErrorCode {
     SAMPLE_NOT_BOUND("SAMPLE_NOT_BOUND", "非绑定样本，OFFLINE 审查被拒"),
     MODEL_DISABLED("MODEL_DISABLED", "模型已禁用"),
     MODEL_NOT_IMPLEMENTED("MODEL_NOT_IMPLEMENTED", "真实模型接入待阶段⑥"),
+    MODEL_ERROR("MODEL_ERROR", "真实模型调用失败"),
 
     // ── 工具（F1 tools/execute，T2.4 仅 4 个审查工具） ──────
     TOOL_NOT_ALLOWED("TOOL_NOT_ALLOWED", "工具未在当前任务授权清单内"),
