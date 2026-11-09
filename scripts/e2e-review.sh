@@ -12,6 +12,7 @@ cd "$ROOT_DIR"
 JAVA="http://127.0.0.1:8080"
 CONTRACT="$ROOT_DIR/datasets/dev/contracts/dev-01.docx"
 jget() { python -c "import sys,json;print(json.load(sys.stdin).get('$1',''))"; }
+post() { printf '%s' "$2" | curl -s -X POST "$JAVA$1" -H 'Content-Type: application/json' --data-binary @-; }
 b64()  { python -c "import base64,sys;print(base64.b64encode(open(sys.argv[1],'rb').read()).decode())" "$1"; }
 
 echo "==> 前置检查"
@@ -19,30 +20,26 @@ curl -sf "$JAVA/actuator/health" >/dev/null || { echo "错误：Java 未就绪" 
 [ -f "$CONTRACT" ] || { echo "错误：缺少 $CONTRACT" >&2; exit 1; }
 
 echo "==> 1) 导入 dev-01（OFFLINE 离线样本）"
-IMP=$(curl -sf -X POST "$JAVA/api/contracts/import" -H 'Content-Type: application/json' \
-  -d "{\"filename\":\"dev-01.docx\",\"dataBase64\":\"$(b64 "$CONTRACT")\"}")
+IMP=$(post "/api/contracts/import" "{\"filename\":\"dev-01.docx\",\"dataBase64\":\"$(b64 "$CONTRACT")\"}")
 CONTRACT_ID=$(echo "$IMP" | jget contractId)
 VERSION_ID=$(echo "$IMP" | jget versionId)
 echo "  contractId=$CONTRACT_ID versionId=$VERSION_ID"
 
 echo "==> 2) 正文 + 主体确认"
-CONTENT_CONF=$(curl -sf -X POST "$JAVA/api/contracts/$CONTRACT_ID/versions/$VERSION_ID/confirmations" \
-  -H 'Content-Type: application/json' -d '{"type":"CONTENT","confirmedBy":"e2e"}')
-CONTENT_ID=$(echo "$CONTENT_CONF" | jget id)
-PARTY_CONF=$(curl -sf -X POST "$JAVA/api/contracts/$CONTRACT_ID/versions/$VERSION_ID/confirmations" \
-  -H 'Content-Type: application/json' \
-  -d '{"type":"PARTY","partyName":"甲方","partyRole":"SERVICE_PROVIDER","confirmedBy":"e2e"}')
-PARTY_ID=$(echo "$PARTY_CONF" | jget id)
+CONTENT_ID=$(post "/api/contracts/$CONTRACT_ID/versions/$VERSION_ID/confirmations" \
+  '{"type":"CONTENT","confirmedBy":"e2e"}' | jget id)
+PARTY_ID=$(post "/api/contracts/$CONTRACT_ID/versions/$VERSION_ID/confirmations" \
+  '{"type":"PARTY","partyName":"甲方","partyRole":"SERVICE_PROVIDER","confirmedBy":"e2e"}' | jget id)
 echo "  contentConfirmationId=$CONTENT_ID partyConfirmationId=$PARTY_ID"
 
 echo "==> 3) 创建审查运行（OFFLINE）"
-RUN_ID=$(curl -sf -X POST "$JAVA/api/reviews" -H 'Content-Type: application/json' \
-  -d "{\"contractVersionId\":\"$VERSION_ID\",\"contentConfirmationId\":\"$CONTENT_ID\",\"partyConfirmationId\":\"$PARTY_ID\",\"idempotencyKey\":\"e2e-review-$VERSION_ID\"}" | jget runId)
+RUN_ID=$(post "/api/reviews" \
+  "{\"contractVersionId\":\"$VERSION_ID\",\"contentConfirmationId\":\"$CONTENT_ID\",\"partyConfirmationId\":\"$PARTY_ID\",\"idempotencyKey\":\"e2e-review-$VERSION_ID\"}" | jget runId)
 echo "  runId=$RUN_ID"
 
 echo "==> 4) 等待进入 AWAITING_APPROVAL（离线替身生成候选）"
 for _ in $(seq 1 60); do
-  STATUS=$(curl -sf "$JAVA/api/runs/$RUN_ID" | jget status)
+  STATUS=$(curl -s "$JAVA/api/runs/$RUN_ID" | jget status)
   echo "  状态=$STATUS"
   [ "$STATUS" = "AWAITING_APPROVAL" ] && break
   [ "$STATUS" = "FAILED" ] && { echo "错误：运行失败"; exit 1; }
@@ -51,13 +48,12 @@ done
 [ "$STATUS" = "AWAITING_APPROVAL" ] || { echo "错误：未在限时内进入 AWAITING_APPROVAL" >&2; exit 1; }
 
 echo "==> 5) 提交修改决定（接受候选 rev-payment-1）"
-curl -sf -X POST "$JAVA/api/reviews/$RUN_ID/decision" -H 'Content-Type: application/json' \
-  -d '{"acceptedIds":["rev-payment-1"],"operator":"e2e"}' >/dev/null
-STATUS=$(curl -sf "$JAVA/api/runs/$RUN_ID" | jget status)
+post "/api/reviews/$RUN_ID/decision" '{"acceptedIds":["rev-payment-1"],"operator":"e2e"}' >/dev/null
+STATUS=$(curl -s "$JAVA/api/runs/$RUN_ID" | jget status)
 echo "  决定后状态=$STATUS"
 
-echo "==> 6) 审查结果"
-curl -sf "$JAVA/api/reviews/$RUN_ID/result" | python -c \
-  "import sys,json; d=json.load(sys.stdin); print('  五项：', [(f['rule_id'],f['status']) for f in d.get('findings',[])])"
+echo "==> 6) 审查结果（五项）"
+curl -s "$JAVA/api/reviews/$RUN_ID/result" | python -c \
+  "import sys,json; d=json.load(sys.stdin); f=d.get('report',{}).get('findings',[]); print('  status=%s findings=%s' % (d.get('status'), [(x['rule_id'],x['status']) for x in f]))"
 
 echo "完成：e2e-review PASS（runId=$RUN_ID，OFFLINE）"
