@@ -14,6 +14,9 @@ fi
 
 # Java 与 Python 共用同一内部网关令牌（Python→Java 反向调用鉴权）；两侧必须同源
 export INTERNAL_TOKEN="${INTERNAL_TOKEN:-dev-internal-token}"
+# Git Bash 路径转换：禁用后以 / 开头的环境变量值（如 MCP_ENDPOINT=/mcp-law-search-service）
+# 不会被转成 C:/Program Files/Git/... 导致 URL 拼接错误（阶段⑥真实 MCP 接入依赖）。
+export MSYS_NO_PATHCONV=1
 
 echo "==> 启动依赖服务（MySQL + Redis）"
 docker compose up -d mysql redis
