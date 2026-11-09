@@ -52,17 +52,20 @@
   {
     "id": "q011",
     "type": "knowledge",
-    "question": "技术开发合同的验收标准一般应如何约定？"
+    "question": "技术开发合同的验收标准一般应如何约定？",
+    "expectedDocIds": ["snap-guide:0001"]
   },
   {
     "id": "q012",
     "type": "knowledge",
-    "question": "逾期付款的违约责任通常包含哪些要素？"
+    "question": "逾期付款的违约责任通常包含哪些要素？",
+    "expectedDocIds": ["snap-guide:0002"]
   },
   {
     "id": "q013",
     "type": "knowledge",
-    "question": "知识产权的归属与授权有什么区别？"
+    "question": "知识产权的归属与授权有什么区别？",
+    "expectedDocIds": ["snap-guide:0004"]
   },
   {
     "id": "q014",
@@ -87,12 +90,14 @@
   {
     "id": "q018",
     "type": "knowledge",
-    "question": "交付成果清单缺失会产生什么后果？"
+    "question": "交付成果清单缺失会产生什么后果？",
+    "expectedDocIds": ["snap-guide:0003"]
   },
   {
     "id": "q019",
     "type": "knowledge",
-    "question": "知识产权转让与许可使用的边界在哪里？"
+    "question": "知识产权转让与许可使用的边界在哪里？",
+    "expectedDocIds": ["snap-guide:0004"]
   },
   {
     "id": "q020",

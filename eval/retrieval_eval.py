@@ -1,16 +1,18 @@
 """检索调参评测（阶段③ T3.5）。
 
 对开发样本知识库跑 keyword（BM25）/ vector（向量）/ hybrid（RRF 融合）三组检索，
-以"自检索对账"（chunk 前 N 字查询召回自身）客观计算 Recall@5，并输出对比报告
-``docs/retrieval-tuning-v1.md``。
+同时输出两类指标并写入对比报告 ``docs/retrieval-tuning-v1.md``：
+
+- **自检索对账 Recall@5**：chunk 前 20 字查询召回自身，仅验证检索管线连通；
+- **真实 Recall@5**：以开发题金标 ``expectedDocIds`` 为 ground truth，衡量语义区分度。
 
 - 降级说明：未安装 ``sentence-transformers`` / ``chromadb``（rag 可选组）时，
   Embedder/Chroma 自动降级为确定性字符计数嵌入与内存暴力余弦，仅用于开发对比，
   报告会显著标注 ``degraded``，不得伪装真实索引。
-- 评测集（12 合同 + 70 题带 ground truth）阶段⑥才编制，届时在此脚本扩展真实
-  Recall@5 计算。
+- 开发集（演示夹具）与阶段⑥评测集（12 合同 + 70 题带 ground truth）边界明确，本脚本
+  不宣称评测集通过。
 
-用法：cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
+用法：cd eval && uv sync --extra rag && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
 """
 from __future__ import annotations
 
@@ -60,12 +62,21 @@ DEV_KB = [
 
 
 def load_dev_questions() -> list[dict]:
-    """读取 30 道开发题中的 knowledge 题（定性样例查询，无 ground truth）。"""
+    """读取 30 道开发题中的 knowledge 题（定性样例查询）。"""
     path = ROOT / "datasets" / "dev" / "questions.json"
     if not path.exists():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
     return [q for q in data if q.get("type") == "knowledge"]
+
+
+def load_dev_gold() -> list[dict]:
+    """读取带检索金标（expectedDocIds）的开发题，用于「真实 Recall@5」计算。
+
+    与「自检索对账」（chunk 前 N 字查询召回自身，仅验证检索管线连通）不同，
+    真实 Recall@5 以人工标注的 docId 为 ground truth，衡量语义检索区分度。
+    """
+    return [q for q in load_dev_questions() if q.get("expectedDocIds")]
 
 
 def build_index(chunks: list[dict], workdir: str):
@@ -111,6 +122,19 @@ def self_retrieval_recall(chunks, embedder, chroma, collection, bm, methods, top
     return {m: recall[m] / max(1, len(chunks)) for m in methods}
 
 
+def real_recall(gold_questions, embedder, chroma, collection, bm, methods, top_k) -> dict[str, float]:
+    """真实 Recall@5：以开发题金标（expectedDocIds）为 ground truth，top-k 命中任一金标即计 1。"""
+    recall = {m: 0 for m in methods}
+    for q in gold_questions:
+        expected = set(q["expectedDocIds"])
+        for m in methods:
+            hits = set(rank(m, q["question"], embedder, chroma, collection, bm, top_k))
+            if hits & expected:
+                recall[m] += 1
+    n = max(1, len(gold_questions))
+    return {m: recall[m] / n for m in methods}
+
+
 def sample_queries(questions, embedder, chroma, collection, bm, methods, top_k, limit=5) -> list[dict]:
     """开发题定性样例：打印三组 top-k docId（无 ground truth，仅人工对比）。"""
     rows = []
@@ -122,18 +146,20 @@ def sample_queries(questions, embedder, chroma, collection, bm, methods, top_k, 
     return rows
 
 
-def write_report(out: Path, methods, recall, degraded, top_k, samples) -> None:
+def write_report(out: Path, methods, recall, real, degraded, top_k, samples, gold_count) -> None:
     lines = [
         "# 检索调参对比报告 v1",
         "",
         f"- 生成日期：{date.today().isoformat()}",
         f"- 方法：{', '.join(methods)}（top_k={top_k}）",
-        f"- 评测方式：自检索对账（chunk 前 {QUERY_PREFIX_CHARS} 字查询召回自身）",
+        f"- 评测方式：自检索对账（chunk 前 {QUERY_PREFIX_CHARS} 字查询召回自身） + 真实 Recall@5（开发题金标 {gold_count} 题）",
         f"- 嵌入模型：{MODEL_NAME}",
         f"- 降级状态：{'是（字符计数嵌入 + 内存余弦，仅开发对比）' if degraded else '否（真实 bge 嵌入 + Chroma）'}",
         f"- RRF k={RRF_K}；BM25 k1=1.5, b=0.75",
         "",
-        "## 三组 Recall@5 对比",
+        "## 自检索对账 Recall@5（管线验证，非语义区分度）",
+        "",
+        "> 以每个 chunk 前 20 字为查询，统计「召回自身」的比例，仅验证检索管线连通。",
         "",
         "| 方法 | Recall@5 |",
         "|---|---|",
@@ -142,7 +168,19 @@ def write_report(out: Path, methods, recall, degraded, top_k, samples) -> None:
         lines.append(f"| {m} | {recall[m]:.4f} |")
     lines += [
         "",
-        "## 开发题定性样例（前 5 题，无 ground truth，仅人工对比 top-5 docId）",
+        "## 真实 Recall@5（开发集金标，语义区分度）",
+        "",
+        f"> 以 {gold_count} 道带 expectedDocIds 金标的开发题为 ground truth，top-k 命中任一金标即计 1。",
+        "> 开发集为演示夹具，非阶段⑥评测集（12 合同 + 70 题）。",
+        "",
+        "| 方法 | Recall@5 |",
+        "|---|---|",
+    ]
+    for m in methods:
+        lines.append(f"| {m} | {real[m]:.4f} |")
+    lines += [
+        "",
+        "## 开发题定性样例（前 5 题，仅人工对比 top-5 docId）",
         "",
     ]
     for s in samples:
@@ -154,7 +192,8 @@ def write_report(out: Path, methods, recall, degraded, top_k, samples) -> None:
     lines += [
         "## 结论",
         "",
-        "- 本报告基于开发样本（演示夹具）自检索对账；真实语义区分度需阶段⑥评测集（12 合同 + 70 题带 ground truth）。",
+        "- 「自检索对账 Recall@5」只证明检索管线连通，不代表语义区分度；语义质量以「真实 Recall@5」为准。",
+        "- 本报告基于开发样本（演示夹具）；真实评测集（12 合同 + 70 题带 ground truth）阶段⑥才编制。",
     ]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -174,19 +213,25 @@ def main() -> int:
         raise SystemExit("--methods 至少一项")
 
     chunks = DEV_KB
+    gold = load_dev_gold()
     with tempfile.TemporaryDirectory() as workdir:
         embedder, chroma, collection, bm = build_index(chunks, workdir)
         recall = self_retrieval_recall(chunks, embedder, chroma, collection, bm, methods, args.top_k)
+        real = real_recall(gold, embedder, chroma, collection, bm, methods, args.top_k)
         samples = sample_queries(load_dev_questions(), embedder, chroma, collection, bm,
                                  methods, args.top_k)
         degraded = embedder.degraded or chroma.degraded
 
     print(f"检索调参评测（{args.set}）：")
+    print("  自检索对账 Recall@5（管线验证）：")
     for m in methods:
-        print(f"  {m:8s} Recall@{args.top_k} = {recall[m]:.4f}")
+        print(f"    {m:8s} = {recall[m]:.4f}")
+    print(f"  真实 Recall@5（开发集金标 {len(gold)} 题）：")
+    for m in methods:
+        print(f"    {m:8s} = {real[m]:.4f}")
     print(f"  降级状态：{'degraded' if degraded else 'real'}")
     out = Path(args.out)
-    write_report(out, methods, recall, degraded, args.top_k, samples)
+    write_report(out, methods, recall, real, degraded, args.top_k, samples, len(gold))
     print(f"报告已写入：{out}")
     return 0
 
