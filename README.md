@@ -2,6 +2,8 @@
 
 合同审查与知识问答系统（求职展示用途）。本仓库为**后端实施**主目录，前端为 `UI/` 静态原型（本次后端计划不实现 Streamlit）。
 
+> **范围决策（M4-5）**：本期采用**纯后端范围**——交付 Java + Python 双服务、MySQL 数据模型、RAG 检索、Agent 编排、知识库生命周期、MCP 补查与来源监测。Streamlit 七类界面（AC-UI）与评测集编制（AC-EVAL）不在本期，**不宣称 AC-UI / AC-EVAL / 阶段⑥真实接入通过**。模拟/真实边界见 `docs/resume-evidence.md`。
+
 - 需求与计划：`需求pro/`（需求规格说明书、后端实施展开计划 V1.0、后续实施计划 V1.0、功能模块）
 - 数据库设计：`SQL/`（MySQL 8.0.26 + Flyway 迁移 + 一致性巡检）
 - 既有 Python Agent 原型：`contract-review-agent/`（只加测试，阶段②复制改造复用）

@@ -76,14 +76,14 @@
 | AC-EXT-004 | 模拟/真实分列 | M3-4/M4 | ✅ 已验证通过 | `McpGatewayService.java`（provider=SIMULATED）、`SourceMonitorService.java`（simulated=true） | 代码走查 | 模拟标识持续可见，真实接入归 M5 | 2026-11-09 |
 | AC-EXT-005 | 真实 MCP 冒烟（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
 | AC-EXT-006 | 真实双模型+官方来源（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
-| AC-SEC-001 | 密钥/敏感扫描 | M4-3 | 未验证 | — | grep 扫描 | — | — |
-| AC-SEC-002 | 样本脱敏/无公开部署 | M4-3 | 未验证 | — | 核查 | — | — |
-| AC-SEC-003 | 注入防护 | M4-3 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-SEC-004 | MCP 出站最小化 | M4-3 | 未验证 | — | 代码走查 | — | — |
-| AC-SEC-005 | 错误响应无泄露 | M4-3 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-FLOW-001 | 审查流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-review.sh` | — | — |
-| AC-FLOW-002 | 问答流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-qa.sh` | — | — |
-| AC-FLOW-003 | 知识更新流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-knowledge.sh` | — | — |
+| AC-SEC-001 | 密钥/敏感扫描 | M4-3 | ✅ 已验证通过 | `git grep` 扫描 + `.gitignore` | grep 扫描 | 无硬编码密钥（token 均走环境变量占位）；`.env`/`target`/`.venv`/`data` 未提交 | 2026-11-09 |
+| AC-SEC-002 | 样本脱敏/无公开部署 | M4-3 | ✅ 已验证通过 | `datasets/dev/`、`offline-*.json` | 核查 | 开发样本为演示夹具（SIMULATED），无真实合同/个人信息；本机单用户无公网部署 | 2026-11-09 |
+| AC-SEC-003 | 注入防护 | M4-3 | ✅ 已验证通过 | `ContractRepository.searchBlocks`（LIKE 转义）、`documents.py`（DOCX XXE 防护） | `mvn -q verify` + `uv run pytest` | LIKE 特殊字符转义 + DOCX 声明/实体拒绝 | 2026-11-09 |
+| AC-SEC-004 | MCP 出站最小化 | M4-3 | ✅ 已验证通过 | `McpGatewayService.java` | 代码走查 | 出站仅 query/filters/ref_id，绝不携带合同全文 | 2026-11-09 |
+| AC-SEC-005 | 错误响应无泄露 | M4-3 | ✅ 已验证通过 | `ApiExceptionHandler.java`、`api/main.py` | `mvn -q verify` | 兜底返回稳定错误码，不泄露堆栈/密钥/连接串 | 2026-11-09 |
+| AC-FLOW-001 | 审查流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-review.sh` | `bash scripts/e2e-review.sh` | 脚本就绪（bash -n 通过）；运行验证待服务启动 | 2026-11-09 |
+| AC-FLOW-002 | 问答流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-qa.sh` | `bash scripts/e2e-qa.sh` | 脚本就绪；运行验证待服务启动 | 2026-11-09 |
+| AC-FLOW-003 | 知识更新流程 e2e | M4-1 | ⏳ 进行中 | `scripts/e2e-knowledge.sh` | `bash scripts/e2e-knowledge.sh` | 脚本就绪；运行验证待服务启动 | 2026-11-09 |
 | AC-OFF-001 | 无密钥启动三流程 | M1-1/M4 | 未验证 | — | `bash scripts/dev-up.sh` + e2e | — | — |
 | AC-OFF-002 | 非指定样本拒绝替身审查 | M1-1/M4 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + e2e | 专项通过（非绑定样本 SAMPLE_NOT_BOUND）；e2e 待 M4 | 2026-11-09 |
 | AC-UI-001 | 任务详情可见 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
@@ -96,9 +96,9 @@
 | AC-PERF-001 | P95 十秒目标 | M5 | 未执行 | — | `cd eval && uv run python perf_test.py` | — | — |
 | AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | 未执行 | — | `perf_test.py --concurrency 1,5,10 --redis on,off` | — | — |
 | AC-PERF-003 | EXPLAIN 索引优化 | M5 | 未执行 | — | `EXPLAIN` 留证 | — | — |
-| AC-DEL-001 | 干净环境启动 | M4 | 未验证 | — | `bash scripts/clean-env-check.sh` | — | — |
-| AC-DEL-002 | 逐阶段命令重跑 | M4 | 未验证 | — | 逐阶段检查命令 | — | — |
-| AC-DEL-003 | 简历证据对应 | M4 | 未验证 | — | `docs/resume-evidence.md` | — | — |
+| AC-DEL-001 | 干净环境启动 | M4 | ⏳ 进行中 | `scripts/clean-env-check.sh` | `bash scripts/clean-env-check.sh` | 检查脚本实测通过（正确识别依赖/端口/服务状态）；Java/Python 服务启动后全绿 | 2026-11-09 |
+| AC-DEL-002 | 逐阶段命令重跑 | M4 | ⏳ 进行中 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 41 tests + compat_check 均 PASS；e2e 待服务启动 | 2026-11-09 |
+| AC-DEL-003 | 简历证据对应 | M4 | ✅ 已验证通过 | `docs/resume-evidence.md` | 核查 | 成果↔证据映射 + 模拟/真实边界已写 | 2026-11-09 |
 
 ## 说明
 
@@ -108,3 +108,4 @@
 - M1 闭环（2026-11-09）：M1-1～M1-8 共 8 项 P0 正确性修复 + M0-2 基线，对应 AC 已在上表标注「✅ 已验证通过」（专项测试直接覆盖、无 e2e 依赖）或「⏳ 进行中」（代码+专项通过，完整 e2e 待 M4）。变更清单与范围冻结见 `docs/scope-freeze-m1.md`。
 - M2 RAG 真实性闭环（2026-11-09）：M2-1～M2-4 完成，P0-5（384/64 长段切分）已修，AC-RAG-001～006 全部「✅ 已验证通过」。检索评测的「真实 Recall@5」基于开发集金标（演示夹具），与阶段⑥评测集（12 合同 + 70 题）边界在 `docs/retrieval-tuning-v1.md` 中明确标注。
 - M3 问答/MCP/知识更新闭环（2026-11-09）：M3-1～M3-5 完成，P0-8（问答 MCP 补查不可达 + 来源监测缺失）已修。问答范围校验（QuestionScopeValidationTest）、来源监测（SourceMonitorTest）、补查人工核对（ManualReviewTest）、MCP 协议与故障注入（test_mcp_mock.py）均有专项证据；来源监测与 MCP 补查均为「模拟」，真实接入归 M5（P1-C 门禁）。
+- M4 交付收尾（2026-11-09）：M4-1 e2e/演示脚本就绪（`scripts/e2e-*.sh`、`demo-flow-*.sh`、`clean-env-check.sh` 实测通过）、M4-2 文档补齐（`docs/ARCHITECTURE|DEPLOYMENT|API|resume-evidence|phase6-gate`）、M4-3 安全检查通过（AC-SEC-001～005）、M4-5 范围决策=纯后端（不宣称 AC-UI/AC-EVAL）。AC-FLOW/AC-DEL 的运行验证需 Java+Python 服务启动后复跑（e2e 脚本已就绪，`⏳ 进行中`）。
