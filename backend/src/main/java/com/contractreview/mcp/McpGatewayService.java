@@ -14,6 +14,8 @@ import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
 import io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException;
 import io.modelcontextprotocol.spec.McpSchema;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -57,6 +59,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class McpGatewayService {
+
+    private static final Logger log = LoggerFactory.getLogger(McpGatewayService.class);
 
     private static final String STAGE = "LEGAL_MCP";
     private static final String CALL_KIND = "LEGAL_MCP";
@@ -233,7 +237,10 @@ public class McpGatewayService {
         if (Boolean.TRUE.equals(result.isError())) {
             return handleErrorResult(callId, attemptId, runId, toolName, text, isSearch);
         }
-        JsonNode node = parseJson(text);
+        // 优先 structuredContent（Spring AI MCP 结构化 JSON），回退解析首个 text
+        Object structured = result.structuredContent();
+        JsonNode node = structured == null || structured instanceof Boolean
+                ? parseJson(text) : mapper.valueToTree(structured);
         if (node == null) {
             // 响应不是 JSON：字段变化/结构漂移
             failAttempt(callId, attemptId, runId, toolName, ErrorCode.MCP_SCHEMA_CHANGED,
@@ -458,6 +465,7 @@ public class McpGatewayService {
                 cachedTools = new CachedTools(tools, System.nanoTime());
                 return tools;
             } catch (RuntimeException e) {
+                log.error("MCP tools/list 失败（{}）：{}", baseUrl + endpoint, e.toString());
                 if (cached != null) {
                     return cached.tools();
                 }
