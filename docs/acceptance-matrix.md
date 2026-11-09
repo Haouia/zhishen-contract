@@ -16,7 +16,7 @@
 | `shared/compat_check.py --version v1 / v2 / v3` | ✅ 三个版本均 PASS |
 | `rules.json` 规范化 SHA-256 | ✅ `ef2079cc…` 与 `docs/rule-freeze-v1.md` 一致 |
 | `dev-01-report.json` 通过 `validate_review` | ✅ PASS，证据为真实子串，正文 SHA-256 `8e425ad8…` |
-| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），45 tests / 0 failures / 0 errors（含 9 个 Testcontainers 集成测试） |
+| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），**65 tests / 0 failures / 0 errors / 0 skipped**（2026-11-09，M1 全量回归，含 19 个测试类） |
 | `SQL/tools/91_verify_data.sql` 干净重放 | ✅ PASS（`overall=PASS, total_violations=0`，38 项检查全 0；2026-11-06 干净重放复验） |
 
 ## 矩阵
@@ -30,16 +30,16 @@
 | AC-DOC-005 | 正文+主体双确认、不默认乙方 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
 | AC-DOC-006 | 阅读顺序/表格异常风险提示 | M0/M1 | 未验证 | — | `mvn -q verify` | — | — |
 | AC-REV-001 | 五项各一次 + 四态枚举 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
-| AC-REV-002 | 全文覆盖前置 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
-| AC-REV-003 | 引用可定位真实子串 | M1-7/M4 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-REV-002 | 全文覆盖前置 | M1-7/M4 | ✅ 已验证通过 | `backend/.../JavaReviewRevalidationTest.java` | `uv run pytest` + `mvn -q verify` | Java 端专项 4 通过；Python 端 validate_review 阶段①已验 | 2026-11-09 |
+| AC-REV-003 | 引用可定位真实子串 | M1-7/M4 | ✅ 已验证通过 | `backend/.../JavaReviewRevalidationTest.java` | `uv run pytest` + `mvn -q verify` | Java 端专项 4 通过；Python 端 validate_review 阶段①已验 | 2026-11-09 |
 | AC-REV-004 | 结果/原因/证据/依据/候选关联 | M1-7/M4 | 未验证 | — | `mvn -q verify` | — | — |
 | AC-REV-005 | 不表述为法律强制结论 | M1-7/M4 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-QA-001 | 问答版本范围保存 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-001 | 问答版本范围保存 | M1-1/M3-2 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + `e2e-qa.sh` | 专项 2 通过（问题+KB+范围绑定）；e2e 待 M4 | 2026-11-09 |
 | AC-QA-002 | ≤10份、未选合同不泄露 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
 | AC-QA-003 | 可定位引用 + 引用校验 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
-| AC-QA-004 | INSUFFICIENT 零引用 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
+| AC-QA-004 | INSUFFICIENT 零引用 | M1-1/M3-2 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + `e2e-qa.sh` | 专项通过；e2e 待 M4 | 2026-11-09 |
 | AC-QA-005 | NEEDS_INFO 关联新任务 | M1-1/M3-2 | 未验证 | — | `mvn -q verify` + `e2e-qa.sh` | — | — |
-| AC-RAG-001 | 范围/版本过滤、无越权 | M1-4/M2 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
+| AC-RAG-001 | 范围/版本过滤、无越权 | M1-4/M2 | ✅ 已验证通过 | `backend/.../ReferenceScopeTest.java` | `uv run pytest` + `mvn -q verify` | 专项 4 通过（KB 成员校验 + 版本范围） | 2026-11-09 |
 | AC-RAG-002 | bge 版本记录 + 384/64 切分 | M2 | 未验证 | — | `uv run pytest` + `retrieval_eval.py` | — | — |
 | AC-RAG-003 | 关键词/向量/混合对比 | M2 | 未验证 | — | `cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid` | — | — |
 | AC-RAG-004 | 完整条文/相邻段落补读 | M2 | 未验证 | — | `uv run pytest` | — | — |
@@ -47,18 +47,18 @@
 | AC-RAG-006 | Redis 回退正常检索 | M2 | 未验证 | — | `bash scripts/test-redis-fallback.sh` | — | — |
 | AC-MOD-001 | 候选绑定 + 逐条决定 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
 | AC-MOD-002 | 新增事实待确认占位 | M1-3/M1-5 | 未验证 | — | `uv run pytest` + `mvn -q verify` | — | — |
-| AC-MOD-003 | 冲突矩阵 + 候选失效 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-003 | 冲突矩阵 + 候选失效 | M1-3/M1-5 | ✅ 已验证通过 | `backend/.../InvalidationPersistenceTest.java` | `mvn -q verify` | 专项 2 通过（独立事务持久化 INVALIDATED） | 2026-11-09 |
 | AC-MOD-004 | 事务原子性 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-MOD-005 | 幂等 + 异摘要冲突 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-MOD-005 | 幂等 + 异摘要冲突 | M1-3/M1-5 | ✅ 已验证通过 | `backend/.../InputValidationTest.java` | `mvn -q verify` | 专项 3 通过（异载荷 409） | 2026-11-09 |
 | AC-MOD-006 | 先落库后恢复 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-MOD-007 | 全拒/无候选完成 | M1-3/M1-5 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
+| AC-MOD-007 | 全拒/无候选完成 | M1-3/M1-5 | ⏳ 进行中 | `backend/.../NoCandidateApprovalTest.java` | `mvn -q verify` + `e2e-review.sh` | 专项 2 通过；e2e 待 M4 | 2026-11-09 |
 | AC-EXP-001 | 统一基础排版 | M1-6 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
-| AC-EXP-002 | 导出严格比对 PASSED/FAILED | M1-6 | 未验证 | — | `mvn -q verify` + `e2e-review.sh` | — | — |
-| AC-RUN-001 | 工具授权 + read_reference/submit_answer 校验 | M1-4/M1-8 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-RUN-002 | 2 活动槽 + 排队 | M1-2 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-EXP-002 | 导出严格比对 PASSED/FAILED | M1-6 | ⏳ 进行中 | `backend/.../ExportFailureTest.java` | `mvn -q verify` + `e2e-review.sh` | 专项 2 通过（FAILED 不交付）；e2e 待 M4 | 2026-11-09 |
+| AC-RUN-001 | 工具授权 + read_reference/submit_answer 校验 | M1-4/M1-8 | ✅ 已验证通过 | `backend/.../ReferenceScopeTest.java`、`InputValidationTest.java` | `mvn -q verify` | 专项通过（范围收紧 + 输入校验） | 2026-11-09 |
+| AC-RUN-002 | 2 活动槽 + 排队 | M1-2 | ✅ 已验证通过 | `backend/.../RunQueuePromotionTest.java` | `mvn -q verify` | 专项通过（2 RUNNING + 1 QUEUED 自动提升） | 2026-11-09 |
 | AC-RUN-003 | 8/16/1/2/3 上限 + 预算 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
 | AC-RUN-004 | 运行记录固定版本 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
-| AC-RUN-005 | 幂等去重 + 异内容拒绝 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
+| AC-RUN-005 | 幂等去重 + 异内容拒绝 | M1-8 | ✅ 已验证通过 | `backend/.../InputValidationTest.java` | `mvn -q verify` | 专项 3 通过（空键拒绝 + 异载荷 409） | 2026-11-09 |
 | AC-RUN-006 | 发送不明→PENDING→人工核对 | M1-8 | 未验证 | — | `mvn -q verify` + `e2e-supplement.sh` | — | — |
 | AC-RUN-007 | 运行记录完整 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
 | AC-RUN-008 | 重启恢复四场景 | M1-8 | 未验证 | — | `mvn -q verify` | — | — |
@@ -85,7 +85,7 @@
 | AC-FLOW-002 | 问答流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-qa.sh` | — | — |
 | AC-FLOW-003 | 知识更新流程 e2e | M4-1 | 未验证 | — | `bash scripts/e2e-knowledge.sh` | — | — |
 | AC-OFF-001 | 无密钥启动三流程 | M1-1/M4 | 未验证 | — | `bash scripts/dev-up.sh` + e2e | — | — |
-| AC-OFF-002 | 非指定样本拒绝替身审查 | M1-1/M4 | 未验证 | — | `mvn -q verify` + e2e | — | — |
+| AC-OFF-002 | 非指定样本拒绝替身审查 | M1-1/M4 | ⏳ 进行中 | `backend/.../QuestionOfflineFlowTest.java` | `mvn -q verify` + e2e | 专项通过（非绑定样本 SAMPLE_NOT_BOUND）；e2e 待 M4 | 2026-11-09 |
 | AC-UI-001 | 任务详情可见 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
 | AC-UI-002 | 历史追溯 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
 | AC-EVAL-001 | 20合同/100题冻结划分 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
@@ -105,3 +105,4 @@
 - `AC-API-002` 基线证据已具备（compat_check v1/v2/v3 PASS），但「全量验收」须在 M4 与 Java 侧测试一起复跑后判定。
 - `AC-EVAL-*`、`AC-UI-*` 属「另立计划」范围（后端实施计划明确排除 Streamlit 与评测集编制），当前为「未执行」，不得宣称通过。
 - `AC-EXT-005/006`、`AC-EVAL-003/005`、`AC-PERF-*` 属 P1-C 条件执行，须满足 `docs/phase6-gate.md` 门禁后才启动。
+- M1 闭环（2026-11-09）：M1-1～M1-8 共 8 项 P0 正确性修复 + M0-2 基线，对应 AC 已在上表标注「✅ 已验证通过」（专项测试直接覆盖、无 e2e 依赖）或「⏳ 进行中」（代码+专项通过，完整 e2e 待 M4）。变更清单与范围冻结见 `docs/scope-freeze-m1.md`。
