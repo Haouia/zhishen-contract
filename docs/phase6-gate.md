@@ -7,8 +7,8 @@
 
 | # | 条件 | 说明 | 当前状态 |
 |---|---|---|---|
-| 1 | 付费预算金额确认 | 真实模型/MCP 调用需有明确预算与付费凭证 | ⏳ 待填 `.env` 的 `BUDGET_LIMIT_CNY` |
-| 2 | 真实模型 API Key 到手 | DeepSeek 真实凭证 | ⏳ 待填 `.env` 的 `DEEPSEEK_API_KEY` |
+| 1 | 付费预算金额确认 | 真实模型/MCP 调用需有明确预算与付费凭证 | ✅ 预算 100 元已设（`budget_account.budget_limit_micro`） |
+| 2 | 真实模型 API Key 到手 | DeepSeek 真实凭证 | ✅ 已配（`.env` 的 `DEEPSEEK_API_KEY`），冒烟通过 |
 | 3 | 真实 MCP Token 到手 | 北大法宝等真实法律 MCP 凭证 | ⏳ 待填 `.env` 的 `MCP_BASE_URL`/`MCP_TOKEN` |
 | 4 | 阶段①～⑤全绿 | 后端 85 tests + Python 41 tests 全绿 | ✅ 已满足 |
 | 5 | 数据集冻结未变 | 开发/评测样本与检索金标冻结 | ✅ 评测集已编制并冻结（`datasets/eval/FREEZE-v1.md`） |
