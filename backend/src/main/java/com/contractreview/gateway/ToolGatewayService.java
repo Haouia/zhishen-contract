@@ -180,7 +180,13 @@ public class ToolGatewayService {
     private Map<String, Object> retrieveKnowledge(RunHeader run, Map<String, Object> arguments) {
         String kbVersionId = run.knowledgeBaseVersionId();
         if (kbVersionId == null) {
-            throw new ConflictException(ErrorCode.NOT_FOUND, "运行未绑定知识库版本");
+            // 审查运行未绑定知识库版本属合法场景（审查为清单驱动，KB 可选）：返回空命中并
+            // 显式标识，不抛错——否则真实模型合理尝试检索知识库时被计为工具失败而连续终止。
+            Map<String, Object> empty = new LinkedHashMap<>();
+            empty.put("hits", List.of());
+            empty.put("degraded", false);
+            empty.put("noKbVersion", true);
+            return empty;
         }
         KnowledgeBaseVersion kb = knowledgeRepository.findKbVersionById(kbVersionId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "知识库版本不存在：" + kbVersionId));

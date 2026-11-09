@@ -49,6 +49,15 @@ def test_列表编号个位数字放行():
     assert "（1）" in review.revisions[0].replacement
 
 
+def test_finding顶层冗余block_id被剥离():
+    raw = _review("付款安排不变。")
+    # 真实模型偶发在 finding 顶层携带与 evidence 重复的 block_id
+    for f in raw["findings"]:
+        f["block_id"] = f["evidence"][0]["block_id"] if f.get("evidence") else "p0003"
+    review = validate_review(raw, DOC, SEEN)
+    assert {f.rule_id for f in review.findings} == {"PAYMENT", "DELIVERY", "ACCEPTANCE", "IP", "LIABILITY"}
+
+
 def test_两位数字金额须占位():
     import pytest
     with pytest.raises(ValueError, match="待确认"):

@@ -123,6 +123,12 @@ def validate_answer(raw) -> Answer:
 
 
 def validate_review(raw, doc: Document, seen: set[str]) -> Review:
+    # 真实模型偶发在 finding 顶层冗余携带 block_id（与 evidence[].block_id 重复），
+    # 属无害变体；剥离后再过 strict schema（extra=forbid），否则误判「Extra inputs not permitted」。
+    if isinstance(raw, dict):
+        for f in raw.get("findings") or []:
+            if isinstance(f, dict):
+                f.pop("block_id", None)
     result = Review.model_validate(raw)
     if {f.rule_id for f in result.findings} != set(RULE_IDS):
         raise ValueError("五项检查必须各出现一次")
