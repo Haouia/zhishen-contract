@@ -75,6 +75,7 @@ class KnowledgeChunk(Strict):
     char_end: int = Field(ge=0)
     chunk_type: Literal["ARTICLE", "SECTION", "PARAGRAPH", "HANDBOOK_ITEM"]
     article_no: str | None = None
+    token_count: int | None = Field(default=None, ge=0)
 
 
 class KnowledgeDocument(Strict):
@@ -82,6 +83,7 @@ class KnowledgeDocument(Strict):
     content: str
     content_sha256: str
     chunks: list[KnowledgeChunk] = Field(min_length=1, max_length=10000)
+    tokenizer_mode: Literal["bge", "char_approx"] | None = None
 
 
 AnswerStatus = Literal["ANSWERED", "INSUFFICIENT", "NEEDS_INFO", "FAILED"]

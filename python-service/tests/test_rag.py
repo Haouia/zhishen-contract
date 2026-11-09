@@ -4,10 +4,20 @@ import pytest
 from contract_service.api import main as api_main
 from contract_service.documents import parse_knowledge_text
 from contract_service.rag import builder
+import contract_service.rag.chunking as chunking_mod
 from contract_service.rag.bm25 import BM25
 from contract_service.rag.builder import build_kb_index, get_chroma, get_embedder, validate_kb_index
 from contract_service.rag.chroma_store import kb_collection
-from contract_service.rag.chunking import chunk_long, chunk_paragraphs, chunk_regulation
+from contract_service.rag.chunking import (
+    MAX_TOKENS,
+    OVERLAP_TOKENS,
+    _default_tokenize,
+    chunk_long,
+    chunk_paragraphs,
+    chunk_regulation,
+    split_handbook,
+    tokenizer_mode,
+)
 from contract_service.rag.fusion import rrf_fuse
 from contract_service.rag.retriever import Retriever
 
@@ -46,6 +56,93 @@ def test_chunk_long长文本滑窗切分():
     assert len(chunks) > 1
     # 每个窗口不超过 max_tokens
     assert all(len(c.text) <= 30 for c in chunks)
+
+
+# ── M2-1：384/64 长段切分边界（显式注入字符 tokenizer，保证无 bge 依赖也可复现） ──
+
+def test_chunk_long_383_384_385_token边界():
+    # 383 / 384 token 不超过阈值 → 单块
+    assert len(chunk_long("字" * 383, max_tokens=MAX_TOKENS,
+                          overlap_tokens=OVERLAP_TOKENS, tokenize=_default_tokenize)) == 1
+    assert len(chunk_long("字" * 384, max_tokens=MAX_TOKENS,
+                          overlap_tokens=OVERLAP_TOKENS, tokenize=_default_tokenize)) == 1
+    # 385 token 超过阈值 → 两块，首块恰好 384，次块 65（= 385 - (384 - 64)）
+    chunks = chunk_long("字" * 385, max_tokens=MAX_TOKENS,
+                        overlap_tokens=OVERLAP_TOKENS, tokenize=_default_tokenize)
+    assert len(chunks) == 2
+    assert len(chunks[0].text) == 384
+    assert len(chunks[1].text) == 65
+    assert chunks[0].chunk_id == "p"
+    assert chunks[1].chunk_id == "p-2"
+
+
+def test_chunk_long重叠区可回溯():
+    text = "字" * 385
+    chunks = chunk_long(text, max_tokens=384, overlap_tokens=64, tokenize=_default_tokenize)
+    assert len(chunks) == 2
+    # 相邻块重叠 64 token：次块开头 == 首块末尾 64 token
+    assert chunks[1].text[:64] == chunks[0].text[-64:]
+    # 字符偏移连续且可回溯到原文（首块 [0,384)，次块从 320 起）
+    assert chunks[0].char_start == 0 and chunks[0].char_end == 384
+    assert chunks[1].char_start == 320 and chunks[1].char_end == 385
+    assert chunks[1].text == text[chunks[1].char_start:chunks[1].char_end]
+
+
+def test_chunk_long空段返回空列表():
+    assert chunk_long("", tokenize=_default_tokenize) == []
+
+
+def _force_char_tokenizer(monkeypatch):
+    """强制字符近似 tokenizer（无 bge 依赖时确定性复现 384/64 边界）。"""
+    monkeypatch.setattr(chunking_mod, "_bge_tokenizer", None)
+    monkeypatch.setattr(chunking_mod, "_bge_attempted", True)
+
+
+def test_chunk_regulation长条文切分保持条文号与偏移(monkeypatch):
+    _force_char_tokenizer(monkeypatch)
+    long_article = "第一条 " + "字" * 400
+    content = long_article + "\n第二条 内容乙。"
+    chunks = chunk_regulation(content)
+
+    first = [c for c in chunks if c.article_no == "第一条"]
+    assert len(first) > 1, "超长条文应切成多块"
+    # 条文号与块类型贯穿子块，块 ID 稳定（c0001、c0001-2 …）
+    assert all(c.chunk_type == "ARTICLE" for c in first)
+    assert first[0].chunk_id == "c0001"
+    assert first[1].chunk_id == "c0001-2"
+    # 字符偏移单调递增且不越界，首块起始即条文号在原文中的位置
+    offsets = [c.char_start for c in first]
+    assert offsets == sorted(offsets)
+    assert first[0].char_start == content.index("第一条")
+    # 条文号前的 SECTION 与后续第二条不受影响
+    assert any(c.article_no == "第二条" and c.chunk_id == "c0002" for c in chunks)
+
+
+def test_chunk_paragraphs长段落切分保持偏移(monkeypatch):
+    _force_char_tokenizer(monkeypatch)
+    long_para = "段" * 500
+    content = long_para + "\n\n短段。"
+    chunks = chunk_paragraphs(content)
+    long_chunks = [c for c in chunks if c.chunk_type == "PARAGRAPH" and len(c.text) > 1]
+    assert len(long_chunks) > 1
+    assert all(c.char_end > c.char_start for c in chunks)
+    # 首块锚定原文起点，次块与首块重叠 64 字符
+    assert long_chunks[0].char_start == 0
+    assert long_chunks[1].char_start == MAX_TOKENS - OVERLAP_TOKENS
+
+
+def test_split_handbook长条目切分(monkeypatch):
+    _force_char_tokenizer(monkeypatch)
+    long_item = "条" * 400
+    content = long_item + "\n短条目。"
+    chunks = split_handbook(content)
+    long_chunks = [c for c in chunks if c.chunk_type == "HANDBOOK_ITEM" and len(c.text) > 1]
+    assert len(long_chunks) > 1
+    assert all(c.chunk_id.startswith("h") for c in chunks)
+
+
+def test_tokenizer_mode返回合法取值():
+    assert tokenizer_mode() in ("bge", "char_approx")
 
 
 def test_bm25关键词检索命中():

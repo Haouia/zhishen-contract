@@ -131,8 +131,9 @@ def parse_knowledge_text(title: str, content: str, source_type: str = "OTHER") -
 
     chunks = [
         KnowledgeChunk(chunk_id=c.chunk_id, text=c.text, char_start=c.char_start,
-                       char_end=c.char_end, chunk_type=c.chunk_type, article_no=c.article_no)
+                       char_end=c.char_end, chunk_type=c.chunk_type, article_no=c.article_no,
+                       token_count=c.token_count)
         for c in raw
     ]
     return KnowledgeDocument(title=title, content=content, content_sha256=digest(content),
-                             chunks=chunks)
+                             chunks=chunks, tokenizer_mode=chunking.tokenizer_mode())

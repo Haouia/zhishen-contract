@@ -216,7 +216,7 @@ def parse_knowledge(req: KnowledgeParseRequest):
 
 @app.post("/internal/kb/chunk")
 def kb_chunk(req: KbChunkRequest):
-    """知识/合同文本切分草案（阶段③ T3.3）。chunk 落库由 Java 侧完成。"""
+    """知识/合同文本切分草案（阶段③ T3.3 / M2-1 长段滑窗）。chunk 落库由 Java 侧完成。"""
     if req.sourceType in ("LAW", "ADMINISTRATIVE_REGULATION", "JUDICIAL_INTERPRETATION"):
         raw = chunking.chunk_regulation(req.content)
     elif req.sourceType == "COMMERCIAL_HANDBOOK":
@@ -230,8 +230,9 @@ def kb_chunk(req: KbChunkRequest):
         "charEnd": c.char_end,
         "chunkType": c.chunk_type,
         "articleNo": c.article_no,
+        "tokenCount": c.token_count,
     } for c in raw]
-    return {"chunks": chunks}
+    return {"chunks": chunks, "tokenizerMode": chunking.tokenizer_mode()}
 
 
 @app.post("/internal/kb/build")
