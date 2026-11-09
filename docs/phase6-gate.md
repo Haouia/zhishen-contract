@@ -17,12 +17,12 @@
 
 ## 阶段⑥任务（门禁满足后）
 
-1. 真实模型接入（通义千问 / DeepSeek），核实单价，记录 `external_call` 与费用。
-2. 北大法宝 MCP 工具发现、字段校正、冒烟。
-3. 三方案对比实验（固定资料快照）。
-4. 性能实验（P95、冷/热缓存、并发、Redis 开关、EXPLAIN）。
-5. 评测报告；模拟与真实分列。
+1. ✅ 真实模型接入（DeepSeek），核实单价，记录 `external_call` 与费用（120 次调用 1.26 元）。
+2. ✅ 北大法宝 MCP 工具发现、字段校正、冒烟（search_law_articles + structuredContent，命中 10 条）。
+3. ✅ 三方案对比实验（固定资料快照）：离线 N/A / DeepSeek 33.3%（召回 100%）/ +MCP 44 条法源，`docs/deepseek-eval-v1.md`、`docs/deepseek-mcp-eval-v1.md`。
+4. ✅ 性能实验（P95、冷/热缓存、并发、Redis 开关、EXPLAIN）：检索 P95 25ms、并发 10 无退化、复合索引，`docs/perf-eval-v1.md`。
+5. ✅ 评测报告；模拟与真实分列（`docs/resume-evidence.md` §3）。
 
 ## 未执行项声明
 
-阶段⑥所有任务当前均「未执行」，验收矩阵中 `AC-EXT-005/006`、`AC-EVAL-003/005`、`AC-PERF-*` 标注「未执行（P1-C，注明原因）」。不得以 `SIMULATED` 结果冒充真实接入。
+阶段⑥真实模型/MCP 接入与评测已完成。**仍「未执行」项**：官方网页抓取（`AC-EXT-005/006` 相关，需付费搜索凭证，`provider=OFFICIAL_WEB` 未接入）。不得以 `SIMULATED` 结果冒充真实接入。
