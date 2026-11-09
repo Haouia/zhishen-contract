@@ -1,0 +1,822 @@
+[
+  {
+    "id": "e001",
+    "type": "review",
+    "contract": "eval-01",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e002",
+    "type": "review",
+    "contract": "eval-01",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e003",
+    "type": "review",
+    "contract": "eval-01",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e004",
+    "type": "review",
+    "contract": "eval-01",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e005",
+    "type": "review",
+    "contract": "eval-01",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e006",
+    "type": "review",
+    "contract": "eval-02",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e007",
+    "type": "review",
+    "contract": "eval-02",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e008",
+    "type": "review",
+    "contract": "eval-02",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e009",
+    "type": "review",
+    "contract": "eval-02",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e010",
+    "type": "review",
+    "contract": "eval-02",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e011",
+    "type": "review",
+    "contract": "eval-03",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e012",
+    "type": "review",
+    "contract": "eval-03",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e013",
+    "type": "review",
+    "contract": "eval-03",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e014",
+    "type": "review",
+    "contract": "eval-03",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e015",
+    "type": "review",
+    "contract": "eval-03",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e016",
+    "type": "review",
+    "contract": "eval-04",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e017",
+    "type": "review",
+    "contract": "eval-04",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e018",
+    "type": "review",
+    "contract": "eval-04",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e019",
+    "type": "review",
+    "contract": "eval-04",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e020",
+    "type": "review",
+    "contract": "eval-04",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e021",
+    "type": "review",
+    "contract": "eval-05",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e022",
+    "type": "review",
+    "contract": "eval-05",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e023",
+    "type": "review",
+    "contract": "eval-05",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e024",
+    "type": "review",
+    "contract": "eval-05",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e025",
+    "type": "review",
+    "contract": "eval-05",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e026",
+    "type": "review",
+    "contract": "eval-06",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e027",
+    "type": "review",
+    "contract": "eval-06",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e028",
+    "type": "review",
+    "contract": "eval-06",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e029",
+    "type": "review",
+    "contract": "eval-06",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e030",
+    "type": "review",
+    "contract": "eval-06",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e031",
+    "type": "review",
+    "contract": "eval-07",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e032",
+    "type": "review",
+    "contract": "eval-07",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e033",
+    "type": "review",
+    "contract": "eval-07",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e034",
+    "type": "review",
+    "contract": "eval-07",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e035",
+    "type": "review",
+    "contract": "eval-07",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e036",
+    "type": "review",
+    "contract": "eval-08",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e037",
+    "type": "review",
+    "contract": "eval-08",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e038",
+    "type": "review",
+    "contract": "eval-08",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e039",
+    "type": "review",
+    "contract": "eval-08",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e040",
+    "type": "review",
+    "contract": "eval-08",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e041",
+    "type": "review",
+    "contract": "eval-09",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e042",
+    "type": "review",
+    "contract": "eval-09",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e043",
+    "type": "review",
+    "contract": "eval-09",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e044",
+    "type": "review",
+    "contract": "eval-09",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e045",
+    "type": "review",
+    "contract": "eval-09",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e046",
+    "type": "review",
+    "contract": "eval-10",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e047",
+    "type": "review",
+    "contract": "eval-10",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e048",
+    "type": "review",
+    "contract": "eval-10",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e049",
+    "type": "review",
+    "contract": "eval-10",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e050",
+    "type": "review",
+    "contract": "eval-10",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e051",
+    "type": "review",
+    "contract": "eval-11",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e052",
+    "type": "review",
+    "contract": "eval-11",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e053",
+    "type": "review",
+    "contract": "eval-11",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e054",
+    "type": "review",
+    "contract": "eval-11",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e055",
+    "type": "review",
+    "contract": "eval-11",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e056",
+    "type": "review",
+    "contract": "eval-12",
+    "rule_id": "PAYMENT",
+    "question": "这份合同的付款条件存在哪些风险？",
+    "expected": {
+      "findings": {
+        "PAYMENT": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e057",
+    "type": "review",
+    "contract": "eval-12",
+    "rule_id": "DELIVERY",
+    "question": "这份合同的交付范围是否明确？",
+    "expected": {
+      "findings": {
+        "DELIVERY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e058",
+    "type": "review",
+    "contract": "eval-12",
+    "rule_id": "ACCEPTANCE",
+    "question": "这份合同的验收机制是否合理？",
+    "expected": {
+      "findings": {
+        "ACCEPTANCE": "RISK"
+      }
+    }
+  },
+  {
+    "id": "e059",
+    "type": "review",
+    "contract": "eval-12",
+    "rule_id": "IP",
+    "question": "这份合同的知识产权归属是否清晰？",
+    "expected": {
+      "findings": {
+        "IP": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e060",
+    "type": "review",
+    "contract": "eval-12",
+    "rule_id": "LIABILITY",
+    "question": "这份合同的责任限制条款是否合理？",
+    "expected": {
+      "findings": {
+        "LIABILITY": "NO_ISSUE"
+      }
+    }
+  },
+  {
+    "id": "e061",
+    "type": "knowledge",
+    "question": "如何约定付款条件才能避免上游回款依赖？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0001"
+      ]
+    }
+  },
+  {
+    "id": "e062",
+    "type": "knowledge",
+    "question": "逾期付款的违约责任通常包含哪些要素？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0002"
+      ]
+    }
+  },
+  {
+    "id": "e063",
+    "type": "knowledge",
+    "question": "交付范围应当如何约定以避免无限增项？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0003"
+      ]
+    }
+  },
+  {
+    "id": "e064",
+    "type": "knowledge",
+    "question": "验收标准应避免哪些主观或无限修改的风险？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0004"
+      ]
+    }
+  },
+  {
+    "id": "e065",
+    "type": "knowledge",
+    "question": "成果知识产权归属应如何区分既有技术？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0005"
+      ]
+    }
+  },
+  {
+    "id": "e066",
+    "type": "knowledge",
+    "question": "未付款即转移成果属于什么风险？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0006"
+      ]
+    }
+  },
+  {
+    "id": "e067",
+    "type": "knowledge",
+    "question": "责任限制条款中赔偿上限的设置要点是什么？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0007"
+      ]
+    }
+  },
+  {
+    "id": "e068",
+    "type": "knowledge",
+    "question": "无限连带赔偿对乙方意味着什么？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0008"
+      ]
+    }
+  },
+  {
+    "id": "e069",
+    "type": "knowledge",
+    "question": "付款期限前后矛盾属于什么风险？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0009"
+      ]
+    }
+  },
+  {
+    "id": "e070",
+    "type": "knowledge",
+    "question": "合同缺失争议解决或生效条件时如何处理？",
+    "expected": {
+      "goldDocIds": [
+        "evalkb-0010"
+      ]
+    }
+  }
+]

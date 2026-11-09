@@ -1,0 +1,16 @@
+{
+  "file": "eval-01.txt",
+  "title": "上游回款依赖",
+  "issues": [
+    "PAYMENT"
+  ],
+  "expected_findings": {
+    "PAYMENT": "RISK",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "84d4c921b0a5a585aab360e1c54ac1c8b18a8bddf727822369b0694a6f6a3e16",
+  "paragraph_count": 7
+}

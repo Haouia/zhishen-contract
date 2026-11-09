@@ -1,0 +1,17 @@
+{
+  "file": "eval-07.txt",
+  "title": "验收责任双问题",
+  "issues": [
+    "ACCEPTANCE",
+    "LIABILITY"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "RISK",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "RISK"
+  },
+  "sha256": "212645995bb5056634b6a0ec5dadf65fa3c8f4c4e1cd95cd70e778d3d33c4d6f",
+  "paragraph_count": 7
+}

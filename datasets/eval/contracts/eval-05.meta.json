@@ -1,0 +1,16 @@
+{
+  "file": "eval-05.txt",
+  "title": "责任上限缺失",
+  "issues": [
+    "LIABILITY"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "RISK"
+  },
+  "sha256": "6cdd2499383eba34984741d0c8ec8328e9f6c7de07a38d55e3326e39a02e2367",
+  "paragraph_count": 7
+}

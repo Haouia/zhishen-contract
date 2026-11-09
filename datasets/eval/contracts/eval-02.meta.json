@@ -1,0 +1,16 @@
+{
+  "file": "eval-02.txt",
+  "title": "无限增项",
+  "issues": [
+    "DELIVERY"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "RISK",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "6ad0ef0ee9506462735fde38735fa9e27fe1c23ac25bf433bd22388204237a55",
+  "paragraph_count": 7
+}

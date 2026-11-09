@@ -1,0 +1,16 @@
+{
+  "file": "eval-04.txt",
+  "title": "未付款即转移IP",
+  "issues": [
+    "IP"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "RISK",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "b729e726c3d7df76971b508ff67f5f0eaf8f0ec6fa8b70a23d95345fc46b2ab6",
+  "paragraph_count": 7
+}

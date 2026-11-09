@@ -1,0 +1,14 @@
+{
+  "file": "eval-09.txt",
+  "title": "正常合同",
+  "issues": [],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "72eda9ca45f8afbfbe1e7877019c09a6159d0add61fc89d7e32054c241185011",
+  "paragraph_count": 7
+}

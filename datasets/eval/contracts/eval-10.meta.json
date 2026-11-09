@@ -1,0 +1,16 @@
+{
+  "file": "eval-10.txt",
+  "title": "付款期限矛盾",
+  "issues": [
+    "PAYMENT"
+  ],
+  "expected_findings": {
+    "PAYMENT": "RISK",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "49ca54cc34a46e0ef771680b67280321ceec4206ac20232ce0ee2bd577f3d554",
+  "paragraph_count": 8
+}

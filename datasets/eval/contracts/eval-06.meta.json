@@ -1,0 +1,17 @@
+{
+  "file": "eval-06.txt",
+  "title": "付款交付双问题",
+  "issues": [
+    "PAYMENT",
+    "DELIVERY"
+  ],
+  "expected_findings": {
+    "PAYMENT": "RISK",
+    "DELIVERY": "RISK",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "0a65e22562f7fde0d28a8ddb7596f6fec3a2197f535146c9f2819d43ea82a1df",
+  "paragraph_count": 7
+}

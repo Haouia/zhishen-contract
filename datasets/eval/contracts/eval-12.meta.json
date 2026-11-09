@@ -1,0 +1,17 @@
+{
+  "file": "eval-12.txt",
+  "title": "无限期等待",
+  "issues": [
+    "PAYMENT",
+    "ACCEPTANCE"
+  ],
+  "expected_findings": {
+    "PAYMENT": "RISK",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "RISK",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "c8bb72ab86de6b22f777fae6d0e4f35052ab3b7060951487c8add32d465c593e",
+  "paragraph_count": 7
+}

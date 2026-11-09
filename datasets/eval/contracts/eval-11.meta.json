@@ -1,0 +1,16 @@
+{
+  "file": "eval-11.txt",
+  "title": "既有技术混淆",
+  "issues": [
+    "IP"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "NO_ISSUE",
+    "IP": "RISK",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "e80c3c4941f3573464b5749f31ed047dc23c5a06e535aa7f57ca2cc7efdaaddc",
+  "paragraph_count": 7
+}

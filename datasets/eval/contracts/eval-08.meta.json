@@ -1,0 +1,20 @@
+{
+  "file": "eval-08.txt",
+  "title": "全维度问题",
+  "issues": [
+    "PAYMENT",
+    "DELIVERY",
+    "ACCEPTANCE",
+    "IP",
+    "LIABILITY"
+  ],
+  "expected_findings": {
+    "PAYMENT": "RISK",
+    "DELIVERY": "RISK",
+    "ACCEPTANCE": "RISK",
+    "IP": "RISK",
+    "LIABILITY": "RISK"
+  },
+  "sha256": "272d55d53cf74ee3601b3aa1dfdcb38fb1db7d181b40fa2b639716fbe63f36b3",
+  "paragraph_count": 7
+}

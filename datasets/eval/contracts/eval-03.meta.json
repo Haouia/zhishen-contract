@@ -1,0 +1,16 @@
+{
+  "file": "eval-03.txt",
+  "title": "单方满意验收",
+  "issues": [
+    "ACCEPTANCE"
+  ],
+  "expected_findings": {
+    "PAYMENT": "NO_ISSUE",
+    "DELIVERY": "NO_ISSUE",
+    "ACCEPTANCE": "RISK",
+    "IP": "NO_ISSUE",
+    "LIABILITY": "NO_ISSUE"
+  },
+  "sha256": "af9e7e1240170e3ed3880707c314a2ea81ab17de76e263915f4e7bfcc40360a2",
+  "paragraph_count": 7
+}
