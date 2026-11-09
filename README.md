@@ -2,7 +2,7 @@
 
 合同审查与知识问答系统（求职展示用途）。本仓库为**后端实施**主目录，前端为 `UI/` 静态原型（本次后端计划不实现 Streamlit）。
 
-> **范围决策（M4-5）**：本期采用**纯后端范围**——交付 Java + Python 双服务、MySQL 数据模型、RAG 检索、Agent 编排、知识库生命周期、MCP 补查与来源监测。Streamlit 七类界面（AC-UI）与评测集编制（AC-EVAL）不在本期，**不宣称 AC-UI / AC-EVAL**；阶段⑥真实模型（DeepSeek）与真实 MCP（北大法宝）接入及评测已完成，官方网页抓取未接入。模拟/真实边界见 `docs/resume-evidence.md`。
+> **范围决策（M4-5）**：本期采用**纯后端范围**——交付 Java + Python 双服务、MySQL 数据模型、RAG 检索、Agent 编排、知识库生命周期、MCP 补查与来源监测。Streamlit 七类界面（AC-UI）与评测集编制（AC-EVAL）不在本期，**不宣称 AC-UI / AC-EVAL**；阶段⑥真实模型（DeepSeek）、真实 MCP（北大法宝）与官方网页补查（直接抓取）接入及评测已完成。模拟/真实边界见 `docs/resume-evidence.md`。
 
 - 需求与计划：`需求pro/`（需求规格说明书、后端实施展开计划 V1.0、后续实施计划 V1.0、功能模块）
 - 数据库设计：`SQL/`（MySQL 8.0.26 + Flyway 迁移 + 一致性巡检）
@@ -32,7 +32,7 @@ project-01/
 | ③ | 本地 RAG | ✅ 完成 | 检索/缓存/索引 + 384/64 切分 + 真实嵌入版本记录 + 子版本索引重建 + 真实 Recall@5 评测 |
 | ④ | Agent 工作台 | ✅ 完成 | 12+2 工具 + 审查/问答流程 + 离线问答/无候选/失效候选/导出/Java 复验闭环 |
 | ⑤ | 法律 MCP 与更新 | ✅ 完成 | 问答工具清单对齐 + 范围校验 + 模拟来源监测 + 补查人工核对闭环 |
-| ⑥ | 真实接入与评测 | ✅ 完成 | DeepSeek + 北大法宝 MCP 三方案对比 + 性能实验（官方网页抓取未接入） |
+| ⑥ | 真实接入与评测 | ✅ 完成 | DeepSeek + 北大法宝 MCP + 官方网页直接抓取，三方案对比 + 性能实验 |
 | ⑦ | 求职交付 | ✅ 完成 | 部署/演示/验收矩阵/证据文档齐全（P0-10 已补），里程碑标签 m1~m5 |
 
 > 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①～⑦ 全部完成，**P0 全 10 项清零**。阶段⑥真实接入（DeepSeek + 北大法宝 MCP）三方案对比与性能实验已完成（官方网页抓取未接入）。里程碑标签 `m1-correctness`/`m2-rag`/`m3-qa-mcp`/`m4-delivery`/`m5-real-integration`。
@@ -91,7 +91,7 @@ bash scripts/demo-flow-3.sh    # 知识更新（登记→导入→核验→建�
 ## 已知限制 / 未验证项
 
 - **纯后端范围**：Streamlit 前端（AC-UI）与评测集编制（AC-EVAL）不在本期，不宣称通过。
-- **官方网页抓取未接入**：真实模型（DeepSeek）与真实 MCP（北大法宝）已接入并评测；官方网页抓取为 P1-C 未执行（`docs/phase6-gate.md` 门禁，需付费搜索凭证）。
+- **官方网页直接抓取（best-effort）**：只访问登记白名单域名（FR-EXT-010）；搜索腿受政务站 JS 渲染限制，正文抓取腿可用（需 `-Djavax.net.ssl.trustStoreType=Windows-ROOT` 信任政务站国产 CA）。来源监测定期检查仍为模拟。
 - **模拟与真实分离**：离线替身、模拟 MCP、模拟来源监测均持续标识（`OFFLINE`/`SIMULATED`）；检索嵌入在 bge 未安装时降级为字符计数（`index_degraded=1`），不冒充真实索引。
 - 完整 AC 验收矩阵见 `docs/acceptance-matrix.md`；简历证据对应见 `docs/resume-evidence.md`。
 

@@ -53,7 +53,14 @@ public enum ErrorCode {
     MCP_TIMEOUT("MCP_TIMEOUT", "MCP 调用超时"),
     MCP_SCHEMA_CHANGED("MCP_SCHEMA_CHANGED", "MCP 响应字段变化"),
     MCP_NO_CONTENT("MCP_NO_CONTENT", "MCP 响应缺正文"),
-    MCP_UNAVAILABLE("MCP_UNAVAILABLE", "MCP 服务不可达");
+    MCP_UNAVAILABLE("MCP_UNAVAILABLE", "MCP 服务不可达"),
+
+    // ── 官方网页补查（阶段⑥ M5，external_call/supplement_attempt 错误分类） ──
+    // 注意：与 MCP 相同，失败不阻塞本地问答——网页不可用时补查如实记失败、本地问答继续。
+    OFFICIAL_WEB_UNREACHABLE("OFFICIAL_WEB_UNREACHABLE", "官方网页来源不可达"),
+    OFFICIAL_WEB_TIMEOUT("OFFICIAL_WEB_TIMEOUT", "官方网页抓取超时"),
+    OFFICIAL_WEB_BLOCKED("OFFICIAL_WEB_BLOCKED", "官方网页未登记/路径越权/反爬拒绝"),
+    OFFICIAL_WEB_PARSE("OFFICIAL_WEB_PARSE", "官方网页正文解析失败");
 
     private final String code;
     private final String defaultMessage;

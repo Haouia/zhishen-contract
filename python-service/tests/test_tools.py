@@ -15,7 +15,8 @@ def test_问答工具清单与Java顺序一致():
     # 与 Java ToolAllowlist.allowedTools(QUESTION) 的固定顺序对齐
     expected = ["read_contract_blocks", "search_contract", "retrieve_knowledge",
                 "search_contract_history", "read_reference", "submit_answer",
-                "search_legal_references", "get_legal_reference"]
+                "search_legal_references", "get_legal_reference",
+                "search_official_sources", "fetch_official_source"]
     assert QUESTION_TOOL_NAMES == expected
 
 

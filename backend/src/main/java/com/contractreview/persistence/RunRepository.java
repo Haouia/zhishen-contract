@@ -310,6 +310,34 @@ public class RunRepository {
                 .update() == 1;
     }
 
+    /**
+     * 官方网页搜索计数 +1（阶段⑥ M5），受 {@code (mcp_search_count + web_search_count) < 2} 强制。
+     *
+     * @return 是否成功（受影响行数 = 1）；false 表示已达上限，调用方须跳过补查（LIMIT_EXCEEDED）
+     */
+    public boolean tryIncrementWebSearch(String runId) {
+        return db.sql("""
+                UPDATE agent_run SET web_search_count = web_search_count + 1
+                 WHERE id = :runId AND (mcp_search_count + web_search_count) < 2
+                """)
+                .param("runId", runId)
+                .update() == 1;
+    }
+
+    /**
+     * 官方网页获取计数 +1（阶段⑥ M5），受 {@code (mcp_fetch_count + web_fetch_count) < 3} 强制。
+     *
+     * @return 是否成功（受影响行数 = 1）；false 表示已达上限，调用方须跳过补查（LIMIT_EXCEEDED）
+     */
+    public boolean tryIncrementWebFetch(String runId) {
+        return db.sql("""
+                UPDATE agent_run SET web_fetch_count = web_fetch_count + 1
+                 WHERE id = :runId AND (mcp_fetch_count + web_fetch_count) < 3
+                """)
+                .param("runId", runId)
+                .update() == 1;
+    }
+
     /** 按状态查运行 id 列表（恢复服务按状态分场景）。 */
     public List<String> findRunIdsByStatus(String status) {
         return db.sql("""

@@ -49,6 +49,12 @@ app:
     tools-cache-ttl: ${MCP_TOOLS_CACHE_TTL:5m}
     # 白名单：仅放行这两个远端工具，远端新增工具不自动开放
     allowed-tools: ${MCP_ALLOWED_TOOLS:search_legal_references,get_legal_reference}
+  # 官方网页补查（阶段⑥ M5，直接抓取，无付费搜索凭证）：默认关闭；只访问登记并启用的官方来源。
+  official-web:
+    enabled: ${OFFICIAL_WEB_ENABLED:false}
+    request-timeout: ${OFFICIAL_WEB_TIMEOUT:5s}
+    max-content-chars: ${OFFICIAL_WEB_MAX_CONTENT_CHARS:20000}
+    user-agent: ${OFFICIAL_WEB_USER_AGENT:contract-review-demo/0.1 (+local)}
   # 官方来源监测（M3-3，模拟检查）：默认关闭；开启后每日按 cron 遍历登记且启用的来源。
   source-monitor:
     enabled: ${SOURCE_MONITOR_ENABLED:false}

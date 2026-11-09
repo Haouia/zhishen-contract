@@ -25,11 +25,12 @@ public class ToolAllowlist {
             "read_contract_blocks", "search_contract", "get_review_rules", "submit_review",
             "retrieve_knowledge", "read_reference");
 
-    /** 问答工具允许子集（含阶段⑤法律 MCP 补查两工具）。 */
+    /** 问答工具允许子集（含阶段⑤法律 MCP 补查两工具 + 阶段⑥官方网页补查两工具）。 */
     private static final Set<String> QUESTION_TOOLS = Set.of(
             "read_contract_blocks", "search_contract", "retrieve_knowledge",
             "search_contract_history", "read_reference", "submit_answer",
-            "search_legal_references", "get_legal_reference");
+            "search_legal_references", "get_legal_reference",
+            "search_official_sources", "fetch_official_source");
 
     private final RunRepository runRepository;
 
@@ -59,7 +60,8 @@ public class ToolAllowlist {
         if (run != null && "QUESTION".equals(run.runType())) {
             return List.of("read_contract_blocks", "search_contract", "retrieve_knowledge",
                     "search_contract_history", "read_reference", "submit_answer",
-                    "search_legal_references", "get_legal_reference");
+                    "search_legal_references", "get_legal_reference",
+                    "search_official_sources", "fetch_official_source");
         }
         return List.of("read_contract_blocks", "search_contract", "get_review_rules",
                 "submit_review", "retrieve_knowledge", "read_reference");

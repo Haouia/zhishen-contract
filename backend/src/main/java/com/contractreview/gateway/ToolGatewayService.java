@@ -59,10 +59,6 @@ public class ToolGatewayService {
     private static final int DEFAULT_TOP_K = 5;
     private static final String CITATION_SOURCE = "CONTRACT_BLOCK";
 
-    /** 阶段⑤官方网页补查工具（整体禁用，区别于「清单内但当前任务不可用」的 TOOL_NOT_ALLOWED）。 */
-    private static final Set<String> DISABLED_TOOLS = Set.of(
-            "search_official_sources", "fetch_official_source");
-
     private final ToolAllowlist toolAllowlist;
     private final RunRepository runRepository;
     private final ConfigRepository configRepository;
@@ -71,6 +67,7 @@ public class ToolGatewayService {
     private final ResultRepository resultRepository;
     private final PythonClient pythonClient;
     private final McpGatewayService mcpGateway;
+    private final OfficialWebGatewayService officialWebGateway;
     private final RequestFingerprint fingerprint;
     private final KnowledgeHitResolver hitResolver;
     private final KnowledgeReferenceResolver referenceResolver;
@@ -81,7 +78,8 @@ public class ToolGatewayService {
     public ToolGatewayService(ToolAllowlist toolAllowlist, RunRepository runRepository,
             ConfigRepository configRepository, ContractRepository contractRepository,
             KnowledgeRepository knowledgeRepository, ResultRepository resultRepository,
-            PythonClient pythonClient, McpGatewayService mcpGateway, RequestFingerprint fingerprint,
+            PythonClient pythonClient, McpGatewayService mcpGateway,
+            OfficialWebGatewayService officialWebGateway, RequestFingerprint fingerprint,
             KnowledgeHitResolver hitResolver, KnowledgeReferenceResolver referenceResolver,
             PlatformTransactionManager transactionManager) {
         this.toolAllowlist = toolAllowlist;
@@ -92,6 +90,7 @@ public class ToolGatewayService {
         this.resultRepository = resultRepository;
         this.pythonClient = pythonClient;
         this.mcpGateway = mcpGateway;
+        this.officialWebGateway = officialWebGateway;
         this.fingerprint = fingerprint;
         this.hitResolver = hitResolver;
         this.referenceResolver = referenceResolver;
@@ -104,9 +103,6 @@ public class ToolGatewayService {
      * @return 工具结果（{@code {blocks:[...]}} / rules 对象 / Review / Answer）
      */
     public Map<String, Object> execute(String runId, String tool, Map<String, Object> arguments) {
-        if (DISABLED_TOOLS.contains(tool)) {
-            throw new ConflictException(ErrorCode.TOOL_DISABLED, "工具已禁用（阶段⑤未启用）：" + tool);
-        }
         if (!toolAllowlist.isAllowed(runId, tool)) {
             throw new ConflictException(ErrorCode.TOOL_NOT_ALLOWED, "工具未在当前任务授权清单内：" + tool);
         }
@@ -129,6 +125,8 @@ public class ToolGatewayService {
                 case "submit_answer" -> submitAnswer(run, arguments);
                 case "search_legal_references" -> mcpGateway.searchLegalReferences(run.id(), arguments);
                 case "get_legal_reference" -> mcpGateway.getLegalReference(run.id(), arguments);
+                case "search_official_sources" -> officialWebGateway.searchOfficialSources(run.id(), arguments);
+                case "fetch_official_source" -> officialWebGateway.fetchOfficialSource(run.id(), arguments);
                 default -> throw new ConflictException(ErrorCode.TOOL_DISABLED, "工具已禁用：" + tool);
             };
         } catch (RuntimeException e) {

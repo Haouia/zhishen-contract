@@ -63,7 +63,10 @@ echo "==> 启动 Python 服务（127.0.0.1:8100）"
   --host 127.0.0.1 --port 8100 --app-dir . </dev/null > /tmp/contract-python.log 2>&1 &)
 
 echo "==> 启动 Java 服务（127.0.0.1:8080）"
-(cd backend && nohup java -jar target/contract-review-backend-0.1.0.jar \
+# Windows-ROOT：政务站用国产 CA 证书，JDK 默认 cacerts 不信任（PKIX path building failed）；
+# 改用系统根证书库后官方网页抓取（阶段⑥ M5）才能正常 TLS 握手。
+(cd backend && nohup java -Djavax.net.ssl.trustStoreType=Windows-ROOT \
+  -jar target/contract-review-backend-0.1.0.jar \
   </dev/null > /tmp/contract-java.log 2>&1 &)
 
 echo "==> 等待服务就绪并健康检查"

@@ -522,20 +522,21 @@ public class KnowledgeRepository {
 
     /** 已启用监测的官方来源（is_enabled=1）。 */
     public record OfficialSource(String id, String sourceCode, String name, String domain,
-            String baseUrl, String allowedPathPattern, String issuingAuthority) {}
+            String baseUrl, String allowedPathPattern, String searchUrl, String issuingAuthority) {}
 
     /** 知识来源与官方来源登记的关联信息（模拟变化用）。 */
     public record KnowledgeSourceRef(String id, String officialSourceId, String title, String sourceType) {}
 
     public List<OfficialSource> findEnabledOfficialSources() {
         return db.sql("""
-                SELECT id, source_code, name, domain, base_url, allowed_path_pattern, issuing_authority
+                SELECT id, source_code, name, domain, base_url, allowed_path_pattern, search_url, issuing_authority
                   FROM official_source_registry WHERE is_enabled = 1
                 """)
                 .query((rs, i) -> new OfficialSource(
                         rs.getString("id"), rs.getString("source_code"), rs.getString("name"),
                         rs.getString("domain"), rs.getString("base_url"),
-                        rs.getString("allowed_path_pattern"), rs.getString("issuing_authority")))
+                        rs.getString("allowed_path_pattern"), rs.getString("search_url"),
+                        rs.getString("issuing_authority")))
                 .list();
     }
 

@@ -75,7 +75,7 @@
 | AC-EXT-003 | 调用记录完整 + 费用未知 | M3-4/M4 | ✅ 已验证通过 | `backend/.../ManualReviewTest.java`、`McpGatewayService.java` | `mvn -q verify` | external_call + supplement_attempt 落库，费用未知显式 NULL | 2026-11-09 |
 | AC-EXT-004 | 模拟/真实分列 | M3-4/M4 | ✅ 已验证通过 | `McpGatewayService.java`（provider=SIMULATED）、`SourceMonitorService.java`（simulated=true） | 代码走查 | 模拟标识持续可见，真实接入归 M5 | 2026-11-09 |
 | AC-EXT-005 | 真实 MCP 冒烟（P1-C） | M5 | ✅ 已验证通过 | McpGatewayService.java、eval/mcp_supplement_eval.py | 真实 pkulaw 冒烟 + 5 维度补查 | 北大法宝 search_law_articles 命中 44 条（全现行有效） | 2026-11-09 |
-| AC-EXT-006 | 真实双模型+官方来源（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-EXT-006 | 真实双模型+官方来源（P1-C） | M5 | ✅ 已验证通过（补查）；定期检查仍模拟 | `OfficialWebGatewayService.java`、`scripts/e2e-official-web.sh` | `bash scripts/e2e-official-web.sh` | 官方网页补查（直接抓取）search/fetch 实测：抓正文 3624 字符 + 未登记域名越权拒绝 + external_call/supplement 落库；来源监测定期检查仍 SIMULATED（M3-3） | 2026-11-10 |
 | AC-SEC-001 | 密钥/敏感扫描 | M4-3 | ✅ 已验证通过 | `git grep` 扫描 + `.gitignore` | grep 扫描 | 无硬编码密钥（token 均走环境变量占位）；`.env`/`target`/`.venv`/`data` 未提交 | 2026-11-09 |
 | AC-SEC-002 | 样本脱敏/无公开部署 | M4-3 | ✅ 已验证通过 | `datasets/dev/`、`offline-*.json` | 核查 | 开发样本为演示夹具（SIMULATED），无真实合同/个人信息；本机单用户无公网部署 | 2026-11-09 |
 | AC-SEC-003 | 注入防护 | M4-3 | ✅ 已验证通过 | `ContractRepository.searchBlocks`（LIKE 转义）、`documents.py`（DOCX XXE 防护） | `mvn -q verify` + `uv run pytest` | LIKE 特殊字符转义 + DOCX 声明/实体拒绝 | 2026-11-09 |
@@ -104,7 +104,7 @@
 
 - `AC-API-002` 基线证据已具备（compat_check v1/v2/v3 PASS），但「全量验收」须在 M4 与 Java 侧测试一起复跑后判定。
 - `AC-EVAL-*`、`AC-UI-*` 属「另立计划」范围（后端实施计划明确排除 Streamlit 与评测集编制），当前为「未执行」，不得宣称通过。
-- P1-C 条件执行项已随 M5 门禁满足后启动并完成（`AC-EXT-005` 真实 MCP 冒烟、`AC-EVAL-003/005` 三方案对比、`AC-PERF-*` 性能实验）；唯一剩余未执行 P1-C 项为 `AC-EXT-006`（官方网页抓取，需付费搜索凭证）。
+- P1-C 条件执行项已随 M5 门禁满足后全部完成：`AC-EXT-005` 真实 MCP 冒烟、`AC-EXT-006` 官方网页补查（直接抓取，无付费搜索凭证）、`AC-EVAL-003/005` 三方案对比、`AC-PERF-*` 性能实验。官方网页抓取只访问登记白名单域名；搜索腿受政务站 JS 渲染限制（best-effort）、正文抓取腿实测可用（需 `-Djavax.net.ssl.trustStoreType=Windows-ROOT` 信任政务站国产 CA）。
 - M1 闭环（2026-11-09）：M1-1～M1-8 共 8 项 P0 正确性修复 + M0-2 基线，对应 AC 已在上表标注「✅ 已验证通过」（专项测试直接覆盖、无 e2e 依赖）或「⏳ 进行中」（代码+专项通过，完整 e2e 待 M4）。变更清单与范围冻结见 `docs/scope-freeze-m1.md`。
 - M2 RAG 真实性闭环（2026-11-09）：M2-1～M2-4 完成，P0-5（384/64 长段切分）已修，AC-RAG-001～006 全部「✅ 已验证通过」。检索评测的「真实 Recall@5」基于开发集金标（演示夹具），与阶段⑥评测集（12 合同 + 70 题）边界在 `docs/retrieval-tuning-v1.md` 中明确标注。
 - M3 问答/MCP/知识更新闭环（2026-11-09）：M3-1～M3-5 完成，P0-8（问答 MCP 补查不可达 + 来源监测缺失）已修。问答范围校验（QuestionScopeValidationTest）、来源监测（SourceMonitorTest）、补查人工核对（ManualReviewTest）、MCP 协议与故障注入（test_mcp_mock.py）均有专项证据；来源监测与 MCP 补查均为「模拟」，真实接入归 M5（P1-C 门禁）。

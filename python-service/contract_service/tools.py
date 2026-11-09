@@ -48,6 +48,14 @@ class GetLegalRefArgs(Strict):
     ref_id: str = Field(min_length=1)
 
 
+class SearchOfficialArgs(Strict):
+    query: str = Field(min_length=1, max_length=100)
+
+
+class FetchOfficialArgs(Strict):
+    url: str = Field(min_length=1, max_length=2000)
+
+
 ARGUMENTS = {
     "read_contract_blocks": ReadArgs,
     "search_contract": SearchArgs,
@@ -59,6 +67,8 @@ ARGUMENTS = {
     "submit_answer": Answer,
     "search_legal_references": SearchLegalRefsArgs,
     "get_legal_reference": GetLegalRefArgs,
+    "search_official_sources": SearchOfficialArgs,
+    "fetch_official_source": FetchOfficialArgs,
 }
 DESCRIPTIONS = {
     "read_contract_blocks": "读取完整原文段落。输入段落 ID；缺失或无问题判定前必须读取全文。",
@@ -72,6 +82,8 @@ DESCRIPTIONS = {
                      "INSUFFICIENT/NEEDS_INFO 保存说明；FAILED 保存失败原因。",
     "search_legal_references": "本地资料不足时按关键词检索公开法规条文摘录（法律 MCP 补查），返回命中及定位。",
     "get_legal_reference": "读取补查命中的单条法规条文全文（法律 MCP 补查）。",
+    "search_official_sources": "本地与法律 MCP 均不足时，直接抓取登记官方来源的搜索结果（只访问白名单域名，临时资料待核验）。",
+    "fetch_official_source": "抓取登记官方来源的正文并抽取纯文本（只访问白名单域名，临时资料待核验）。",
 }
 
 # 按任务类型分授权子集（与 Java ToolAllowlist 顺序一致）。官方网页 2 工具
@@ -80,7 +92,8 @@ REVIEW_TOOL_NAMES = ["read_contract_blocks", "search_contract", "get_review_rule
                      "submit_review", "retrieve_knowledge", "read_reference"]
 QUESTION_TOOL_NAMES = ["read_contract_blocks", "search_contract", "retrieve_knowledge",
                        "search_contract_history", "read_reference", "submit_answer",
-                       "search_legal_references", "get_legal_reference"]
+                       "search_legal_references", "get_legal_reference",
+                       "search_official_sources", "fetch_official_source"]
 
 
 def tool_specs(names: list[str]) -> list[dict]:
