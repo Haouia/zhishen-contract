@@ -17,8 +17,10 @@ import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.RunRepository.RunHeader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,6 +51,9 @@ public class ApprovalService {
     private static final String NORMALIZATION_VERSION = "v1";
     private static final String DECISION_PARSER = "review-decision";
 
+    /** 候选失效原因（落 review_revision.invalidated_reason）。 */
+    private static final String INVALIDATION_REASON = "锚点原文或版本摘要已变化";
+
     private final ContractRepository contractRepository;
     private final ResultRepository resultRepository;
     private final DecisionRepository decisionRepository;
@@ -58,6 +63,7 @@ public class ApprovalService {
     private final RequestFingerprint fingerprint;
     private final RunDispatcher runDispatcher;
     private final TransactionTemplate tx;
+    private final TransactionTemplate newTx;
 
     public ApprovalService(ContractRepository contractRepository, ResultRepository resultRepository,
             DecisionRepository decisionRepository, RunRepository runRepository,
@@ -73,6 +79,9 @@ public class ApprovalService {
         this.fingerprint = fingerprint;
         this.runDispatcher = runDispatcher;
         this.tx = new TransactionTemplate(transactionManager);
+        // M1-5：失效候选须在独立事务持久化——本事务随后抛冲突回滚，同事务写入会一并丢失
+        this.newTx = new TransactionTemplate(transactionManager);
+        this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     /** 提交版本确认（CONTENT/PARTY，幂等）。 */
@@ -184,18 +193,31 @@ public class ApprovalService {
         ContractVersion version = contractRepository.findVersionById(versionId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.INTERNAL_ERROR, "运行合同版本不存在"));
 
-        // 候选有效性复核：PROPOSED 且锚点原文/版本摘要未变，否则失效并拒绝
+        // 候选有效性复核：PROPOSED 且锚点原文/版本摘要未变，否则失效并拒绝。
+        // M1-5：先收集全部失效候选，再在 REQUIRES_NEW 独立事务中持久化 INVALIDATED；
+        // 本事务随后抛冲突回滚——若同事务写入，失效状态会随回滚一起消失（永远停在 PROPOSED）。
+        List<Revision> invalidatedCandidates = new ArrayList<>();
         for (Revision r : candidates) {
-            if ("PROPOSED".equals(r.status())) {
-                String blockText = contractRepository.findBlockText(versionId, r.anchorBlockId()).orElse(null);
-                boolean shaOk = version.textSha256().equals(r.sourceTextSha256());
-                boolean anchorOk = r.originalText().equals(blockText);
-                if (!shaOk || !anchorOk) {
-                    resultRepository.invalidateRevision(r.id(), "锚点原文或版本摘要已变化");
-                    throw new ConflictException(ErrorCode.CONFLICT,
-                            "修改候选已失效，请重新审查：" + r.candidateId());
-                }
+            if (!"PROPOSED".equals(r.status())) {
+                continue;
             }
+            String blockText = contractRepository.findBlockText(versionId, r.anchorBlockId()).orElse(null);
+            boolean shaOk = version.textSha256().equals(r.sourceTextSha256());
+            boolean anchorOk = r.originalText().equals(blockText);
+            if (!shaOk || !anchorOk) {
+                invalidatedCandidates.add(r);
+            }
+        }
+        if (!invalidatedCandidates.isEmpty()) {
+            List<String> invalidatedIds = newTx.execute(status -> invalidatedCandidates.stream()
+                    .map(r -> {
+                        resultRepository.invalidateRevision(r.id(), INVALIDATION_REASON);
+                        return r.candidateId();
+                    })
+                    .toList());
+            throw new ConflictException(ErrorCode.CONFLICT,
+                    "修改候选已失效（已标记 INVALIDATED），请重新审查："
+                            + String.join("，", invalidatedIds));
         }
 
         // accepted / rejected 划分
@@ -207,7 +229,16 @@ public class ApprovalService {
         }
         List<Revision> accepted = candidates.stream()
                 .filter(r -> acceptedSet.contains(r.candidateId())).toList();
+        // M1-5：仅 PROPOSED 候选可被接受；旧候选（已 INVALIDATED）再次提交须拒绝，
+        // 绝不把失效候选写入新正文。
+        Optional<Revision> notProposed = accepted.stream()
+                .filter(r -> !"PROPOSED".equals(r.status())).findFirst();
+        if (notProposed.isPresent()) {
+            throw new ConflictException(ErrorCode.CONFLICT,
+                    "候选已失效，不可接受，请重新审查：" + notProposed.get().candidateId());
+        }
         List<Revision> rejected = candidates.stream()
+                .filter(r -> "PROPOSED".equals(r.status()))
                 .filter(r -> !acceptedSet.contains(r.candidateId())).toList();
 
         // 冲突校验（仅 accepted）
