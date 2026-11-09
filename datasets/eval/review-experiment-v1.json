@@ -1,0 +1,326 @@
+{
+  "model": "deepseek-chat",
+  "dataset": "datasets/eval（12 合同 × 5 维度 = 60）",
+  "aggregate": {
+    "correct": 20,
+    "miss": 0,
+    "false_pos": 34,
+    "uncertain": 6,
+    "total": 60,
+    "accuracy": 0.3333
+  },
+  "rows": [
+    {
+      "contract": "eval-01",
+      "title": "上游回款依赖",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "expected": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 2,
+        "miss": 0,
+        "false_pos": 3,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.4
+      }
+    },
+    {
+      "contract": "eval-02",
+      "title": "无限增项",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 1,
+        "miss": 0,
+        "false_pos": 4,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.2
+      }
+    },
+    {
+      "contract": "eval-03",
+      "title": "单方满意验收",
+      "findings": {
+        "PAYMENT": "UNCERTAIN",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "UNCERTAIN"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "RISK",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 1,
+        "miss": 0,
+        "false_pos": 2,
+        "uncertain": 2,
+        "total": 5,
+        "accuracy": 0.2
+      }
+    },
+    {
+      "contract": "eval-04",
+      "title": "未付款即转移IP",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "UNCERTAIN",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "RISK",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 1,
+        "miss": 0,
+        "false_pos": 3,
+        "uncertain": 1,
+        "total": 5,
+        "accuracy": 0.2
+      }
+    },
+    {
+      "contract": "eval-05",
+      "title": "责任上限缺失",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "RISK"
+      },
+      "cmp": {
+        "correct": 1,
+        "miss": 0,
+        "false_pos": 4,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.2
+      }
+    },
+    {
+      "contract": "eval-06",
+      "title": "付款交付双问题",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 2,
+        "miss": 0,
+        "false_pos": 3,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.4
+      }
+    },
+    {
+      "contract": "eval-07",
+      "title": "验收责任双问题",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "UNCERTAIN",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "RISK",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "RISK"
+      },
+      "cmp": {
+        "correct": 2,
+        "miss": 0,
+        "false_pos": 2,
+        "uncertain": 1,
+        "total": 5,
+        "accuracy": 0.4
+      }
+    },
+    {
+      "contract": "eval-08",
+      "title": "全维度问题",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "MISSING",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "cmp": {
+        "correct": 5,
+        "miss": 0,
+        "false_pos": 0,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "contract": "eval-09",
+      "title": "正常合同",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 0,
+        "miss": 0,
+        "false_pos": 5,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "contract": "eval-10",
+      "title": "付款期限矛盾",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "RISK"
+      },
+      "expected": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 1,
+        "miss": 0,
+        "false_pos": 4,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.2
+      }
+    },
+    {
+      "contract": "eval-11",
+      "title": "既有技术混淆",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "RISK",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "expected": {
+        "PAYMENT": "NO_ISSUE",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "NO_ISSUE",
+        "IP": "RISK",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 2,
+        "miss": 0,
+        "false_pos": 3,
+        "uncertain": 0,
+        "total": 5,
+        "accuracy": 0.4
+      }
+    },
+    {
+      "contract": "eval-12",
+      "title": "无限期等待",
+      "findings": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "UNCERTAIN",
+        "ACCEPTANCE": "RISK",
+        "IP": "RISK",
+        "LIABILITY": "UNCERTAIN"
+      },
+      "expected": {
+        "PAYMENT": "RISK",
+        "DELIVERY": "NO_ISSUE",
+        "ACCEPTANCE": "RISK",
+        "IP": "NO_ISSUE",
+        "LIABILITY": "NO_ISSUE"
+      },
+      "cmp": {
+        "correct": 2,
+        "miss": 0,
+        "false_pos": 1,
+        "uncertain": 2,
+        "total": 5,
+        "accuracy": 0.4
+      }
+    }
+  ]
+}

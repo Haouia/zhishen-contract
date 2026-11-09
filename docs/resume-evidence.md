@@ -5,8 +5,8 @@
 
 ## 1. 范围声明（必须随简历/演示材料一并说明）
 
-- ✅ 本计划交付：后端 Java + Python 双服务、MySQL 数据模型、RAG 检索、Agent 编排、知识库生命周期、MCP 补查、来源监测、验收矩阵。
-- ❌ 不在本期：Streamlit 前端（AC-UI）、评测集编制（AC-EVAL）、真实模型/真实 MCP/官方网页抓取（P1-C，见 `docs/phase6-gate.md`）。
+- ✅ 本计划交付：后端 Java + Python 双服务、MySQL 数据模型、RAG 检索、Agent 编排、知识库生命周期、MCP 补查、来源监测、验收矩阵、**真实模型（DeepSeek）/ 真实 MCP（北大法宝）接入与评测（阶段⑥ M5）**。
+- ❌ 不在本期：Streamlit 前端（AC-UI）、评测集编制（AC-EVAL，已由用户自编冻结 `datasets/eval`）、官方网页抓取（P1-C，见 `docs/phase6-gate.md`）。
 
 ## 2. 可写入简历的成果 ↔ 证据
 
@@ -24,6 +24,9 @@
 | 来源监测（模拟） | `mvn -q verify`（SourceMonitorTest） | ✅ 三路通过 |
 | MCP 补查 + 人工核对闭环 | `uv run pytest`（test_mcp_mock.py）+ `mvn -q verify`（ManualReviewTest） | ✅ 通过 |
 | 一致性巡检 | `dev-db-up.sh`（91_verify_data.sql） | ✅ overall=PASS |
+| 真实 DeepSeek 模型接入 + 评测 | `eval/run_review_experiment.py`（12 合同 × 5 维度） | ✅ 召回 100%、准确率 33.3%，留档 `docs/deepseek-eval-v1.md` |
+| 真实北大法宝 MCP 补查评测 | `eval/mcp_supplement_eval.py` | ✅ 5 维度 44 条现行有效法源，留档 `docs/deepseek-mcp-eval-v1.md` |
+| 性能实验（P95/并发/EXPLAIN） | `eval/perf_test.py` | ✅ 检索 P95 25ms、并发 10 无退化、索引健康，留档 `docs/perf-eval-v1.md` |
 
 ## 3. 模拟 / 真实 边界
 

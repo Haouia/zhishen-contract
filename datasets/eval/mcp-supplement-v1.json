@@ -1,0 +1,52 @@
+{
+  "provider": "PKULAW_MCP",
+  "tool": "search_law_articles",
+  "rows": {
+    "PAYMENT": {
+      "query": "合同付款义务 逾期付款 违约责任",
+      "hits": 10,
+      "top": {
+        "law_title": "律师办理买卖合同法律事务操作指引",
+        "article_label": "第二百二十六条",
+        "timeliness": "现行有效"
+      }
+    },
+    "DELIVERY": {
+      "query": "合同履行 交付标的物 履行期限",
+      "hits": 5,
+      "top": {
+        "law_title": "中华人民共和国民法典",
+        "article_label": "第六百零一条",
+        "timeliness": "现行有效"
+      }
+    },
+    "ACCEPTANCE": {
+      "query": "合同验收 质量异议 检验期间",
+      "hits": 10,
+      "top": {
+        "law_title": "中华人民共和国民法典",
+        "article_label": "第六百二十二条",
+        "timeliness": "现行有效"
+      }
+    },
+    "IP": {
+      "query": "技术开发合同 知识产权归属 技术成果",
+      "hits": 9,
+      "top": {
+        "law_title": "最高人民法院关于印发全国法院知识产权审判工作会议关于审理技术合同纠纷案件若干问题的纪要的通知",
+        "article_label": "第一条",
+        "timeliness": "现行有效"
+      }
+    },
+    "LIABILITY": {
+      "query": "违约责任 赔偿范围 违约金",
+      "hits": 10,
+      "top": {
+        "law_title": "最高人民法院关于印发《全国法院贯彻实施民法典工作会议纪要》的通知",
+        "article_label": "第十一条",
+        "timeliness": "现行有效"
+      }
+    }
+  },
+  "total_hits": 44
+}

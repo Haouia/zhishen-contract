@@ -1,0 +1,37 @@
+{
+  "endpoint": "POST /internal/retrieve",
+  "contract_version_id": "76c5cb88-3eb8-43a5-aaae-914445f5f8c7",
+  "results": {
+    "cold_ms": {
+      "p50": 4.0,
+      "p95": 80.0,
+      "p99": 80.0,
+      "max": 80.0,
+      "mean": 21.6
+    },
+    "warm_ms": {
+      "p50": 2.3,
+      "p95": 25.0,
+      "p99": 27.3,
+      "max": 27.3,
+      "mean": 7.2
+    },
+    "concurrency": {
+      "1": {
+        "wall_ms": 111.3,
+        "per_req_ms": 10.4,
+        "p95_ms": 23.5
+      },
+      "5": {
+        "wall_ms": 15.6,
+        "per_req_ms": 6.1,
+        "p95_ms": 6.8
+      },
+      "10": {
+        "wall_ms": 27.7,
+        "per_req_ms": 9.1,
+        "p95_ms": 23.3
+      }
+    }
+  }
+}

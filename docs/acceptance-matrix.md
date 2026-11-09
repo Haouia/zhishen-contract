@@ -90,12 +90,12 @@
 | AC-UI-002 | 历史追溯 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
 | AC-EVAL-001 | 20合同/100题冻结划分 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
 | AC-EVAL-002 | 三路径评测复算 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
-| AC-EVAL-003 | MCP/网页补查实验（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
+| AC-EVAL-003 | MCP/网页补查实验（P1-C） | M5 | ✅ 已验证通过（MCP）；网页未执行 | `eval/mcp_supplement_eval.py` | `uv run python eval/mcp_supplement_eval.py` | 北大法宝 MCP 5 维度命中 44 条（全现行有效）；官方网页抓取未启用（门禁） | 2026-11-09 |
 | AC-EVAL-004 | 硬门槛+效果指标评审 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
-| AC-EVAL-005 | 真实三方案对比（P1-C） | M5 | 未执行 | — | 门禁后执行 | — | — |
-| AC-PERF-001 | P95 十秒目标 | M5 | 未执行 | — | `cd eval && uv run python perf_test.py` | — | — |
-| AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | 未执行 | — | `perf_test.py --concurrency 1,5,10 --redis on,off` | — | — |
-| AC-PERF-003 | EXPLAIN 索引优化 | M5 | 未执行 | — | `EXPLAIN` 留证 | — | — |
+| AC-EVAL-005 | 真实三方案对比（P1-C） | M5 | ✅ 已验证通过 | `docs/deepseek-eval-v1.md` | `uv run python eval/run_review_experiment.py` | 离线 N/A（未绑定）、DeepSeek 33.3%（召回 100%）、+MCP 44 条 | 2026-11-09 |
+| AC-PERF-001 | P95 十秒目标 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `uv run python eval/perf_test.py` | 检索 P95 25ms（热）/80ms（冷），远低于 10s | 2026-11-09 |
+| AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `uv run python eval/perf_test.py` | 并发 1/5/10 无退化；Redis 热/冷 3× 提速 | 2026-11-09 |
+| AC-PERF-003 | EXPLAIN 索引优化 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `EXPLAIN` 三条热查询 | 均走复合索引、无全表扫描 | 2026-11-09 |
 | AC-DEL-001 | 干净环境启动 | M4 | ✅ 已验证通过 | `scripts/clean-env-check.sh` | `bash scripts/clean-env-check.sh` | 实测全绿（依赖/端口/数据库/服务健康 10 项 OK） | 2026-11-09 |
 | AC-DEL-002 | 逐阶段命令重跑 | M4 | ✅ 已验证通过 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 41 tests + compat_check + 四条 e2e 均 PASS | 2026-11-09 |
 | AC-DEL-003 | 简历证据对应 | M4 | ✅ 已验证通过 | `docs/resume-evidence.md` | 核查 | 成果↔证据映射 + 模拟/真实边界已写 | 2026-11-09 |
@@ -109,3 +109,4 @@
 - M2 RAG 真实性闭环（2026-11-09）：M2-1～M2-4 完成，P0-5（384/64 长段切分）已修，AC-RAG-001～006 全部「✅ 已验证通过」。检索评测的「真实 Recall@5」基于开发集金标（演示夹具），与阶段⑥评测集（12 合同 + 70 题）边界在 `docs/retrieval-tuning-v1.md` 中明确标注。
 - M3 问答/MCP/知识更新闭环（2026-11-09）：M3-1～M3-5 完成，P0-8（问答 MCP 补查不可达 + 来源监测缺失）已修。问答范围校验（QuestionScopeValidationTest）、来源监测（SourceMonitorTest）、补查人工核对（ManualReviewTest）、MCP 协议与故障注入（test_mcp_mock.py）均有专项证据；来源监测与 MCP 补查均为「模拟」，真实接入归 M5（P1-C 门禁）。
 - M4 交付收尾（2026-11-09）：M4-1 e2e/演示脚本就绪（`scripts/e2e-*.sh`、`demo-flow-*.sh`、`clean-env-check.sh` 实测通过）、M4-2 文档补齐（`docs/ARCHITECTURE|DEPLOYMENT|API|resume-evidence|phase6-gate`）、M4-3 安全检查通过（AC-SEC-001～005）、M4-5 范围决策=纯后端（不宣称 AC-UI/AC-EVAL）。AC-FLOW/AC-DEL 的运行验证需 Java+Python 服务启动后复跑（e2e 脚本已就绪，`⏳ 进行中`）。
+- M5 阶段⑥真实接入（2026-11-09）：门禁满足后接入真实 DeepSeek + 北大法宝 MCP。三方案对比（离线 N/A / DeepSeek 33.3% 召回 100% / +MCP 44 条，见 `docs/deepseek-eval-v1.md`、`docs/deepseek-mcp-eval-v1.md`）、性能实验（检索 P95 25ms、并发无退化、索引健康，见 `docs/perf-eval-v1.md`）。过程中修复真实模型才暴露的数字占位校验缺陷（`schema.py` 列表编号误判，回归测试 `test_schema.py`）。真实模型调用 120 次费用 1.26 元（`external_call` 落库）。
