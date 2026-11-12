@@ -10,6 +10,10 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 ARG INSTALL_RAG=true
 
+# PyPI 镜像源（国内部署加速；默认阿里云镜像，可构建时用 --build-arg 覆盖为官方源）
+ARG UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple/
+ENV UV_DEFAULT_INDEX=${UV_DEFAULT_INDEX}
+
 COPY --from=ghcr.io/astral-sh/uv:0.7.13 /uv /uvx /bin/
 
 WORKDIR /app
