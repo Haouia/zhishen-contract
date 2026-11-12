@@ -20,9 +20,9 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     if [ "$INSTALL_RAG" = "true" ]; then \
-        uv sync --frozen --no-dev --extra rag; \
+        uv sync --frozen --no-dev --extra rag --default-index "$UV_DEFAULT_INDEX"; \
     else \
-        uv sync --frozen --no-dev; \
+        uv sync --frozen --no-dev --default-index "$UV_DEFAULT_INDEX"; \
     fi
 
 COPY contract_service ./contract_service
