@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * 运行调度器（T2.5/T2.4）。
@@ -70,7 +71,15 @@ public class RunDispatcher {
         }
         // thread_id=runId 固定，回填检查点引用（重启恢复据此外理 RUNNING/COMPLETED）
         runRepository.updateCheckpointRef(runId, runId);
-        executor.submit(() -> executeRun(runId));
+        try {
+            executor.submit(() -> executeRun(runId));
+        } catch (RejectedExecutionException e) {
+            // 线程池已关闭（JVM 停机）：归还槽，避免槽泄漏；run 保持 RUNNING，
+            // 由下次启动的 RecoveryService.recoverRunning 按检查点恢复（设计路径）。
+            slotManager.release();
+            log.error("run {} 提交执行线程池被拒（池已关闭），已归还执行槽：{}", runId, e.getMessage());
+            return false;
+        }
         log.info("run {} 已入执行槽并启动（QUEUED→RUNNING）", runId);
         return true;
     }
@@ -99,15 +108,20 @@ public class RunDispatcher {
      * 业务已完整（决定与子版本均已在 MySQL 提交）。</p>
      */
     public void resumeAfterDecision(String runId, List<String> accepted) {
-        executor.submit(() -> {
-            try {
-                AgentResult result = pythonClient.agentResume(runId, accepted);
-                log.info("run {} resume 排空结果：{}", runId, result == null ? "null" : result.status());
-            } catch (Exception e) {
-                // 降级设计：决定已落库，resume 仅排空图状态；失败不回滚业务（幂等）
-                log.warn("run {} 决定已落库，resume 排空失败（业务已完整）：{}", runId, e.getMessage());
-            }
-        });
+        try {
+            executor.submit(() -> {
+                try {
+                    AgentResult result = pythonClient.agentResume(runId, accepted);
+                    log.info("run {} resume 排空结果：{}", runId, result == null ? "null" : result.status());
+                } catch (Exception e) {
+                    // 降级设计：决定已落库，resume 仅排空图状态；失败不回滚业务（幂等）
+                    log.warn("run {} 决定已落库，resume 排空失败（业务已完整）：{}", runId, e.getMessage());
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            // 无执行槽占用，拒绝时仅告警；下次恢复时 COMPLETED run 会重试排空（幂等）
+            log.warn("run {} resume 提交被拒（线程池已关闭），待下次恢复重试：{}", runId, e.getMessage());
+        }
     }
 
     /**
@@ -118,7 +132,13 @@ public class RunDispatcher {
         if (!slotManager.tryAcquire()) {
             return false;
         }
-        executor.submit(() -> executeRun(runId));
+        try {
+            executor.submit(() -> executeRun(runId));
+        } catch (RejectedExecutionException e) {
+            slotManager.release();
+            log.error("run {} 恢复提交被拒（线程池已关闭），已归还执行槽：{}", runId, e.getMessage());
+            return false;
+        }
         return true;
     }
 
@@ -149,12 +169,24 @@ public class RunDispatcher {
             return;
         }
         switch (result.status()) {
-            case "INTERRUPTED" -> stateMachine.transition(runId,
-                    AgentStateMachine.RunStatus.RUNNING, AgentStateMachine.RunStatus.AWAITING_APPROVAL,
-                    "Agent 提交修改候选，等待人工确认");
-            case "COMPLETED" -> stateMachine.transition(runId,
-                    AgentStateMachine.RunStatus.RUNNING, AgentStateMachine.RunStatus.COMPLETED,
-                    "Agent 执行完成");
+            // 乐观锁：updated==0 表示状态已被并发侧修改（如网关转 PENDING），
+            // 调用方必须放弃推进，避免覆盖他人的状态迁移。
+            case "INTERRUPTED" -> {
+                boolean moved = stateMachine.transition(runId,
+                        AgentStateMachine.RunStatus.RUNNING, AgentStateMachine.RunStatus.AWAITING_APPROVAL,
+                        "Agent 提交修改候选，等待人工确认");
+                if (!moved) {
+                    log.warn("run {} 提交候选后状态已被并发修改，放弃 RUNNING→AWAITING_APPROVAL", runId);
+                }
+            }
+            case "COMPLETED" -> {
+                boolean moved = stateMachine.transition(runId,
+                        AgentStateMachine.RunStatus.RUNNING, AgentStateMachine.RunStatus.COMPLETED,
+                        "Agent 执行完成");
+                if (!moved) {
+                    log.warn("run {} 完成后状态已被并发修改，放弃 RUNNING→COMPLETED", runId);
+                }
+            }
             case "PENDING" -> log.info("run {} 由网关转 PENDING（发送结果不明），保持待人工核对", runId);
             case "FAILED" -> failIfStillRunning(runId, ErrorCode.INTERNAL_ERROR, result.error());
             default -> failIfStillRunning(runId, ErrorCode.INTERNAL_ERROR,

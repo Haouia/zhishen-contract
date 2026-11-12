@@ -1,0 +1,6 @@
+# 构建上下文瘦身：Dockerfile 只需 pom.xml + src
+target/
+.idea/
+*.iml
+.mvn/
+logs/

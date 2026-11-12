@@ -1,5 +1,6 @@
 package com.contractreview.api.internal;
 
+import com.contractreview.agent.RunLimits;
 import com.contractreview.agent.ToolAllowlist;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
@@ -37,7 +38,11 @@ public class GatewayController {
 
     /** 计数上限（与 agent_run 的 DB CHECK 对齐）。 */
     private static final Map<String, Object> LIMITS = Map.of(
-            "modelRounds", 8, "toolCalls", 16, "structureRetries", 1, "searches", 2, "fetches", 3);
+            "modelRounds", RunLimits.MODEL_ROUNDS,
+            "toolCalls", RunLimits.TOOL_CALLS,
+            "structureRetries", RunLimits.STRUCTURE_RETRIES,
+            "searches", RunLimits.SEARCHES,
+            "fetches", RunLimits.FETCHES);
 
     private final ModelGatewayService modelGatewayService;
     private final ToolGatewayService toolGatewayService;

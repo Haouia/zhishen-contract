@@ -35,7 +35,7 @@ project-01/
 | ⑥ | 真实接入与评测 | ✅ 完成 | DeepSeek + 北大法宝 MCP + 官方网页直接抓取，三方案对比 + 性能实验 |
 | ⑦ | 求职交付 | ✅ 完成 | 部署/演示/验收矩阵/证据文档齐全（P0-10 已补），里程碑标签 m1~m5 |
 
-> 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①～⑦ 全部完成，**P0 全 10 项清零**。阶段⑥真实接入（DeepSeek + 北大法宝 MCP）三方案对比与性能实验已完成（官方网页抓取未接入）。里程碑标签 `m1-correctness`/`m2-rag`/`m3-qa-mcp`/`m4-delivery`/`m5-real-integration`。
+> 状态口径以 `需求pro/智审合同_后续实施计划_V1.0.md`（执行基线）为准：阶段①～⑦ 全部完成，**P0 全 10 项清零**。阶段⑥真实接入（DeepSeek + 北大法宝 MCP + 官方网页直接抓取）三方案对比与性能实验已完成。里程碑标签 `m1-correctness`/`m2-rag`/`m3-qa-mcp`/`m4-delivery`/`m5-real-integration`。
 
 ## 快速开始（阶段①）
 
@@ -66,15 +66,15 @@ bash scripts/dev-up.sh
 # Python 内部服务（FastAPI，127.0.0.1:8100）
 cd python-service && uv sync --extra rag && uv run uvicorn contract_service.api.main:app --host 127.0.0.1 --port 8100
 
-# Java 后端（Spring Boot，127.0.0.1:8080）
-cd backend && mvn spring-boot:run
+# Java 后端（Spring Boot，127.0.0.1:8080）；默认 profile=prod，本机必须显式 dev
+cd backend && SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 ```
 
 ## 测试与验收
 
 ```bash
-cd backend && mvn -q verify                          # 85 tests（Testcontainers，需 Docker）
-cd python-service && uv run pytest -q                # 41 passed
+cd backend && mvn -q verify                          # 123 tests（85 基线 + 38 新增单测；Testcontainers 需 Docker）
+cd python-service && uv run pytest -q                # 73 passed
 cd python-service && uv run python ../shared/compat_check.py --version v1   # 及 v2/v3
 cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
 bash scripts/clean-env-check.sh                       # 干净环境检查
@@ -87,6 +87,22 @@ bash scripts/demo-flow-1.sh    # 合同审查（离线替身，五项 + 修改�
 bash scripts/demo-flow-2.sh    # 合同问答（ANSWERED 带引用 / INSUFFICIENT）
 bash scripts/demo-flow-3.sh    # 知识更新（登记→导入→核验→建版本→构建→激活→检索）
 ```
+
+## 服务器部署（Docker Compose，nginx 唯一对外）
+
+```bash
+cp .env.example .env
+# 必须替换：INTERNAL_TOKEN / MYSQL_ROOT_PASSWORD / DB_PASSWORD（可选 DEEPSEEK_API_KEY）
+chmod 600 .env
+docker compose up -d --build
+
+curl -fsS http://127.0.0.1/          # UI
+curl -fsS http://127.0.0.1/api/...   # 经 nginx 反代到 Java
+```
+
+拓扑：`nginx:80 → java:8080 → python:8100 / mysql:3306 / redis:6379`，仅 nginx 发布宿主端口；
+`/internal/*` 对外 403、`/actuator/*` 对外 404；缺少 `INTERNAL_TOKEN` 时 Java 在绑定端口前拒绝启动。
+资源建议（2核4G：`INSTALL_RAG=true` + `-Xmx768m`）、密钥轮换与迁移说明见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §7。
 
 ## 已知限制 / 未验证项
 

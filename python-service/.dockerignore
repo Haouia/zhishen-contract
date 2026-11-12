@@ -1,0 +1,8 @@
+# 构建上下文瘦身：Dockerfile 只需 pyproject.toml / uv.lock / contract_service / uvicorn-logging.json
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+data/
+logs/

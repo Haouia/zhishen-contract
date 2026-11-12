@@ -10,8 +10,11 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
+
+logger = logging.getLogger("contract_service.rag")
 
 _ARTICLE_RE = re.compile(r"第[一二三四五六七八九十百千万零〇两\d]+条")
 
@@ -53,7 +56,8 @@ def _get_bge_tokenizer():
         try:
             from transformers import AutoTokenizer
             _bge_tokenizer = AutoTokenizer.from_pretrained(BGE_MODEL)
-        except Exception:
+        except Exception as exc:
+            logger.info("bge tokenizer 不可用，改用中文 1 字 1 token 近似：%s", exc)
             _bge_tokenizer = None
     return _bge_tokenizer
 

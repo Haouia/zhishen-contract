@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from ..documents import export_docx, parse_document, parse_knowledge_text
+from ..documents import ParseError, export_docx, parse_document, parse_knowledge_text
 from ..gateway_client import GatewayClient, GatewayError
 from ..rag import builder, chunking
 from ..rag.chroma_store import contract_collection, kb_collection
@@ -151,27 +151,14 @@ def _get_retriever():
     return _retriever
 
 
-# ── 错误码映射（parse 边界 → 契约稳定错误码） ────────────────
-
-_PARSE_ERROR_MAP = [
-    ("10 MiB", "FILE_TOO_LARGE"),
-    ("1–30 页", "PAGE_LIMIT"),
-    ("20,000", "TEXT_LIMIT"),
-    ("加密", "ENCRYPTED"),
-    ("扫描件", "SCANNED"),
-    ("修订", "UNSUPPORTED_REVISIONS"),
-]
-
-
-def _map_parse_error(message: str) -> str:
-    for needle, code in _PARSE_ERROR_MAP:
-        if needle in message:
-            return code
-    return "PARSE_ERROR"
-
-
 def _fail(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message, "details": {}})
+
+
+def _gateway_fail(exc: GatewayError) -> HTTPException:
+    """Java 网关业务错误透传原码；仅网关不可达映射 502。"""
+    status = 502 if exc.code == "GATEWAY_UNREACHABLE" else 400
+    return _fail(status, exc.code, exc.message)
 
 
 # ── 路由 ────────────────────────────────────────────────────
@@ -190,8 +177,8 @@ def parse(req: ParseRequest):
         raise _fail(400, "PARSE_ERROR", "dataBase64 非法的 Base64 编码")
     try:
         doc = parse_document(req.name, data, normalize=req.normalize)
-    except ValueError as exc:
-        raise _fail(400, _map_parse_error(str(exc)), str(exc))
+    except ParseError as exc:
+        raise _fail(400, exc.code, str(exc))
     return doc.model_dump()
 
 
@@ -199,8 +186,8 @@ def parse(req: ParseRequest):
 def export(req: ExportRequest):
     try:
         content = export_docx(req.text)
-    except ValueError as exc:
-        raise _fail(400, "PARSE_ERROR", str(exc))
+    except ParseError as exc:
+        raise _fail(400, exc.code, str(exc))
     return {"dataBase64": base64.b64encode(content).decode("ascii")}
 
 
@@ -209,8 +196,8 @@ def parse_knowledge(req: KnowledgeParseRequest):
     """知识资料解析与切分草案（阶段③ T3.1）。chunk 落库由 Java 侧完成。"""
     try:
         doc = parse_knowledge_text(req.title, req.content, req.sourceType)
-    except ValueError as exc:
-        raise _fail(400, "PARSE_ERROR", str(exc))
+    except ParseError as exc:
+        raise _fail(400, exc.code, str(exc))
     return doc.model_dump()
 
 
@@ -240,8 +227,10 @@ def kb_build(req: KbBuildRequest):
     """构建知识库版本索引（Chroma + BM25），chunk 文本由 Java 传入。"""
     try:
         return builder.build_kb_index(req.versionLabel, req.chunks)
-    except Exception as exc:
-        raise _fail(500, "INTERNAL_ERROR", f"索引构建失败：{exc}")
+    except Exception:
+        # 不把异常原文回传客户端（可能含内部路径/依赖细节），详情只进服务端日志。
+        logger.exception("知识库索引构建失败：label=%s", req.versionLabel)
+        raise _fail(500, "INTERNAL_ERROR", "索引构建失败")
 
 
 @app.post("/internal/kb/validate")
@@ -249,8 +238,9 @@ def kb_validate(req: KbValidateRequest):
     """抽样自检索对账（阶段③ T3.3）。"""
     try:
         return builder.validate_kb_index(req.versionLabel, req.sampleChunks)
-    except Exception as exc:
-        raise _fail(500, "INTERNAL_ERROR", f"索引验证失败：{exc}")
+    except Exception:
+        logger.exception("知识库索引验证失败：label=%s", req.versionLabel)
+        raise _fail(500, "INTERNAL_ERROR", "索引验证失败")
 
 
 @app.post("/internal/contract/build")
@@ -258,8 +248,9 @@ def contract_build(req: ContractBuildRequest):
     """构建合同版本索引（阶段④ T4.4：供历史合同检索 search_contract_history）。"""
     try:
         return builder.build_contract_index(req.versionId, req.blocks)
-    except Exception as exc:
-        raise _fail(500, "INTERNAL_ERROR", f"合同索引构建失败：{exc}")
+    except Exception:
+        logger.exception("合同索引构建失败：versionId=%s", req.versionId)
+        raise _fail(500, "INTERNAL_ERROR", "合同索引构建失败")
 
 
 @app.post("/internal/retrieve")
@@ -280,8 +271,9 @@ def retrieve(req: RetrieveRequest):
                                   contract_version_ids=req.contractVersionIds,
                                   top_k=req.topK)
         degraded = retriever.degraded
-    except Exception as exc:
-        raise _fail(500, "INTERNAL_ERROR", f"检索失败：{exc}")
+    except Exception:
+        logger.exception("检索失败：scope=%s", req.scope)
+        raise _fail(500, "INTERNAL_ERROR", "检索失败")
     return {"hits": hits, "degraded": degraded}
 
 
@@ -293,10 +285,10 @@ def read_reference(req: ReadReferenceRequest):
                             {"referenceId": req.referenceId, "scope": req.scope})
     except GatewayError as exc:
         # 业务错误（NOT_FOUND / VALIDATION_ERROR）透传原码；仅网关不可达映射 502。
-        status = 502 if exc.code == "GATEWAY_UNREACHABLE" else 400
-        raise _fail(status, exc.code, exc.message)
-    except Exception as exc:
-        raise _fail(502, "GATEWAY_UNREACHABLE", f"补读失败：{exc}")
+        raise _gateway_fail(exc)
+    except Exception:
+        logger.exception("补读参考文本失败：referenceId=%s", req.referenceId)
+        raise _fail(502, "GATEWAY_UNREACHABLE", "补读失败")
 
 
 @app.post("/internal/validate-review")
@@ -329,8 +321,7 @@ def agent_start(req: AgentStartRequest):
     try:
         return agent.start(gateway, req.runId)
     except GatewayError as exc:
-        status = 502 if exc.code == "GATEWAY_UNREACHABLE" else 400
-        raise _fail(status, exc.code, exc.message)
+        raise _gateway_fail(exc)
 
 
 @app.post("/internal/agent/resume")
@@ -339,8 +330,7 @@ def agent_resume(req: AgentResumeRequest):
     try:
         return agent.resume(gateway, req.runId, req.accepted)
     except GatewayError as exc:
-        status = 502 if exc.code == "GATEWAY_UNREACHABLE" else 400
-        raise _fail(status, exc.code, exc.message)
+        raise _gateway_fail(exc)
 
 
 @app.get("/internal/agent/status")
@@ -349,5 +339,4 @@ def agent_status(run_id: str):
     try:
         return agent.status(gateway, run_id)
     except GatewayError as exc:
-        status = 502 if exc.code == "GATEWAY_UNREACHABLE" else 400
-        raise _fail(status, exc.code, exc.message)
+        raise _gateway_fail(exc)

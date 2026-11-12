@@ -5,7 +5,10 @@
 """
 from __future__ import annotations
 
+import logging
 import math
+
+logger = logging.getLogger("contract_service.rag")
 
 MODEL_NAME = "BAAI/bge-small-zh-v1.5"
 MODEL_VERSION = "bge-small-zh-v1.5"
@@ -45,8 +48,10 @@ class Embedder:
         try:
             vectors = self._load().encode(texts, normalize_embeddings=True)
             return [list(map(float, v)) for v in vectors]
-        except Exception:
+        except Exception as exc:
+            # 降级是设计意图（离线可用），但必须留痕：否则“以为在用 bge、实际是字符计数”无从排障。
             self._degraded = True
+            logger.warning("嵌入模型不可用，降级为字符计数嵌入（%s）：%s", self.model_name, exc)
             return [self._fallback(t) for t in texts]
 
     @staticmethod

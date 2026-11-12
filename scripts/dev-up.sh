@@ -12,6 +12,8 @@ if [ -f .env ]; then
   set -a; source .env; set +a
 fi
 
+# 默认 profile 已改为 prod（部署口径）；本机开发必须显式指定 dev，否则会因缺少密钥拒绝启动
+export SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-dev}"
 # Java 与 Python 共用同一内部网关令牌（Python→Java 反向调用鉴权）；两侧必须同源
 export INTERNAL_TOKEN="${INTERNAL_TOKEN:-dev-internal-token}"
 # Git Bash 路径转换：禁用后以 / 开头的环境变量值（如 MCP_ENDPOINT=/mcp-law-search-service）

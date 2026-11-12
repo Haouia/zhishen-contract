@@ -15,6 +15,8 @@ import com.contractreview.persistence.ContractRepository.ContractVersion;
 import com.contractreview.persistence.ExternalCallRepository;
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.RunRepository.RunHeader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -44,6 +46,8 @@ import java.util.Map;
  */
 @Service
 public class ModelGatewayService {
+
+    private static final Logger log = LoggerFactory.getLogger(ModelGatewayService.class);
 
     private final ExternalCallService externalCallService;
     private final ExternalCallRepository externalCallRepository;
@@ -187,8 +191,13 @@ public class ModelGatewayService {
             // ③ 事务：保持预留 + run 转 PENDING 待人工核对
             tx.executeWithoutResult(status -> {
                 externalCallRepository.markUncertain(callId, ErrorCode.UNCERTAIN_CALL.code(), e.getMessage());
-                stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
+                // 乐观锁：状态已被并发修改（如恢复服务已转 PENDING/FAILED）时放弃迁移，
+                // 不覆盖他人结果；external_call 的 UNCERTAIN 记录保留，供人工核对。
+                boolean moved = stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
                         AgentStateMachine.RunStatus.PENDING, "外部调用发送结果不明，需人工核对");
+                if (!moved) {
+                    log.warn("run {} 外部调用不确定，但状态已被并发修改，放弃 RUNNING→PENDING", runId);
+                }
             });
             throw new ConflictException(ErrorCode.UNCERTAIN_CALL, e.getMessage());
         } catch (ConflictException e) {

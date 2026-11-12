@@ -66,7 +66,9 @@ public class ExportService {
         }
         String fileSha256 = fingerprint.sha256Hex(docxBytes);
         String title = contractRepository.findContractTitle(version.contractId()).orElse("contract");
-        String fileName = title + ".docx";
+        // 文件导入的合同标题通常已含 .docx，避免导出为 xxx.docx.docx
+        String baseName = title.replaceFirst("(?i)\\.docx$", "").trim();
+        String fileName = (baseName.isEmpty() ? "contract" : baseName) + ".docx";
 
         // 写导出记录（PENDING，expected = 版本摘要）
         String exportId = UUID.randomUUID().toString();

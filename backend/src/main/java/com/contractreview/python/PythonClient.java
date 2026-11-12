@@ -94,21 +94,9 @@ public class PythonClient {
     }
 
     private ParseResult parse(String name, String dataBase64, String normalize) {
-        JsonNode body = restClient.post()
-                .uri("/internal/parse")
-                .headers(this::internalHeaders)
-                .body(Map.of("name", name, "dataBase64", dataBase64, "normalize", normalize))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "解析服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode body = postJson("/internal/parse",
+                Map.of("name", name, "dataBase64", dataBase64, "normalize", normalize),
+                ErrorCode.PARSE_ERROR);
         return toParseResult(body);
     }
 
@@ -118,21 +106,9 @@ public class PythonClient {
      * @param sourceType 来源类型（LAW / ADMINISTRATIVE_REGULATION / ...），决定切分方式
      */
     public KnowledgeParseResult parseKnowledgeText(String title, String content, String sourceType) {
-        JsonNode body = restClient.post()
-                .uri("/internal/parse-knowledge")
-                .headers(this::internalHeaders)
-                .body(Map.of("title", title, "content", content, "sourceType", sourceType))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "解析服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode body = postJson("/internal/parse-knowledge",
+                Map.of("title", title, "content", content, "sourceType", sourceType),
+                ErrorCode.PARSE_ERROR);
         List<KnowledgeChunk> chunks = new ArrayList<>();
         for (JsonNode c : body.path("chunks")) {
             chunks.add(new KnowledgeChunk(
@@ -157,23 +133,10 @@ public class PythonClient {
      */
     public KbBuildResult kbBuild(String kbVersionId, String versionLabel, String embeddingModel,
             String embeddingModelVersion, List<Map<String, Object>> chunks) {
-        JsonNode body = restClient.post()
-                .uri("/internal/kb/build")
-                .headers(this::internalHeaders)
-                .body(Map.of("kbVersionId", kbVersionId, "versionLabel", versionLabel,
+        JsonNode body = postJson("/internal/kb/build",
+                Map.of("kbVersionId", kbVersionId, "versionLabel", versionLabel,
                         "embeddingModel", embeddingModel, "embeddingModelVersion", embeddingModelVersion,
-                        "chunks", chunks))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+                        "chunks", chunks));
         return new KbBuildResult(
                 body.path("collection").asText(),
                 body.path("chunkCount").asInt(),
@@ -184,21 +147,8 @@ public class PythonClient {
 
     /** 调用 Python {@code POST /internal/contract/build} 构建合同版本索引（历史检索）。 */
     public KbBuildResult contractBuild(String versionId, List<Map<String, Object>> blocks) {
-        JsonNode body = restClient.post()
-                .uri("/internal/contract/build")
-                .headers(this::internalHeaders)
-                .body(Map.of("versionId", versionId, "blocks", blocks))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode body = postJson("/internal/contract/build",
+                Map.of("versionId", versionId, "blocks", blocks));
         return new KbBuildResult(
                 body.path("collection").asText(),
                 body.path("chunkCount").asInt(),
@@ -210,22 +160,9 @@ public class PythonClient {
     /** 调用 Python {@code POST /internal/kb/validate} 抽样自检索对账。 */
     public KbValidateResult kbValidate(String kbVersionId, String versionLabel,
             List<Map<String, Object>> sampleChunks) {
-        JsonNode body = restClient.post()
-                .uri("/internal/kb/validate")
-                .headers(this::internalHeaders)
-                .body(Map.of("kbVersionId", kbVersionId, "versionLabel", versionLabel,
-                        "sampleChunks", sampleChunks))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode body = postJson("/internal/kb/validate",
+                Map.of("kbVersionId", kbVersionId, "versionLabel", versionLabel,
+                        "sampleChunks", sampleChunks));
         return new KbValidateResult(
                 body.path("validationStatus").asText(),
                 body.path("details").toString());
@@ -240,21 +177,7 @@ public class PythonClient {
         body.put("kbVersionLabel", kbVersionLabel);
         body.put("contractVersionIds", contractVersionIds == null ? List.of() : contractVersionIds);
         body.put("topK", topK);
-        JsonNode node = restClient.post()
-                .uri("/internal/retrieve")
-                .headers(this::internalHeaders)
-                .body(body)
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode n = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(n);
-                        }
-                        return n;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode node = postJson("/internal/retrieve", body);
         List<RetrieveHit> hits = new ArrayList<>();
         for (JsonNode h : node.path("hits")) {
             hits.add(new RetrieveHit(h.path("docId").asText(), h.path("score").asDouble()));
@@ -269,10 +192,45 @@ public class PythonClient {
         }
     }
 
+    /** POST JSON 并解包：Python 错误响应透传为 {@link ConflictException}。 */
+    private JsonNode postJson(String uri, Object body) {
+        return postJson(uri, body, ErrorCode.INTERNAL_ERROR);
+    }
+
+    /**
+     * POST JSON 并解包。
+     *
+     * @param jsonErrorCode 响应不是合法 JSON 时使用的错误码：解析类端点用 {@code PARSE_ERROR}，
+     *                      其余端点用 {@code INTERNAL_ERROR}（避免把内部故障误报为解析失败）
+     */
+    private JsonNode postJson(String uri, Object body, ErrorCode jsonErrorCode) {
+        return exchangeJson(restClient.post().uri(uri).headers(this::internalHeaders).body(body),
+                jsonErrorCode);
+    }
+
+    private JsonNode getJson(RestClient.RequestHeadersSpec<?> spec) {
+        return exchangeJson(spec, ErrorCode.INTERNAL_ERROR);
+    }
+
+    /** 统一的响应解包：先解析 JSON，再按状态码透传错误。 */
+    private JsonNode exchangeJson(RestClient.RequestHeadersSpec<?> spec, ErrorCode jsonErrorCode) {
+        return spec.exchange((request, response) -> {
+            try {
+                JsonNode node = mapper.readTree(response.getBody());
+                if (response.getStatusCode().isError()) {
+                    throw asConflict(node);
+                }
+                return node;
+            } catch (JacksonException e) {
+                throw new ConflictException(jsonErrorCode, "内部服务响应不是合法 JSON");
+            }
+        });
+    }
+
     private ConflictException asConflict(JsonNode node) {
-        String code = node.path("code").asText("PARSE_ERROR");
-        String message = node.path("message").asText("文档解析失败");
-        ErrorCode errorCode = ErrorCode.fromCode(code).orElse(ErrorCode.PARSE_ERROR);
+        String code = node.path("code").asText("");
+        String message = node.path("message").asText("内部服务调用失败");
+        ErrorCode errorCode = ErrorCode.fromCode(code).orElse(ErrorCode.INTERNAL_ERROR);
         return new ConflictException(errorCode, message);
     }
 
@@ -302,78 +260,29 @@ public class PythonClient {
 
     /** 调用 Python {@code GET /internal/health} 健康检查。 */
     public boolean health() {
-        JsonNode body = restClient.get()
+        JsonNode body = getJson(restClient.get()
                 .uri("/internal/health")
-                .headers(this::internalHeaders)
-                .exchange((request, response) -> {
-                    try {
-                        return mapper.readTree(response.getBody());
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+                .headers(this::internalHeaders));
         return "UP".equals(body.path("status").asText());
     }
 
     /** 调用 Python {@code POST /internal/export-docx} 导出 DOCX，返回 Base64 内容。 */
     public String exportDocx(String text) {
-        JsonNode body = restClient.post()
-                .uri("/internal/export-docx")
-                .headers(this::internalHeaders)
-                .body(Map.of("text", text))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "导出服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode body = postJson("/internal/export-docx", Map.of("text", text),
+                ErrorCode.PARSE_ERROR);
         return body.path("dataBase64").asText();
     }
 
     /** 调用 Python {@code POST /internal/validate-review}，返回校验后的 Review。 */
     public JsonNode validateReview(Map<String, Object> review, Map<String, Object> document,
             List<String> seen) {
-        JsonNode body = restClient.post()
-                .uri("/internal/validate-review")
-                .headers(this::internalHeaders)
-                .body(Map.of("review", review, "document", document, "seen", seen))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "校验服务响应不是合法 JSON");
-                    }
-                });
-        return body;
+        return postJson("/internal/validate-review",
+                Map.of("review", review, "document", document, "seen", seen));
     }
 
     /** 调用 Python {@code POST /internal/validate-answer}，返回结构校验后的 Answer。 */
     public JsonNode validateAnswer(Map<String, Object> answer) {
-        JsonNode body = restClient.post()
-                .uri("/internal/validate-answer")
-                .headers(this::internalHeaders)
-                .body(Map.of("answer", answer))
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "校验服务响应不是合法 JSON");
-                    }
-                });
-        return body;
+        return postJson("/internal/validate-answer", Map.of("answer", answer));
     }
 
     /** 调用 Python {@code POST /internal/agent/start}（同步阻塞至终态，thread_id=runId 幂等）。 */
@@ -388,40 +297,15 @@ public class PythonClient {
 
     /** 调用 Python {@code GET /internal/agent/status}，确认运行存在（业务状态在 MySQL）。 */
     public Map<String, Object> agentStatus(String runId) {
-        JsonNode body = restClient.get()
+        JsonNode body = getJson(restClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/internal/agent/status")
                         .queryParam("run_id", runId).build())
-                .headers(this::internalHeaders)
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode node = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(node);
-                        }
-                        return node;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+                .headers(this::internalHeaders));
         return mapper.convertValue(body, new TypeReference<>() {});
     }
 
     private AgentResult agentPost(String uri, Map<String, Object> body) {
-        JsonNode node = restClient.post()
-                .uri(uri)
-                .headers(this::internalHeaders)
-                .body(body)
-                .exchange((request, response) -> {
-                    try {
-                        JsonNode n = mapper.readTree(response.getBody());
-                        if (response.getStatusCode().isError()) {
-                            throw asConflict(n);
-                        }
-                        return n;
-                    } catch (JacksonException e) {
-                        throw new ConflictException(ErrorCode.PARSE_ERROR, "内部服务响应不是合法 JSON");
-                    }
-                });
+        JsonNode node = postJson(uri, body);
         String status = node.path("status").asText();
         JsonNode report = node.path("report").isNull() ? null : node.path("report");
         String error = node.path("error").isNull() ? null : node.path("error").asText();

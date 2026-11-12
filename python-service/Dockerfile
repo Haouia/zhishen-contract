@@ -1,0 +1,58 @@
+# 智审合同 · Python 内部服务镜像（多阶段构建）
+# 构建：docker build -t contract-review-python ./python-service
+#   INSTALL_RAG=true （默认，2核4G 及以上）：安装 sentence-transformers + chromadb（真实 bge 检索）
+#   INSTALL_RAG=false（2核2G）：跳过 rag 组，自动降级字符计数嵌入并写 index_degraded=1
+
+FROM python:3.12-slim AS build
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/app/.venv
+
+ARG INSTALL_RAG=true
+
+COPY --from=ghcr.io/astral-sh/uv:0.7.13 /uv /uvx /bin/
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    if [ "$INSTALL_RAG" = "true" ]; then \
+        uv sync --frozen --no-dev --extra rag; \
+    else \
+        uv sync --frozen --no-dev; \
+    fi
+
+COPY contract_service ./contract_service
+COPY uvicorn-logging.json ./uvicorn-logging.json
+
+
+FROM python:3.12-slim AS runtime
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
+
+WORKDIR /app
+COPY --from=build /app/.venv /app/.venv
+COPY --from=build /app/contract_service /app/contract_service
+COPY --from=build /app/uvicorn-logging.json /app/uvicorn-logging.json
+
+# 持久化目录（compose 挂卷）：Chroma 索引 / LangGraph 检查点 / 日志
+RUN mkdir -p /app/data/chroma /app/data/checkpoints /app/logs \
+ && chown -R appuser:appuser /app
+USER appuser
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    CHROMA_DIR=/app/data/chroma \
+    CHECKPOINT_DIR=/app/data/checkpoints \
+    REDIS_URL=redis://redis:6379/0 \
+    JAVA_GATEWAY_URL=http://java:8080
+
+EXPOSE 8100
+
+# 单 worker：LangGraph 检查点与嵌入模型是进程内单例，多 worker 会各建一份
+CMD ["uvicorn", "contract_service.api.main:app", "--app-dir", "/app", \
+     "--host", "0.0.0.0", "--port", "8100", "--workers", "1", \
+     "--log-config", "/app/uvicorn-logging.json"]

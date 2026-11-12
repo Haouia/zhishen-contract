@@ -67,7 +67,7 @@ Python ──→ api.internal.GatewayController ──→ gateway ──→ pers
 
 ```bash
 cd backend && mvn -q -DskipTests compile   # 退出码 0（39 个骨架类）
-mvn spring-boot:run                        # 启动成功，health UP
+mvn spring-boot:run                        # 启动成功，health UP（本机需先 export SPRING_PROFILES_ACTIVE=dev；优化期已将默认 profile 改为 prod）
 ```
 
 冒烟启动 `Started ContractReviewApplication`，`/actuator/health` 返回 `{"status":"UP"}`，39 个骨架 bean 全部成功加载（含 PythonClient 的 RestClient 手动构建）。

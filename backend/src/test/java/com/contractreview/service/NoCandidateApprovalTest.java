@@ -104,6 +104,12 @@ class NoCandidateApprovalTest {
 
         // 运行完成，且未生成子版本（可导出原确认版本）
         assertThat(statusOf(runId)).isEqualTo("COMPLETED");
+        // 状态迁移由状态机统一写入历史（B3：不再绕过状态机手写 updateStatus/history）
+        String reason = db.sql("""
+                SELECT reason FROM run_status_history
+                 WHERE run_id = :id AND from_status = 'AWAITING_APPROVAL' AND to_status = 'COMPLETED'
+                """).param("id", runId).query(String.class).single();
+        assertThat(reason).contains("全部拒绝，无内容变更");
         Integer childCount = db.sql("""
                 SELECT COUNT(*) FROM contract_version WHERE parent_version_id = :versionId
                 """).param("versionId", versionId).query(Integer.class).single();

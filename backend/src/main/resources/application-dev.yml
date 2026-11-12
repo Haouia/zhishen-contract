@@ -6,6 +6,15 @@ spring:
     # 且本机为明文回环连接，useSSL=false 仅为本地开发便利，切勿用于部署环境。
     url: jdbc:mysql://127.0.0.1:${MYSQL_PORT:3307}/contract_review?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false
     password: ${MYSQL_ROOT_PASSWORD:contract_review_dev}
+  flyway:
+    # dev-db-up.sh 已用脚本手动执行 V1~V4（无 flyway 历史表），故基线跳过既有迁移。
+    # 风险：若目标库存在业务表但无 flyway_schema_history，会跳过 V1~V4；
+    # scripts/dev-up.sh 在启动前检查 agent_run 表，空库先走 dev-db-up.sh 迁移。
+    baseline-on-migrate: true
+    baseline-version: "4"
+
+server:
+  address: 127.0.0.1
 
 python-service:
   # 与 scripts/dev-up.sh 导出的 INTERNAL_TOKEN 同源；两侧必须一致，否则 Python→Java 401

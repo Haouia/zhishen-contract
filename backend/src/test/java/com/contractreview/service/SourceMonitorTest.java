@@ -62,6 +62,10 @@ class SourceMonitorTest {
 
     @BeforeEach
     void seed() {
+        // V7 迁移把 M5 官方网页来源（gov-cn/court-cn/npc-flk/moj-cn）置为 is_enabled=1，
+        // 它们未关联 knowledge_source → runSourceChecks 记为 FAILED，且在 batch-size=5 时
+        // 先填满批次，使本测试自种的 FAIL_SOURCE 排不到。先禁用参考来源，隔离测试数据。
+        db.sql("UPDATE official_source_registry SET is_enabled = 0").update();
         insertRegistry(FAIL_SOURCE, "mon-fail", "mon-fail.example", "https://mon-fail.example/", null);
         insertRegistry(OK_SOURCE, "mon-ok", "mon-ok.example", "https://mon-ok.example/", "/content/*");
         // FAIL_SOURCE 关联知识来源但未配置抓取规则 → FAILED（未配置抓取规则）

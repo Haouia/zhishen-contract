@@ -1,26 +1,24 @@
 spring:
   application:
     name: contract-review-backend
-  # 本地默认 dev；部署时必须显式指定 profile 并提供密钥（见 InternalTokenStartupGuard）
+  # 默认 prod：未显式指定 profile 时按部署口径启动（无本地默认密钥，见 InternalTokenStartupGuard）。
+  # 本机开发必须显式 SPRING_PROFILES_ACTIVE=dev（scripts/dev-up.sh 已固定导出）。
   profiles:
-    default: dev
+    default: prod
   datasource:
     # 生产/部署环境必须显式提供 MYSQL_ROOT_PASSWORD；dev profile 提供本地默认值
-    url: jdbc:mysql://127.0.0.1:${MYSQL_PORT:3307}/contract_review?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3307}/contract_review?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
     username: ${DB_USER:root}
     password: ${MYSQL_ROOT_PASSWORD:}
   flyway:
     enabled: true
-    # SQL/ 为唯一权威源；backend/ 与 SQL/ 平级，故相对路径向上两级
-    locations: filesystem:../SQL/migrations
-    # dev-db-up.sh 已用脚本手动执行 V1~V4（无 flyway 历史表），故基线跳过既有迁移。
-    # 风险：若目标库存在业务表但无 flyway_schema_history，会跳过 V1~V4；
-    # scripts/dev-up.sh 在启动前检查 agent_run 表，空库先走 dev-db-up.sh 迁移。
-    baseline-on-migrate: true
-    baseline-version: "4"
+    # SQL/ 为唯一权威源；backend/ 与 SQL/ 平级，故相对路径向上两级。
+    # 容器部署 bind-mount 到 /app/migrations，通过 FLYWAY_LOCATIONS 覆盖。
+    locations: ${FLYWAY_LOCATIONS:filesystem:../SQL/migrations}
 
 server:
   port: 8080
+  # 仅回环监听；容器部署由 application-prod.yml 覆盖为 0.0.0.0
   address: 127.0.0.1
 
 # Java → Python 内部服务（FastAPI，127.0.0.1:8100）
@@ -39,6 +37,9 @@ app:
     # 单价（元/百万 token）：用于 external_call 费用记录（cost_micro = tokens × 单价）
     input-price-yuan-per-million: ${DEEPSEEK_INPUT_PRICE:0}
     output-price-yuan-per-million: ${DEEPSEEK_OUTPUT_PRICE:0}
+    # 超时：读超时按「发送结果不明」处理（UNCERTAIN → PENDING），不自动重发
+    connect-timeout: ${DEEPSEEK_CONNECT_TIMEOUT:30s}
+    read-timeout: ${DEEPSEEK_READ_TIMEOUT:180s}
   mcp:
     enabled: ${MCP_ENABLED:true}
     base-url: ${MCP_BASE_URL:http://127.0.0.1:8200}

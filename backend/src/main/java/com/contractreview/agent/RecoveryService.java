@@ -100,11 +100,16 @@ public class RecoveryService {
                 log.warn("run {} 有检查点但执行槽已满，保持 RUNNING 待下次恢复", runId);
             }
         } else {
-            stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
+            // 乐观锁：仅当本次迁移成功才写错误字段，避免污染被并发侧改成其他状态的 run。
+            boolean moved = stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
                     AgentStateMachine.RunStatus.FAILED, "无检查点，禁止盲重放");
-            runRepository.updateError(runId, ErrorCode.RECOVERY_NO_CHECKPOINT.code(),
-                    ErrorCode.RECOVERY_NO_CHECKPOINT.defaultMessage());
-            log.warn("run {} 无检查点，已转 FAILED(RECOVERY_NO_CHECKPOINT)", runId);
+            if (moved) {
+                runRepository.updateError(runId, ErrorCode.RECOVERY_NO_CHECKPOINT.code(),
+                        ErrorCode.RECOVERY_NO_CHECKPOINT.defaultMessage());
+                log.warn("run {} 无检查点，已转 FAILED(RECOVERY_NO_CHECKPOINT)", runId);
+            } else {
+                log.warn("run {} 无检查点，但状态已被并发修改，放弃转 FAILED", runId);
+            }
         }
     }
 

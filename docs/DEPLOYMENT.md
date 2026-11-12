@@ -1,15 +1,16 @@
 # 部署与启动（DEPLOYMENT）
 
-> 本机单用户开发环境（Windows / Git Bash）。生产部署不在本计划范围（无公网、无真实密钥）。
+> 两种运行形态：**本机开发**（Windows / Git Bash，dev profile）与**容器化部署**（Linux 服务器，
+> prod profile，nginx 唯一对外）。见 §3 与 §7。
 
 ## 1. 前置依赖
 
 | 依赖 | 版本 | 说明 |
 |---|---|---|
-| JDK | 21 | 编译运行 Java 服务 |
-| Maven | 3.9+ | 打包 backend |
-| Docker Desktop | 任意 | MySQL 8.0.26 + Redis 7（docker compose） |
-| uv | 0.x | Python 服务依赖与运行 |
+| JDK | 21 | 编译运行 Java 服务（本机开发） |
+| Maven | 3.9+ | 打包 backend（本机开发） |
+| Docker Desktop / Engine | 24+（含 compose v2） | MySQL/Redis；容器化部署全部服务 |
+| uv | 0.x | Python 服务依赖与运行（本机开发） |
 
 ## 2. 环境变量
 
@@ -17,14 +18,22 @@
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `MYSQL_ROOT_PASSWORD` | `contract_review_dev` | 本地开发库密码 |
+| `SPRING_PROFILES_ACTIVE` | `dev` | 本机开发用 dev；容器内由 compose 固定 prod |
+| `MYSQL_ROOT_PASSWORD` | `contract_review_dev` | MySQL root 口令 |
 | `MYSQL_PORT` | `3307` | 宿主 MySQL 端口（本机 3306 被系统 MySQL80 占用） |
-| `REDIS_PORT` | `6379` | Redis 端口 |
-| `INTERNAL_TOKEN` | `dev-internal-token` | Java↔Python 内部令牌（非 dev 环境必须显式配置） |
-| `PYTHON_SERVICE_URL` | `http://127.0.0.1:8100` | Python 服务地址 |
+| `DB_USER` / `DB_PASSWORD` | `root` / `contract_review_dev` | 业务账号（容器内默认 `contract_review`） |
+| `REDIS_PORT` / `REDIS_URL` | `6379` | 宿主端口 / Python 连接串 |
+| `INTERNAL_TOKEN` | `dev-internal-token` | Java↔Python 内部令牌（**非 dev 环境必须显式配置，否则启动被拒**） |
+| `PYTHON_SERVICE_URL` / `JAVA_GATEWAY_URL` | 回环地址 | 两侧互调地址（容器内由 compose 覆盖） |
+| `DEEPSEEK_*` | 空/官方默认 | 真实模型凭证与单价（留空走离线替身） |
+| `MCP_*` | 模拟服务 | 法律 MCP 地址/令牌/白名单 |
+| `OFFICIAL_WEB_ENABLED` | `false` | 官方网页补查开关（仅登记域名） |
 | `SOURCE_MONITOR_ENABLED` | `false` | 来源监测（模拟）开关 |
+| `INSTALL_RAG` | `true` | Python 镜像是否安装 rag 组（2核2G 设 false） |
+| `NGINX_HTTP_PORT` | `80` | nginx 宿主端口；本机 80 被占用时用 `NGINX_HTTP_PORT=8088` 验证 |
+| `JAVA_TOOL_OPTIONS` | `-Xmx768m` | JVM 内存（4核8G 建议 `-Xmx1536m`） |
 
-## 3. 启动步骤
+## 3. 本机启动步骤
 
 ```bash
 # 1) 初始化数据库（迁移 V1~V4 + 一致性巡检）
@@ -42,8 +51,8 @@ bash scripts/dev-up.sh
 # Python 内部服务
 cd python-service && uv sync --extra rag && uv run uvicorn contract_service.api.main:app --host 127.0.0.1 --port 8100
 
-# Java 后端
-cd backend && mvn spring-boot:run
+# Java 后端（默认 profile=prod；本机调试必须显式 dev，否则缺 INTERNAL_TOKEN 会拒绝启动）
+cd backend && SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 
 # 模拟法律 MCP（补查演示，可选）
 cd python-service && uv run python mcp_mock/server.py
@@ -52,8 +61,8 @@ cd python-service && uv run python mcp_mock/server.py
 ## 5. 测试与验收命令
 
 ```bash
-cd backend && mvn -q verify                          # 85 tests（Testcontainers，需 Docker）
-cd python-service && uv run pytest -q                # 41 passed
+cd backend && mvn -q verify                          # 123 tests（85 基线 + 38 新增单测；Testcontainers 需 Docker）
+cd python-service && uv run pytest -q                # 73 passed
 cd python-service && uv run python ../shared/compat_check.py --version v1  # 及 v2/v3
 cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
 bash scripts/test-redis-fallback.sh                   # Redis 回退
@@ -64,8 +73,72 @@ bash scripts/test-redis-fallback.sh                   # Redis 回退
 - 本机 3306 被 MySQL80 系统服务占用，docker MySQL 映射到宿主 **3307**（容器内仍 3306）。干净环境 3306 空闲可改回。
 - Docker Desktop 不会常驻：跑 `mvn verify`（Testcontainers）前须确认 `docker info` 可用。
 
-## 7. 已知限制
+## 7. 容器化部署（Linux 服务器）
 
-- 纯后端范围：Streamlit 前端不在本期（见 README 范围声明）。
-- 真实模型 / 真实 MCP / 官方网页抓取未启用（P1-C，`docs/phase6-gate.md` 门禁）。
+拓扑：`浏览器 → nginx:80 → java:8080 → python:8100 / mysql:3306 / redis:6379`。
+只有 nginx 发布宿主端口；MySQL/Redis 仅在 `appnet` 内部互通（开发时另映射到宿主回环）。
+
+### 7.1 首次部署
+
+```bash
+git clone <repo> && cd project-01
+
+# 1) 密钥（替换所有占位，禁止使用示例值）
+cp .env.example .env
+sed -i "s/^INTERNAL_TOKEN=.*/INTERNAL_TOKEN=$(openssl rand -hex 32)/" .env
+# 同时修改 MYSQL_ROOT_PASSWORD / DB_PASSWORD，并填入 DEEPSEEK_API_KEY（如需真实模型）
+chmod 600 .env
+
+# 2) 构建并启动（首次需拉取基础镜像）
+docker compose up -d --build
+
+# 3) 验证
+docker compose ps                       # java/python/mysql/redis 均 healthy
+curl -fsS http://127.0.0.1/            # UI 静态页
+curl -fsS http://127.0.0.1/api/contracts   # 经 nginx 反代到 Java
+curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/internal/health   # 期望 403
+curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期望 404
+```
+
+> 本机 80 已被其它服务占用时：`NGINX_HTTP_PORT=8088 docker compose up -d`，以下地址相应换成 `:8088`。
+
+### 7.2 数据库迁移
+
+- 容器内 Java 以 prod profile 启动，Flyway `baseline-on-migrate=false`：**全新空库从 V1 全量执行到 V8**。
+- `SQL/` 是唯一权威源，`./SQL/migrations` 只读挂载到容器 `/app/migrations`；新增迁移后重启 java 即生效，无需重建镜像。
+- 已有 dev 库升级前先备份；Flyway 只执行 `flyway_schema_history` 中未出现的版本。
+
+### 7.3 资源建议
+
+| 规格 | `INSTALL_RAG` | `JAVA_TOOL_OPTIONS` | 说明 |
+|---|---|---|---|
+| 2核4G | `true` | `-Xms256m -Xmx768m -XX:MaxMetaspaceSize=256m` | 推荐演示配置（真实 bge 检索） |
+| 4核8G | `true` | `-Xms512m -Xmx1536m -XX:MaxMetaspaceSize=384m` | 并发更宽松 |
+| 2核2G | `false` | `-Xms192m -Xmx512m` | 可用但紧张；检索降级并如实标识 |
+
+其余限额见 `docker-compose.yml`：mysql `1g`、python `1g`、java `1536m`、redis `256m`、nginx `128m`。
+
+### 7.4 日志
+
+- Java：stdout（`docker logs contract-review-java`）+ `/app/logs/backend.log`（滚动 20MB×7 天，卷 `backend-logs`）。
+- Python：stdout + `/app/logs/python.log`（`uvicorn-logging.json`，滚动 10MB×3，卷 `python-logs`）。
+
+### 7.5 密钥轮换
+
+| 密钥 | 轮换步骤 |
+|---|---|
+| `INTERNAL_TOKEN` | 改 `.env` → `docker compose up -d java python`（两侧必须同源，否则 Python→Java 401） |
+| `MYSQL_ROOT_PASSWORD` / `DB_PASSWORD` | 先 `ALTER USER` 改库内口令，再更新 `.env` 并重启 java |
+| `DEEPSEEK_API_KEY` / `MCP_TOKEN` | 改 `.env` → `docker compose up -d java`（密钥只进环境变量，不落镜像） |
+
+### 7.6 安全边界
+
+- `/internal/*` 由 nginx 直接 403；`/actuator/*` 返回 404。
+- 缺少 `INTERNAL_TOKEN` 时 `InternalTokenStartupGuard` 在**绑定端口前**抛错，容器退出（`docker compose logs java` 可见原因）。
+- Java/Python 镜像以非 root（uid 10001）运行；`.env` 权限 600。
+
+## 8. 已知限制
+
+- 纯后端 + 静态 UI：无独立前端构建（UI 为无依赖静态页，nginx 直接托管）。
+- 官方网页抓取依赖政务站可访问性；Linux 容器需系统 CA，若遇 PKIX 失败需在镜像内补 CA 或关闭该功能。
 - bge 模型首次加载需联网下载，离线时 Embedder 降级为字符计数嵌入（`index_degraded=1`）。

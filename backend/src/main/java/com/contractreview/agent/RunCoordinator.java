@@ -96,7 +96,7 @@ public class RunCoordinator {
                 runRepository.insertQuestionTaskContract(runId, versionIds.get(i), kind, i + 1);
             }
         }
-        // 同事务收口幂等记录：此前 complete() 从未被调用，记录永远停在 IN_PROGRESS
+        // 同事务收口幂等记录：runId 已生成即视为本次受理成功，重复请求直接回放同一 runId
         idempotencyService.complete(scope, req.idempotencyKey(), runId);
         return runId;
     }

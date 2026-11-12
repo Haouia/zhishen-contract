@@ -7,7 +7,8 @@
 - 本服务仅保留 LangGraph 检查点（SQLite），不做业务数据落库。
 
 阶段④（T4.x）范围：审查（REVIEW）与问答（QUESTION）两条流程端到端打通。
-审查流程：模型轮次 <8、工具 ≤16、submit_review 必须最后、report 生成后进入
+审查流程：轮次/工具上限由 Java 网关下发的 ``limits`` 决定（单一事实源 RunLimits）、
+submit_review 必须最后、report 生成后进入
 approval_node 并 interrupt 挂起（对应 Java 侧 AWAITING_APPROVAL），resume 经 apply_node
 调 Java 网关幂等落库。问答流程：本地检索（retrieve_knowledge / search_contract_history）后
 submit_answer 收尾，无人工确认；business_status=FAILED 时任务失败。
@@ -44,17 +45,25 @@ QUESTION_SYSTEM = """你是合同知识问答助手，仅依据已检索到的�
 search_contract_history）。通过 submit_answer 提交最终结果；不要输出内部推理。
 """
 
-MAX_MODEL_ROUNDS = 8
-MAX_TOOL_CALLS = 16
+def _limit(state: dict, key: str) -> int | None:
+    """从网关下发的 limits 读取上限（B5 单一事实源，Java ``RunLimits``）。
+
+    不在此处写死兜底值：上限缺失时返回 None，由调用方显式失败，
+    避免 Python 与 Java 各自维护一套数字而静默漂移。
+    """
+    limits = state.get("limits") or {}
+    value = limits.get(key)
+    return value if isinstance(value, int) and value > 0 else None
 
 
 class State(TypedDict, total=False):
     rid: str
+    limits: dict  # 网关下发的运行上限（modelRounds/toolCalls/...），只读
     messages: list
     seen: list[str]
     rounds: int
     tools: int
-    errors: int
+    errors: int  # 工具执行累计错误数（非“连续”；达到 2 次即终止）
     report: dict
     error: str
     decision: list[str]
@@ -80,8 +89,11 @@ def graph_for(gateway: GatewayClient, kind: str):
 
     def model_node(state):
         rounds = state.get("rounds", 0)
-        if rounds >= MAX_MODEL_ROUNDS:
-            return {"error": "已达到 8 轮模型请求上限"}
+        max_rounds = _limit(state, "modelRounds")
+        if max_rounds is None:
+            return {"error": "运行缺少模型轮次上限配置（limits.modelRounds）"}
+        if rounds >= max_rounds:
+            return {"error": f"已达到 {max_rounds} 轮模型请求上限"}
         # step_no 1 起，与 Java 侧 external_call.step_no（CHECK >= 1）对齐
         step = rounds + 1
         messages = list(state.get("messages", []))
@@ -108,8 +120,11 @@ def graph_for(gateway: GatewayClient, kind: str):
         errors = state.get("errors", 0)
         report = None
 
-        if count + len(calls) > MAX_TOOL_CALLS:
-            return {"error": "已达到 16 次工具调用上限"}
+        max_tools = _limit(state, "toolCalls")
+        if max_tools is None:
+            return {"error": "运行缺少工具调用上限配置（limits.toolCalls）"}
+        if count + len(calls) > max_tools:
+            return {"error": f"已达到 {max_tools} 次工具调用上限"}
         # 工具调用 ID 必须非空且不重复
         ids = [c.get("id") for c in calls]
         if any(not isinstance(v, str) or not v for v in ids) or len(set(ids)) != len(ids):
@@ -147,8 +162,9 @@ def graph_for(gateway: GatewayClient, kind: str):
                 "tool_call_id": call.get("id", ""),
                 "content": json.dumps(output, ensure_ascii=False),
             })
+            # B7：errors 为累计计数（跨调用、跨轮次保留），语义是“最多容忍 2 次工具错误”。
             if errors > 1:
-                return {"error": "工具执行连续失败，终止"}
+                return {"error": "工具执行累计错误已达 2 次，终止"}
 
         result = {"messages": messages, "seen": sorted(seen), "tools": count,
                   "errors": errors, "tool_calls": []}
@@ -226,6 +242,7 @@ def _start_review(gateway: GatewayClient, rid: str, ctx: dict) -> dict:
 
     initial = {
         "rid": rid,
+        "limits": ctx.get("limits") or {},
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": user_content},
@@ -256,6 +273,7 @@ def _start_question(gateway: GatewayClient, rid: str, ctx: dict) -> dict:
 
     initial = {
         "rid": rid,
+        "limits": ctx.get("limits") or {},
         "messages": [
             {"role": "system", "content": QUESTION_SYSTEM},
             {"role": "user", "content": user_content},

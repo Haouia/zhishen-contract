@@ -12,11 +12,11 @@
 | 命令 | 结果 |
 |---|---|
 | `cd contract-review-agent && uv run pytest -q` | ✅ 64 passed |
-| `cd python-service && uv run pytest -q` | ✅ 41 passed（M3 后，含 RAG + 工具清单 + MCP mock 专项） |
+| `cd python-service && uv run pytest -q` | ✅ 73 passed（含 RAG + 工具清单 + MCP mock + Agent 编排 + 文档解析专项） |
 | `shared/compat_check.py --version v1 / v2 / v3` | ✅ 三个版本均 PASS |
 | `rules.json` 规范化 SHA-256 | ✅ `ef2079cc…` 与 `docs/rule-freeze-v1.md` 一致 |
 | `dev-01-report.json` 通过 `validate_review` | ✅ PASS，证据为真实子串，正文 SHA-256 `8e425ad8…` |
-| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），**85 tests / 0 failures / 0 errors / 0 skipped**（2026-11-09，M3 全量回归，含 23 个测试类） |
+| `cd backend && mvn -q verify` | ✅ BUILD SUCCESS（exit 0），**123 tests / 0 failures / 0 errors / 0 skipped**（2026-11-11 全量复跑，29 个测试类；含优化期新增 38 个单测：RunDispatcher 4/RecoveryService 6/ChatModelAdapter 3/BudgetService 9/McpGateway 13/InternalTokenStartupGuard 3） |
 | `SQL/tools/91_verify_data.sql` 干净重放 | ✅ PASS（`overall=PASS, total_violations=0`，38 项检查全 0；2026-11-06 干净重放复验） |
 
 ## 矩阵
@@ -29,7 +29,7 @@
 | AC-DOC-004 | 原件/正文分离 + 块定位 + 摘要 | M0/M1 | ✅ 已验证通过 | — | `mvn -q verify` | 85 tests / 0 failures 覆盖通过 | 2026-11-09 |
 | AC-DOC-005 | 正文+主体双确认、不默认乙方 | M0/M1 | ✅ 已验证通过 | — | `mvn -q verify` | 85 tests / 0 failures 覆盖通过 | 2026-11-09 |
 | AC-DOC-006 | 阅读顺序/表格异常风险提示 | M0/M1 | ✅ 已验证通过 | — | `mvn -q verify` | 85 tests / 0 failures 覆盖通过 | 2026-11-09 |
-| AC-REV-001 | 五项各一次 + 四态枚举 | M1-7/M4 | ✅ 已验证通过 | — | `uv run pytest` + `mvn -q verify` | pytest 45 + 85 tests PASS | 2026-11-09 |
+| AC-REV-001 | 五项各一次 + 四态枚举 | M1-7/M4 | ✅ 已验证通过 | — | `uv run pytest` + `mvn -q verify` | pytest 73 + 85 tests PASS | 2026-11-09 |
 | AC-REV-002 | 全文覆盖前置 | M1-7/M4 | ✅ 已验证通过 | `backend/.../JavaReviewRevalidationTest.java` | `uv run pytest` + `mvn -q verify` | Java 端专项 4 通过；Python 端 validate_review 阶段①已验 | 2026-11-09 |
 | AC-REV-003 | 引用可定位真实子串 | M1-7/M4 | ✅ 已验证通过 | `backend/.../JavaReviewRevalidationTest.java` | `uv run pytest` + `mvn -q verify` | Java 端专项 4 通过；Python 端 validate_review 阶段①已验 | 2026-11-09 |
 | AC-REV-004 | 结果/原因/证据/依据/候选关联 | M1-7/M4 | ✅ 已验证通过 | — | `mvn -q verify` | 85 tests / 0 failures 覆盖通过 | 2026-11-09 |
@@ -46,7 +46,7 @@
 | AC-RAG-005 | 缓存键五要素隔离 | M2 | ✅ 已验证通过 | `python-service/tests/test_cache.py` | `uv run pytest` | 缓存键 query/范围/版本/模型/配置哈希逐项隔离 | 2026-11-09 |
 | AC-RAG-006 | Redis 回退正常检索 | M2 | ✅ 已验证通过 | `scripts/test-redis-fallback.sh`、`python-service/tests/test_cache.py` | `bash scripts/test-redis-fallback.sh` | 停 Redis 回退直查不报错、事实不变 | 2026-11-09 |
 | AC-MOD-001 | 候选绑定 + 逐条决定 | M1-3/M1-5 | ✅ 已验证通过 | — | `mvn -q verify` + `e2e-review.sh` | 85 tests + 4 e2e PASS（M4 实测） | 2026-11-09 |
-| AC-MOD-002 | 新增事实待确认占位 | M1-3/M1-5 | ✅ 已验证通过 | — | `uv run pytest` + `mvn -q verify` | pytest 45 + 85 tests PASS | 2026-11-09 |
+| AC-MOD-002 | 新增事实待确认占位 | M1-3/M1-5 | ✅ 已验证通过 | — | `uv run pytest` + `mvn -q verify` | pytest 73 + 85 tests PASS | 2026-11-09 |
 | AC-MOD-003 | 冲突矩阵 + 候选失效 | M1-3/M1-5 | ✅ 已验证通过 | `backend/.../InvalidationPersistenceTest.java` | `mvn -q verify` | 专项 2 通过（独立事务持久化 INVALIDATED） | 2026-11-09 |
 | AC-MOD-004 | 事务原子性 | M1-3/M1-5 | ✅ 已验证通过 | — | `mvn -q verify` | 85 tests / 0 failures 覆盖通过 | 2026-11-09 |
 | AC-MOD-005 | 幂等 + 异摘要冲突 | M1-3/M1-5 | ✅ 已验证通过 | `backend/.../InputValidationTest.java` | `mvn -q verify` | 专项 3 通过（异载荷 409） | 2026-11-09 |
@@ -90,14 +90,14 @@
 | AC-UI-002 | 历史追溯 | 另立计划 | 未执行 | — | —（前端范围外） | — | — |
 | AC-EVAL-001 | 20合同/100题冻结划分 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
 | AC-EVAL-002 | 三路径评测复算 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
-| AC-EVAL-003 | MCP/网页补查实验（P1-C） | M5 | ✅ 已验证通过（MCP）；网页未执行 | `eval/mcp_supplement_eval.py` | `uv run python eval/mcp_supplement_eval.py` | 北大法宝 MCP 5 维度命中 44 条（全现行有效）；官方网页抓取未启用（门禁） | 2026-11-09 |
+| AC-EVAL-003 | MCP/网页补查实验（P1-C） | M5 | ✅ 已验证通过（MCP）；网页腿另见 AC-EXT-006 | `eval/mcp_supplement_eval.py` | `uv run python eval/mcp_supplement_eval.py` | 北大法宝 MCP 5 维度命中 44 条（全现行有效）；官方网页腿未纳入本评测（直接抓取实测见 AC-EXT-006） | 2026-11-09 |
 | AC-EVAL-004 | 硬门槛+效果指标评审 | 另立计划/M5 | 未执行 | — | —（评测集另立计划） | — | — |
 | AC-EVAL-005 | 真实三方案对比（P1-C） | M5 | ✅ 已验证通过 | `docs/deepseek-eval-v1.md` | `uv run python eval/run_review_experiment.py` | 离线 N/A（未绑定）、DeepSeek 33.3%（召回 100%）、+MCP 44 条 | 2026-11-09 |
 | AC-PERF-001 | P95 十秒目标 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `uv run python eval/perf_test.py` | 检索 P95 25ms（热）/80ms（冷），远低于 10s | 2026-11-09 |
 | AC-PERF-002 | 1/5/10 并发 + Redis 开关 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `uv run python eval/perf_test.py` | 并发 1/5/10 无退化；Redis 热/冷 3× 提速 | 2026-11-09 |
 | AC-PERF-003 | EXPLAIN 索引优化 | M5 | ✅ 已验证通过 | `docs/perf-eval-v1.md` | `EXPLAIN` 三条热查询 | 均走复合索引、无全表扫描 | 2026-11-09 |
 | AC-DEL-001 | 干净环境启动 | M4 | ✅ 已验证通过 | `scripts/clean-env-check.sh` | `bash scripts/clean-env-check.sh` | 实测全绿（依赖/端口/数据库/服务健康 10 项 OK） | 2026-11-09 |
-| AC-DEL-002 | 逐阶段命令重跑 | M4 | ✅ 已验证通过 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 41 tests + compat_check + 四条 e2e 均 PASS | 2026-11-09 |
+| AC-DEL-002 | 逐阶段命令重跑 | M4 | ✅ 已验证通过 | 阶段①~⑤检查命令 | 逐阶段检查命令 | backend 85 tests + python 73 tests + compat_check + 五条 e2e 均 PASS | 2026-11-09 |
 | AC-DEL-003 | 简历证据对应 | M4 | ✅ 已验证通过 | `docs/resume-evidence.md` | 核查 | 成果↔证据映射 + 模拟/真实边界已写 | 2026-11-09 |
 
 ## 说明

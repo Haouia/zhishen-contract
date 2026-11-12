@@ -69,7 +69,7 @@ cd backend
 mvn -q -DskipTests compile      # 主代码编译，退出码 0
 mvn -q test                     # 单元 + 集成测试（Testcontainers MySQL），退出码 0
 mvn dependency:tree             # 核对上表版本
-mvn spring-boot:run             # 冒烟运行（需 MySQL 3307 / Redis 6379 在线）
+mvn spring-boot:run             # 冒烟运行（需 MySQL 3307 / Redis 6379 在线；本机需 SPRING_PROFILES_ACTIVE=dev，默认 profile 为 prod）
 ```
 
 冒烟运行实测（2026年11月04日）：

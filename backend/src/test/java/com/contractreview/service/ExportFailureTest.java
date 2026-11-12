@@ -114,6 +114,8 @@ class ExportFailureTest {
         Map<String, Object> result = exportService.exportDocx(versionId, "tester");
         assertThat(result.get("verificationStatus")).isEqualTo("PASSED");
         assertThat(result.get("dataBase64")).isEqualTo(dataBase64);
+        // 标题已含 .docx 时不得重复追加扩展名
+        assertThat(result.get("fileName")).isEqualTo("c.docx");
     }
 
     @Test

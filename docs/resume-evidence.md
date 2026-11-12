@@ -16,7 +16,7 @@
 | 状态机 / 执行槽 / 排队 | `mvn -q verify`（RunQueuePromotionTest 等） | ✅ 85 tests / 0 failures |
 | 事务正确性（失效候选/无候选/导出/幂等） | `mvn -q verify` | ✅ 专项通过 |
 | 引用范围越权收紧 | `mvn -q verify`（ReferenceScopeTest） | ✅ 专项通过 |
-| 384/64 长段切分 + bge | `uv run pytest`（test_rag.py）+ V5 迁移 | ✅ 41 passed |
+| 384/64 长段切分 + bge | `uv run pytest`（test_rag.py）+ V5 迁移 | ✅ 73 passed（含新增 Agent/文档专项） |
 | 真实嵌入版本记录 + 降级标识 | `mvn -q verify`（KnowledgeApiIntegrationTest） | ✅ 专项通过 |
 | 子版本合同索引重建 | `mvn -q verify`（ChildVersionIndexTest）+ V6 迁移 | ✅ 专项通过 |
 | 检索评测（自检索对账 + 真实 Recall@5） | `eval/retrieval_eval.py` | ✅ 留档 `docs/retrieval-tuning-v1.md` |

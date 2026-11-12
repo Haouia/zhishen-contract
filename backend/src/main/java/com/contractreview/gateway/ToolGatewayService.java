@@ -23,6 +23,8 @@ import com.contractreview.python.PythonClient.RetrieveHit;
 import com.contractreview.python.PythonClient.RetrieveResponse;
 import com.contractreview.service.KnowledgeHitResolver;
 import com.contractreview.service.KnowledgeReferenceResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -54,6 +56,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ToolGatewayService {
+
+    private static final Logger log = LoggerFactory.getLogger(ToolGatewayService.class);
 
     private static final int SEARCH_LIMIT = 30;
     private static final int DEFAULT_TOP_K = 5;
@@ -410,7 +414,7 @@ public class ToolGatewayService {
     private String blockLocatorJson(String blockId, ContractBlock block) {
         Map<String, Object> loc = new LinkedHashMap<>();
         loc.put("blockId", blockId);
-        loc.put("source", block.source());
+        loc.put("source", block == null ? null : block.source());
         return writeJson(loc);
     }
 
@@ -418,6 +422,7 @@ public class ToolGatewayService {
         try {
             return mapper.writeValueAsString(value);
         } catch (JacksonException e) {
+            log.warn("JSON 序列化失败，返回空对象：{}", e.getMessage());
             return "{}";
         }
     }
@@ -605,14 +610,7 @@ public class ToolGatewayService {
     private String locatorJson(String blockId, List<ContractBlock> allBlocks) {
         ContractBlock b = allBlocks.stream().filter(x -> x.blockId().equals(blockId))
                 .findFirst().orElse(null);
-        Map<String, Object> loc = new LinkedHashMap<>();
-        loc.put("blockId", blockId);
-        loc.put("source", b == null ? null : b.source());
-        try {
-            return mapper.writeValueAsString(loc);
-        } catch (JacksonException e) {
-            return "{}";
-        }
+        return blockLocatorJson(blockId, b);
     }
 
     private static String mapOperation(String operation) {

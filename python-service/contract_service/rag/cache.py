@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import time
+
+logger = logging.getLogger("contract_service.rag")
 
 # 失败冷却：瞬时故障（Redis 重启/网络抖动）在冷却期后自动重试，避免永久禁用缓存。
 FAILED_COOLDOWN_SECONDS = 30
@@ -66,7 +69,9 @@ class RetrievalCache:
         try:
             raw = self._load().get(key)
             return json.loads(raw) if raw else None
-        except Exception:
+        except Exception as exc:
+            logger.warning("Redis 读缓存失败，进入 %.0fs 冷却期（回退直查）：%s",
+                           self.failed_cooldown, exc)
             self._failed_at = time.monotonic()
             return None
 
@@ -75,5 +80,7 @@ class RetrievalCache:
             return
         try:
             self._load().setex(key, self.ttl, json.dumps(value, ensure_ascii=False))
-        except Exception:
+        except Exception as exc:
+            logger.warning("Redis 写缓存失败，进入 %.0fs 冷却期：%s",
+                           self.failed_cooldown, exc)
             self._failed_at = time.monotonic()

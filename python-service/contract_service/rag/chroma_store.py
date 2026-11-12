@@ -7,8 +7,12 @@
 """
 from __future__ import annotations
 
+import logging
 import math
+import os
 from pathlib import Path
+
+logger = logging.getLogger("contract_service.rag")
 
 
 def _collection_name(kind: str, label_or_id: str) -> str:
@@ -25,8 +29,9 @@ def contract_collection(version_id: str) -> str:
 
 
 class ChromaStore:
-    def __init__(self, persist_dir: str = "data/chroma"):
-        self.persist_dir = Path(persist_dir)
+    def __init__(self, persist_dir: str | None = None):
+        # 部署期用 CHROMA_DIR 指向持久卷绝对路径；默认相对项目根，仅适合本机开发。
+        self.persist_dir = Path(persist_dir or os.getenv("CHROMA_DIR", "data/chroma"))
         self._client = None
         self._fallback: dict[str, dict[str, list[float]]] = {}
         self._degraded = False
@@ -46,8 +51,10 @@ class ChromaStore:
         try:
             col = self._load().get_or_create_collection(collection)
             col.upsert(ids=ids, documents=texts, embeddings=embeddings, metadatas=metadatas)
-        except Exception:
+        except Exception as exc:
             self._degraded = True
+            logger.warning("Chroma upsert 失败，降级内存余弦检索（collection=%s）：%s",
+                           collection, exc)
             table = self._fallback.setdefault(collection, {})
             for i, doc_id in enumerate(ids):
                 table[doc_id] = embeddings[i]
@@ -62,8 +69,10 @@ class ChromaStore:
             ids = res.get("ids", [[]])[0]
             distances = res.get("distances", [[]])[0]
             return [(doc_id, 1.0 / (1.0 + float(dist))) for doc_id, dist in zip(ids, distances)]
-        except Exception:
+        except Exception as exc:
             self._degraded = True
+            logger.warning("Chroma query 失败，降级内存余弦检索（collection=%s）：%s",
+                           collection, exc)
             table = self._fallback.get(collection, {})
             scored = [(doc_id, self._cosine(embedding, vec)) for doc_id, vec in table.items()]
             scored.sort(key=lambda kv: -kv[1])

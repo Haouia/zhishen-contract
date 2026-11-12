@@ -212,36 +212,40 @@ public class RunRepository {
     }
 
     /**
-     * 模型轮次 +1，上限 8（T2.5）：{@code UPDATE ... WHERE model_rounds < 8} 用受影响行数强制。
+     * 模型轮次 +1（T2.5）：{@code WHERE model_rounds < :limit} 用受影响行数强制，上限见
+     * {@link com.contractreview.agent.RunLimits#MODEL_ROUNDS}（单一事实源）。
      *
      * @return 是否成功（受影响行数 = 1）；false 表示已达上限，调用方须返回 LIMIT_EXCEEDED
      */
     public boolean tryIncrementModelRounds(String runId) {
         return db.sql("""
                 UPDATE agent_run SET model_rounds = model_rounds + 1
-                 WHERE id = :runId AND model_rounds < 8
+                 WHERE id = :runId AND model_rounds < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.MODEL_ROUNDS)
                 .update() == 1;
     }
 
-    /** 工具调用 +1，上限 16。 */
+    /** 工具调用 +1，上限 {@link com.contractreview.agent.RunLimits#TOOL_CALLS}。 */
     public boolean tryIncrementToolCalls(String runId) {
         return db.sql("""
                 UPDATE agent_run SET tool_calls = tool_calls + 1
-                 WHERE id = :runId AND tool_calls < 16
+                 WHERE id = :runId AND tool_calls < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.TOOL_CALLS)
                 .update() == 1;
     }
 
-    /** 结构重试 +1，上限 1。 */
+    /** 结构重试 +1，上限 {@link com.contractreview.agent.RunLimits#STRUCTURE_RETRIES}。 */
     public boolean tryIncrementStructureRetries(String runId) {
         return db.sql("""
                 UPDATE agent_run SET structure_retries = structure_retries + 1
-                 WHERE id = :runId AND structure_retries < 1
+                 WHERE id = :runId AND structure_retries < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.STRUCTURE_RETRIES)
                 .update() == 1;
     }
 
@@ -290,9 +294,10 @@ public class RunRepository {
     public boolean tryIncrementMcpSearch(String runId) {
         return db.sql("""
                 UPDATE agent_run SET mcp_search_count = mcp_search_count + 1
-                 WHERE id = :runId AND (mcp_search_count + web_search_count) < 2
+                 WHERE id = :runId AND (mcp_search_count + web_search_count) < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.SEARCHES)
                 .update() == 1;
     }
 
@@ -304,9 +309,10 @@ public class RunRepository {
     public boolean tryIncrementMcpFetch(String runId) {
         return db.sql("""
                 UPDATE agent_run SET mcp_fetch_count = mcp_fetch_count + 1
-                 WHERE id = :runId AND (mcp_fetch_count + web_fetch_count) < 3
+                 WHERE id = :runId AND (mcp_fetch_count + web_fetch_count) < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.FETCHES)
                 .update() == 1;
     }
 
@@ -318,9 +324,10 @@ public class RunRepository {
     public boolean tryIncrementWebSearch(String runId) {
         return db.sql("""
                 UPDATE agent_run SET web_search_count = web_search_count + 1
-                 WHERE id = :runId AND (mcp_search_count + web_search_count) < 2
+                 WHERE id = :runId AND (mcp_search_count + web_search_count) < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.SEARCHES)
                 .update() == 1;
     }
 
@@ -332,9 +339,10 @@ public class RunRepository {
     public boolean tryIncrementWebFetch(String runId) {
         return db.sql("""
                 UPDATE agent_run SET web_fetch_count = web_fetch_count + 1
-                 WHERE id = :runId AND (mcp_fetch_count + web_fetch_count) < 3
+                 WHERE id = :runId AND (mcp_fetch_count + web_fetch_count) < :limit
                 """)
                 .param("runId", runId)
+                .param("limit", com.contractreview.agent.RunLimits.FETCHES)
                 .update() == 1;
     }
 

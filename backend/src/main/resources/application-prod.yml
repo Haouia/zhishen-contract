@@ -1,0 +1,34 @@
+# 生产/容器部署 profile（默认 profile）。
+# 约束：不使用本地默认口令、不使用明文连接、不 baseline 跳过迁移（全新空库从 V1 全量应用）。
+spring:
+  datasource:
+    # 容器内 DB_HOST=mysql、DB_PORT=3306；无 useSSL=false（默认加密协商）
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/contract_review?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${DB_USER:contract_review}
+    password: ${DB_PASSWORD:${MYSQL_ROOT_PASSWORD:}}
+  flyway:
+    # 生产全新库必须完整执行 V1~V8；已有库升级依赖 flyway_schema_history 正常推进
+    baseline-on-migrate: false
+    locations: ${FLYWAY_LOCATIONS:filesystem:/app/migrations}
+
+server:
+  # 容器内监听所有网卡；对外仅由 nginx 发布 80
+  address: 0.0.0.0
+
+python-service:
+  # 无默认值：缺失时 InternalTokenStartupGuard 在绑定端口前拒绝启动
+  internal-token: ${INTERNAL_TOKEN:}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # 容器健康检查只关心存活/就绪；外部依赖（MySQL/Redis）由各自 healthcheck 反映
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+# 日志：logback-spring.xml 在 prod 下同时输出 stdout（docker logs）与 /app/logs 滚动文件

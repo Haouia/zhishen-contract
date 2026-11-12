@@ -3,6 +3,7 @@ package com.contractreview.model;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
 import com.contractreview.common.Json;
+import com.contractreview.gateway.UncertainSendException;
 import com.contractreview.persistence.ConfigRepository.ModelProfile;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -14,6 +15,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.net.SocketTimeoutException;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,14 +43,17 @@ public class ChatModelAdapter {
             @Value("${app.deepseek.base-url:https://api.deepseek.com}") String baseUrl,
             @Value("${app.deepseek.model:deepseek-chat}") String model,
             @Value("${app.deepseek.input-price-yuan-per-million:0}") double inputPriceYuanPerMillion,
-            @Value("${app.deepseek.output-price-yuan-per-million:0}") double outputPriceYuanPerMillion) {
+            @Value("${app.deepseek.output-price-yuan-per-million:0}") double outputPriceYuanPerMillion,
+            @Value("${app.deepseek.connect-timeout:30s}") Duration connectTimeout,
+            @Value("${app.deepseek.read-timeout:180s}") Duration readTimeout) {
         this.apiKey = apiKey;
         this.model = model;
         this.inputPriceYuanPerMillion = inputPriceYuanPerMillion;
         this.outputPriceYuanPerMillion = outputPriceYuanPerMillion;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(30));
-        requestFactory.setReadTimeout(Duration.ofSeconds(180));
+        // 超时可通过 app.deepseek.* 覆盖（与 PythonClient 的 python-service.* 风格一致）。
+        requestFactory.setConnectTimeout(connectTimeout);
+        requestFactory.setReadTimeout(readTimeout);
         this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 
@@ -96,6 +101,11 @@ public class ChatModelAdapter {
         } catch (ConflictException e) {
             throw e;
         } catch (Exception e) {
+            // 读超时：请求可能已送达、响应丢失，禁止自动重发（会重复计费）；
+            // 交给 ModelGatewayService 的 UNCERTAIN 分支 → external_call 保持预留、run 转 PENDING。
+            if (isTimeout(e)) {
+                throw new UncertainSendException("DeepSeek 调用超时，发送结果不明，禁止自动重发", e);
+            }
             throw new ConflictException(ErrorCode.MODEL_ERROR, "DeepSeek 调用异常：" + e.getMessage());
         }
 
@@ -128,5 +138,15 @@ public class ChatModelAdapter {
         result.put("usage", usage);
         result.put("model", model);
         return result;
+    }
+
+    /** 超时判定（含连接/读取超时；连接未建立也可按保守的 UNCERTAIN 处理，避免重复计费）。 */
+    private static boolean isTimeout(Throwable exception) {
+        for (Throwable t = exception; t != null; t = t.getCause()) {
+            if (t instanceof SocketTimeoutException) {
+                return true;
+            }
+        }
+        return false;
     }
 }

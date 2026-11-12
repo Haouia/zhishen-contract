@@ -8,6 +8,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+# 与 dev-up.sh 同源加载 .env：避免换环境后 INTERNAL_TOKEN/数据库口令不一致导致 401。
+if [ -f .env ]; then
+  set -a; source .env; set +a
+fi
+
 JAVA="http://127.0.0.1:8080"
 FIXED_VERSION="11111111-0000-4000-8000-000000000001"
 FIXED_CONTRACT="11111111-0000-4000-8000-000000000002"

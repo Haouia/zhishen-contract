@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="demo-watermark" role="note">演示原型 · 界面数据为演示样本，未接入后端服务</div>
+  <div class="demo-watermark" id="demoWatermark" role="note">正在连接后端服务…</div>
 
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-mark" viewBox="0 0 32 32">
@@ -71,22 +71,22 @@
         <a class="icon-button" href="#/audit" aria-label="搜索历史记录">
           <svg class="icon"><use href="#i-search"></use></svg>
         </a>
-        <span class="queue-indicator"><i></i>任务 1 / 2</span>
-        <span class="mode-chip">OFFLINE · 离线</span>
+        <span class="queue-indicator" id="queueIndicator"><i></i>任务 —</span>
+        <span class="mode-chip" id="modeChip">offline-dummy · 默认</span>
         <span class="local-chip">本机</span>
       </div>
     </div>
   </header>
 
   <div class="system-bar">
-    <div class="system-inner">
-      <span><i class="status-dot muted"></i>MySQL 未接入</span>
-      <span><i class="status-dot muted"></i>Redis 未接入</span>
-      <span><i class="status-dot muted"></i>Chroma 未接入</span>
+    <div class="system-inner" id="systemBar">
+      <span><i class="status-dot muted"></i>MySQL 连接中…</span>
+      <span><i class="status-dot muted"></i>Redis 连接中…</span>
+      <span><i class="status-dot muted"></i>Chroma 连接中…</span>
       <span class="system-sep"></span>
       <span>知识库 kb-bootstrap-empty-v1</span>
       <span>规则 service-provider-v1</span>
-      <span>模型 offline-dummy · 模拟</span>
+      <span>模型 offline-dummy · 离线替身</span>
     </div>
   </div>
 
@@ -311,16 +311,16 @@
                   <div class="file-card">
                     <div class="file-card-top">
                       <span class="file-icon"><svg class="icon"><use href="#i-file"></use></svg></span>
-                      <div><strong id="fileName">技术服务合同_示例.docx</strong><small id="fileMeta">DOCX · 186 KB · 8 页</small></div>
-                      <span class="badge inverse">已载入</span>
+                      <div><strong id="fileName">尚未选择文件</strong><small id="fileMeta">选择文件后自动上传并解析</small></div>
+                      <span class="badge outline">待导入</span>
                     </div>
-                    <div class="file-facts">
-                      <span><strong>24</strong> 文档块</span>
-                      <span><strong>7,842</strong> 字符</span>
-                      <span><strong>0</strong> 加密</span>
-                      <span><strong>0</strong> 修订</span>
+                    <div class="file-facts" id="fileFacts">
+                      <span><strong>—</strong> 文档块</span>
+                      <span><strong>—</strong> 字符</span>
+                      <span><strong>—</strong> 加密</span>
+                      <span><strong>—</strong> 修订</span>
                     </div>
-                    <p class="file-note"><svg class="icon"><use href="#i-check"></use></svg> 文件校验通过；当前为演示样本，不会真正上传。</p>
+                    <p class="file-note" id="fileNote"><svg class="icon"><use href="#i-check"></use></svg> 上传后由后端解析并生成不可变版本快照。</p>
                   </div>
                 </div>
                 <div class="check-strip">
@@ -333,57 +333,31 @@
 
               <div class="import-pane" data-import-pane="paste" hidden>
                 <label class="field-label" for="pasteText">粘贴合同正文</label>
-                <textarea id="pasteText" class="textarea" rows="8" placeholder="粘贴合同正文；系统会保留逐字快照并单独生成规范化正文。">甲方：示例科技有限公司
-乙方：示例承接方
-甲方委托乙方开发「合同智审」演示系统，双方就服务范围、交付与验收达成如下约定。</textarea>
+                <textarea id="pasteText" class="textarea" rows="8" placeholder="粘贴合同正文；系统会保留逐字快照并单独生成规范化正文。"></textarea>
                 <div class="textarea-foot"><span>逐字快照与提取正文分开保存</span><span id="pasteCount">0 / 20,000</span></div>
+                <button class="btn btn-outline" id="parsePaste" type="button">解析并预览 <svg class="icon"><use href="#i-arrow"></use></svg></button>
               </div>
             </section>
 
             <section class="panel">
               <div class="panel-head">
                 <div><p class="panel-kicker">02 / EXTRACT</p><h2>提取预览</h2></div>
-                <div class="panel-meta"><span>24 块</span><span>7,842 字</span><span class="warn-text">1 条警告</span></div>
+                <div class="panel-meta" id="extractMeta"><span>0 块</span><span>0 字</span></div>
               </div>
 
-              <div class="warning-note">
+              <div class="warning-note" id="warningNote" hidden>
                 <svg class="icon"><use href="#i-alert"></use></svg>
-                <div><strong>第 04 段包含手动换行</strong><span>已按 nfc-lf-v1 规则规范化；请在确认前核对原文与提取正文的差异。</span></div>
-                <button class="text-button" type="button" data-toast="演示原型：提取警告详情未接入">查看差异</button>
+                <div><strong id="warningTitle"></strong><span id="warningBody"></span></div>
               </div>
 
               <div class="preview-layout">
-                <div class="block-list" aria-label="文档块列表">
-                  <button class="block-item is-selected" data-block="B-001" type="button">
-                    <span class="block-id">B-001</span>
-                    <span><strong>合同首部</strong><small>甲方：示例科技有限公司 / 乙方：示例承接方</small><em>段落 01 · 块 1</em></span>
-                  </button>
-                  <button class="block-item" data-block="B-002" type="button">
-                    <span class="block-id">B-002</span>
-                    <span><strong>第一条 · 服务范围</strong><small>乙方应完成需求分析、系统设计与演示部署。</small><em>段落 02 · 块 1</em></span>
-                  </button>
-                  <button class="block-item" data-block="B-003" type="button">
-                    <span class="block-id">B-003</span>
-                    <span><strong>第二条 · 交付与验收</strong><small>交付时间、验收期限与付款触发条件。</small><em>段落 03 · 块 1</em></span>
-                  </button>
-                  <button class="block-item" data-block="B-004" type="button">
-                    <span class="block-id">B-004</span>
-                    <span><strong>第三条 · 付款</strong><small>合同总价与付款安排。</small><em>段落 04 · 块 1</em></span>
-                  </button>
-                  <button class="block-item" data-block="B-005" type="button">
-                    <span class="block-id">B-005</span>
-                    <span><strong>第四条 · 知识产权与责任</strong><small>成果归属与责任限制。</small><em>段落 05 · 块 1</em></span>
-                  </button>
+                <div class="block-list" id="blockList" aria-label="文档块列表">
+                  <p class="block-empty">尚未解析。导入合同后在此显示后端解析出的文档块。</p>
                 </div>
 
                 <div class="doc-sheet" id="docSheet">
-                  <div class="doc-sheet-head"><span>技术服务合同</span><span class="doc-stamp">示例</span></div>
-                  <p class="doc-block is-selected" data-block="B-001"><span class="doc-block-id">B-001</span>甲方：示例科技有限公司<br>乙方：示例承接方</p>
-                  <p class="doc-block" data-block="B-002"><span class="doc-block-id">B-002</span><strong>第一条　服务范围</strong><br>乙方应完成需求分析、系统设计与演示部署，并在交付前提交一份操作说明。</p>
-                  <p class="doc-block" data-block="B-003"><span class="doc-block-id">B-003</span><strong>第二条　交付与验收</strong><br>乙方应于 2026 年 12 月 15 日前交付。甲方应在收到交付物后 10 个工作日内完成验收。</p>
-                  <p class="doc-block" data-block="B-004"><span class="doc-block-id">B-004</span><strong>第三条　付款</strong><br>合同总价为人民币 120,000 元，验收后支付。</p>
-                  <p class="doc-block" data-block="B-005"><span class="doc-block-id">B-005</span><strong>第四条　知识产权与责任</strong><br>本项目成果归甲方所有。乙方对间接损失承担全部赔偿责任。</p>
-                  <p class="doc-footnote">示例文本，仅用于界面演示，不构成真实合同或法律意见。</p>
+                  <div class="doc-sheet-head"><span id="docSheetTitle">合同正文</span><span class="doc-stamp">待导入</span></div>
+                  <p class="doc-footnote">导入后在此显示规范化正文；未覆盖块不会参与审查。</p>
                 </div>
               </div>
             </section>
@@ -405,7 +379,7 @@
                 <div class="party-grid">
                   <label class="field">
                     <span>我方主体名称</span>
-                    <input id="partyName" type="text" value="示例科技有限公司" autocomplete="off">
+                    <input id="partyName" type="text" value="" autocomplete="off">
                     <small>名称必须出现在原文中；不按“甲方/乙方”自动推断。</small>
                   </label>
                   <div class="field">
@@ -441,27 +415,34 @@
                   <span class="badge inverse">P01</span>
                 </div>
                 <h2>审查任务将固定<br>以下版本。</h2>
-                <div class="snapshot-list">
-                  <div><span>合同版本</span><strong>技术服务合同 · v1</strong></div>
-                  <div><span>知识库</span><strong>kb-bootstrap-empty-v1 <em>空索引</em></strong></div>
+                <div class="snapshot-list" id="snapshotList">
+                  <div><span>合同版本</span><strong>尚未导入</strong></div>
+                  <div><span>知识库</span><strong>kb-bootstrap-empty-v1</strong></div>
                   <div><span>审查规则</span><strong>service-provider-v1</strong></div>
-                  <div><span>模型标识</span><strong>offline-dummy <em>模拟</em></strong></div>
-                  <div><span>查询日期</span><strong>2026-11-03</strong></div>
+                  <div><span>模型标识</span><strong id="snapshotModel">offline-dummy <em>默认</em></strong></div>
+                  <div><span>查询日期</span><strong id="snapshotDate">—</strong></div>
                 </div>
                 <div class="snapshot-note">
                   <svg class="icon"><use href="#i-lock"></use></svg>
-                  <p>任务创建后不可切换版本。当前知识库为空索引，仅使用合同正文作为证据。</p>
+                  <p>任务创建后不可切换版本。离线替身（默认）为确定性脚本，仅对内置演示样本产出结果；审查真实合同请选 DeepSeek（真实 LIVE，需真实 API Key）。</p>
+                </div>
+                <div class="model-select" id="modelSelectRow">
+                  <span>审查模型</span>
+                  <select id="modelSelect">
+                    <option value="">离线替身（默认 · 演示样本）</option>
+                    <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek（真实 LIVE）</option>
+                  </select>
                 </div>
                 <button class="btn btn-invert full" id="createTask" type="button" disabled>创建审查任务 <svg class="icon"><use href="#i-arrow"></use></svg></button>
                 <p class="side-hint" id="createHint">请先完成正文与主体确认</p>
               </section>
 
               <section class="panel side-meta">
-                <div class="side-meta-row"><span>活动任务</span><strong>1 / 2</strong></div>
-                <div class="side-meta-row"><span>排队</span><strong>0</strong></div>
-                <div class="side-meta-row"><span>运行模式</span><strong>OFFLINE</strong></div>
-                <div class="side-meta-row"><span>指定样本</span><strong>是</strong></div>
-                <p class="side-meta-note"><svg class="icon"><use href="#i-alert"></use></svg> 非指定样本只能解析预览，不能执行替身审查。</p>
+                <div class="side-meta-row"><span>活动任务</span><strong id="activeTaskCount">—</strong></div>
+                <div class="side-meta-row"><span>排队</span><strong id="queuedCount">—</strong></div>
+                <div class="side-meta-row"><span>运行模式</span><strong id="runMode">OFFLINE</strong></div>
+                <div class="side-meta-row"><span>模型</span><strong id="sideModel">offline-dummy</strong></div>
+                <p class="side-meta-note"><svg class="icon"><use href="#i-alert"></use></svg> 导入合同并确认后即可创建审查；模型可选离线替身或真实 DeepSeek。</p>
               </section>
             </div>
           </aside>
@@ -476,31 +457,31 @@
       <div class="container page">
         <header class="page-head compact-head">
           <div class="page-head-copy">
-            <p class="kicker">P02 / REVIEW / TASK R-014</p>
+            <p class="kicker" id="reviewKicker">P02 / REVIEW</p>
             <h1>五项结果，<br>逐条证据。</h1>
             <p class="lede">这不是评分卡，而是一张证据对照台。每一项结论都能回到合同原文的块与位置。</p>
           </div>
           <div class="page-head-actions">
-            <span class="badge outline">等待人工确认</span>
+            <span class="badge outline" id="reviewBadge">等待确认</span>
             <a class="btn btn-dark" href="#/decide">进入修改确认 <svg class="icon"><use href="#i-arrow"></use></svg></a>
             <a class="text-link" href="#/audit">查看运行记录</a>
           </div>
         </header>
 
-        <div class="run-strip">
-          <div><span>任务</span><strong class="mono">R-20261103-014</strong></div>
-          <div><span>合同</span><strong>技术服务合同 · v2</strong></div>
-          <div><span>知识库</span><strong>kb-bootstrap-empty-v1 <em>空</em></strong></div>
+        <div class="run-strip" id="reviewRunStrip">
+          <div><span>任务</span><strong class="mono" id="rsRunId">—</strong></div>
+          <div><span>合同</span><strong id="rsContract">—</strong></div>
+          <div><span>知识库</span><strong>kb-bootstrap-empty-v1</strong></div>
           <div><span>规则</span><strong>service-provider-v1</strong></div>
-          <div><span>模型</span><strong>offline-dummy <em>模拟</em></strong></div>
-          <div><span>查询日期</span><strong>2026-11-03</strong></div>
+          <div><span>模型</span><strong id="rsModel">—</strong></div>
+          <div><span>状态</span><strong id="rsStatus">—</strong></div>
         </div>
 
-        <div class="metric-grid">
-          <div class="metric"><strong>5 / 5</strong><span>五项检查完整（演示数据）</span><small>每项规则恰好一次</small></div>
-          <div class="metric"><strong>24 / 24</strong><span>全文覆盖（演示数据）</span><small>已读取全部合同块</small></div>
-          <div class="metric"><strong>8 / 8</strong><span>引用可定位（演示数据）</span><small>原文片段校验通过</small></div>
-          <div class="metric"><strong>01:42</strong><span>任务耗时（演示数据）</span><small>离线模拟 · 不计费</small></div>
+        <div class="metric-grid" id="reviewMetrics">
+          <div class="metric"><strong id="mFindings">—</strong><span>五项检查</span><small>每项规则恰好一次</small></div>
+          <div class="metric"><strong id="mRevisions">—</strong><span>修改候选</span><small>待人工确认</small></div>
+          <div class="metric"><strong id="mEvidence">—</strong><span>引用可定位</span><small>原文片段校验通过</small></div>
+          <div class="metric"><strong id="mStatus">—</strong><span>运行状态</span><small>真实运行</small></div>
         </div>
 
         <div class="review-layout">
@@ -517,31 +498,7 @@
             </div>
 
             <div class="finding-list" id="findingList">
-              <button class="finding-row is-active" data-finding="PAYMENT" type="button">
-                <span class="finding-seq">01</span>
-                <span class="finding-main"><strong>付款条件</strong><small>验收后支付，缺少验收不通过时的处理</small></span>
-                <span class="badge risk">风险</span>
-              </button>
-              <button class="finding-row" data-finding="DELIVERY" type="button">
-                <span class="finding-seq">02</span>
-                <span class="finding-main"><strong>交付范围</strong><small>服务范围与交付物已有明确描述</small></span>
-                <span class="badge noissue">未见问题</span>
-              </button>
-              <button class="finding-row" data-finding="ACCEPTANCE" type="button">
-                <span class="finding-seq">03</span>
-                <span class="finding-main"><strong>验收机制</strong><small>有验收期限，但验收标准仍不明确</small></span>
-                <span class="badge uncertain">不确定</span>
-              </button>
-              <button class="finding-row" data-finding="IP" type="button">
-                <span class="finding-seq">04</span>
-                <span class="finding-main"><strong>知识产权</strong><small>未约定既有技术与第三方材料的边界</small></span>
-                <span class="badge missing">缺失</span>
-              </button>
-              <button class="finding-row" data-finding="LIABILITY" type="button">
-                <span class="finding-seq">05</span>
-                <span class="finding-main"><strong>责任限制</strong><small>乙方对间接损失承担全部赔偿责任</small></span>
-                <span class="badge risk">风险</span>
-              </button>
+              <p class="knowledge-empty">正在加载审查结果…</p>
             </div>
 
             <div class="findings-foot">
@@ -559,19 +516,19 @@
           <section class="panel">
             <div class="panel-head"><div><p class="panel-kicker">VALIDATION / 校验</p><h2>提交前检查</h2></div><span class="badge inverse">全部通过</span></div>
             <div class="validation-list">
-              <div><span>结构校验</span><strong>5 / 5 项</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>全文覆盖</span><strong>24 / 24 块</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>原文引用</span><strong>8 / 8 可定位</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>修改候选</span><strong>4 / 4 有效</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
+              <div><span>结构校验</span><strong id="vFindings">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
+              <div><span>修改候选</span><strong id="vRevisions">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
+              <div><span>原文引用</span><strong id="vEvidence">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
+              <div><span>决定状态</span><strong id="vDecision">未决定</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
               <div><span>模型内部推理</span><strong>不展示</strong><i class="lock-mark"><svg class="icon"><use href="#i-lock"></use></svg></i></div>
             </div>
           </section>
 
           <section class="panel coverage-panel">
-            <div class="panel-head"><div><p class="panel-kicker">COVERAGE / 全文覆盖</p><h2>没有跳读。</h2></div><strong class="big-number">100<span>%</span></strong></div>
-            <div class="progress"><span style="width:100%"></span></div>
-            <p class="coverage-copy">已读取 24 / 24 个合同块，共 7,842 字符。参考检索不能替代全文覆盖；未覆盖块不能输出“缺失”或“未见问题”。</p>
-            <div class="coverage-foot"><span><i class="legend-mark noissue"></i>已覆盖</span><span>0 个未覆盖块</span></div>
+            <div class="panel-head"><div><p class="panel-kicker">COVERAGE / 全文覆盖</p><h2>没有跳读。</h2></div><strong class="big-number" id="covPct">—</strong></div>
+            <div class="progress"><span id="covBar" style="width:0%"></span></div>
+            <p class="coverage-copy" id="covCopy">参考检索不能替代全文覆盖；未覆盖块不能输出“缺失”或“未见问题”。</p>
+            <div class="coverage-foot"><span><i class="legend-mark noissue"></i>已覆盖</span><span id="covUncovered">— 个未覆盖块</span></div>
           </section>
 
           <section class="panel next-panel">
@@ -597,112 +554,32 @@
             <p class="lede">逐条接受或拒绝候选，在同一事务中生成新版本，再导出经过一致性校验的 DOCX。</p>
           </div>
           <div class="page-head-actions">
-            <span class="badge outline" id="decisionPageBadge">待决定 · 0 / 4</span>
+            <span class="badge outline" id="decisionPageBadge">待决定 · 0 / 0</span>
             <a class="text-link" href="#/review">返回审查结果</a>
           </div>
         </header>
 
         <div class="decision-layout">
-          <div class="candidate-list" id="candidateList">
-            <article class="candidate" data-candidate="C-01" data-state="undecided">
-              <header class="candidate-head">
-                <div><span class="mono muted">C-01</span><span class="badge outline">REPLACE</span><span class="badge status-tag">待决定</span></div>
-                <span class="mono muted">付款条件</span>
-              </header>
-              <div class="candidate-anchor"><svg class="icon"><use href="#i-layers"></use></svg> 锚点 B-004 · 段落 04 · 块 1</div>
-              <p class="candidate-reason">付款触发条件依赖验收，但没有约定验收不通过时的处理。</p>
-              <div class="diff">
-                <div class="diff-row diff-remove"><span>原文</span><p>合同总价为人民币 120,000 元，验收后支付。</p></div>
-                <div class="diff-row diff-add"><span>建议</span><p>合同总价为人民币 120,000 元，验收合格后 10 个工作日内支付；验收未通过的，按第二条整改后重新验收。</p></div>
-              </div>
-              <footer class="candidate-foot">
-                <span class="candidate-hint">未确认修改不会生效</span>
-                <div class="decision-buttons">
-                  <button type="button" data-decision="accept">接受</button>
-                  <button type="button" data-decision="reject">拒绝</button>
-                </div>
-              </footer>
-            </article>
-
-            <article class="candidate" data-candidate="C-02" data-state="undecided">
-              <header class="candidate-head">
-                <div><span class="mono muted">C-02</span><span class="badge outline">INSERT_AFTER</span><span class="badge status-tag">待决定</span></div>
-                <span class="mono muted">验收机制</span>
-              </header>
-              <div class="candidate-anchor"><svg class="icon"><use href="#i-layers"></use></svg> 锚点 B-003 · 段落 03 · 块 1</div>
-              <p class="candidate-reason">验收期限明确，但验收标准仍依赖主观判断，缺少可执行清单。</p>
-              <div class="diff">
-                <div class="diff-row diff-context"><span>锚点</span><p>甲方应在收到交付物后 10 个工作日内完成验收。</p></div>
-                <div class="diff-row diff-add"><span>插入</span><p>验收标准以双方确认的《验收清单》为准。甲方逾期未反馈的，视为验收通过。<em>【待确认：反馈期限】</em></p></div>
-              </div>
-              <footer class="candidate-foot">
-                <span class="candidate-hint">新增交易事实保留待确认占位</span>
-                <div class="decision-buttons">
-                  <button type="button" data-decision="accept">接受</button>
-                  <button type="button" data-decision="reject">拒绝</button>
-                </div>
-              </footer>
-            </article>
-
-            <article class="candidate" data-candidate="C-03" data-state="undecided">
-              <header class="candidate-head">
-                <div><span class="mono muted">C-03</span><span class="badge outline">INSERT_AFTER</span><span class="badge status-tag">待决定</span></div>
-                <span class="mono muted">知识产权</span>
-              </header>
-              <div class="candidate-anchor"><svg class="icon"><use href="#i-layers"></use></svg> 锚点 B-005 · 段落 05 · 块 1</div>
-              <p class="candidate-reason">未区分本项目成果与乙方既有技术，可能造成既有技术一并转移。</p>
-              <div class="diff">
-                <div class="diff-row diff-context"><span>锚点</span><p>本项目成果归甲方所有。</p></div>
-                <div class="diff-row diff-add"><span>插入</span><p>乙方既有技术及第三方材料不因本项目成果归属而转移；乙方授予甲方为使用交付成果所需的许可。<em>【待确认：许可范围】</em></p></div>
-              </div>
-              <footer class="candidate-foot">
-                <span class="candidate-hint">新增许可范围保留待确认占位</span>
-                <div class="decision-buttons">
-                  <button type="button" data-decision="accept">接受</button>
-                  <button type="button" data-decision="reject">拒绝</button>
-                </div>
-              </footer>
-            </article>
-
-            <article class="candidate" data-candidate="C-04" data-state="undecided">
-              <header class="candidate-head">
-                <div><span class="mono muted">C-04</span><span class="badge outline">REPLACE</span><span class="badge status-tag">待决定</span></div>
-                <span class="mono muted">责任限制</span>
-              </header>
-              <div class="candidate-anchor"><svg class="icon"><use href="#i-layers"></use></svg> 锚点 B-005 · 段落 05 · 块 1</div>
-              <p class="candidate-reason">乙方对间接损失承担全部赔偿责任，责任范围没有上限。</p>
-              <div class="diff">
-                <div class="diff-row diff-remove"><span>原文</span><p>乙方对间接损失承担全部赔偿责任。</p></div>
-                <div class="diff-row diff-add"><span>建议</span><p>乙方仅对直接损失承担赔偿责任，累计以合同总价为上限；因故意或重大过失造成的损失不受此限。</p></div>
-              </div>
-              <footer class="candidate-foot">
-                <span class="candidate-hint">未确认修改不会生效</span>
-                <div class="decision-buttons">
-                  <button type="button" data-decision="accept">接受</button>
-                  <button type="button" data-decision="reject">拒绝</button>
-                </div>
-              </footer>
-            </article>
-          </div>
+          <div class="candidate-list" id="candidateList"></div>
 
           <aside class="workspace-side">
             <div class="side-sticky">
               <section class="panel decision-side" id="decisionSide">
-                <div class="panel-head"><div><p class="panel-kicker">LEDGER / 决定台账</p><h2>本次确认</h2></div><span class="mono muted" id="decisionTotal">0 / 4</span></div>
+                <div class="panel-head"><div><p class="panel-kicker">LEDGER / 决定台账</p><h2>本次确认</h2></div><span class="mono muted" id="decisionTotal">0 / 0</span></div>
                 <div class="decision-stats">
                   <div><strong id="acceptedCount">0</strong><span>接受</span></div>
                   <div><strong id="rejectedCount">0</strong><span>拒绝</span></div>
-                  <div><strong id="pendingCount">4</strong><span>待决定</span></div>
+                  <div><strong id="pendingCount">0</strong><span>待决定</span></div>
                 </div>
                 <div class="validation-mini">
-                  <div><span>候选有效性</span><strong>4 / 4 有效</strong><svg class="icon"><use href="#i-check"></use></svg></div>
+                  <div><span>候选有效性</span><strong>—</strong><svg class="icon"><use href="#i-check"></use></svg></div>
                   <div><span>锚点原文摘要</span><strong>全部匹配</strong><svg class="icon"><use href="#i-check"></use></svg></div>
                   <div><span>冲突检查</span><strong>0 个冲突</strong><svg class="icon"><use href="#i-check"></use></svg></div>
                   <div><span>幂等键</span><strong>提交时冻结</strong><svg class="icon"><use href="#i-lock"></use></svg></div>
                 </div>
-                <button class="btn btn-dark full" id="submitDecision" type="button" disabled>提交决定并生成新版本 <svg class="icon"><use href="#i-arrow"></use></svg></button>
-                <p class="side-hint" id="decisionHint">请先逐条完成 4 个决定</p>
-                <button class="text-button muted-text" id="resetDecisions" type="button">重置演示状态</button>
+                <button class="btn btn-dark full" id="submitDecision" type="button" disabled>提交决定 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+                <p class="side-hint" id="decisionHint">请先完成审查并加载候选</p>
+                <button class="text-button muted-text" id="resetDecisions" type="button">重置决定</button>
               </section>
 
               <section class="panel applied-panel" id="appliedPanel" hidden>
@@ -748,39 +625,21 @@
             <p class="lede">只在选定的合同版本与已发布资料范围内回答。证据不足时明确说明，不把“未检索到”改写成“合同中不存在”。</p>
           </div>
           <div class="page-head-actions">
-            <span class="badge answered">ANSWERED</span>
+            <span class="badge outline" id="qaBadge">PENDING</span>
             <a class="text-link" href="#/audit">查看问答运行记录</a>
           </div>
         </header>
 
         <div class="qa-layout">
           <aside class="scope-panel panel">
-            <div class="panel-head"><div><p class="panel-kicker">SCOPE / 检索范围</p><h2>合同版本</h2></div><span class="mono muted" id="scopeCount">2 / 10</span></div>
-            <div class="scope-list">
-              <label class="scope-card is-selected" data-scope="current">
-                <input type="checkbox" checked>
-                <span class="scope-check"><svg class="icon"><use href="#i-check"></use></svg></span>
-                <span><strong>当前合同</strong><small>技术服务合同 · v2</small></span>
-                <em>当前</em>
-              </label>
-              <label class="scope-card is-selected" data-scope="history-1">
-                <input type="checkbox" checked>
-                <span class="scope-check"><svg class="icon"><use href="#i-check"></use></svg></span>
-                <span><strong>采购框架协议</strong><small>历史版本 · v1</small></span>
-                <em>历史</em>
-              </label>
-              <label class="scope-card" data-scope="history-2">
-                <input type="checkbox">
-                <span class="scope-check"><svg class="icon"><use href="#i-check"></use></svg></span>
-                <span><strong>保密协议</strong><small>历史版本 · v1</small></span>
-                <em>历史</em>
-              </label>
-            </div>
+            <div class="panel-head"><div><p class="panel-kicker">SCOPE / 检索范围</p><h2>合同版本</h2></div><span class="mono muted" id="scopeCount">0 / 0</span></div>
+            <div class="scope-list" id="scopeList"></div>
             <p class="scope-note"><svg class="icon"><use href="#i-lock"></use></svg> 未选合同不会被检索、引用或泄露。</p>
             <div class="scope-meta">
               <div><span>知识库</span><strong>kb-bootstrap-empty-v1 <em>空</em></strong></div>
-              <div><span>模型</span><strong>offline-dummy <em>模拟</em></strong></div>
-              <div><span>查询日期</span><strong>2026-11-03</strong></div>
+              <div><span>模型</span><strong>offline-dummy <em>离线</em></strong></div>
+              <div><span>查询日期</span><strong>固定于提问时刻</strong></div>
+              <div><span>运行</span><strong class="mono" id="qaRunId">—</strong></div>
             </div>
           </aside>
 
@@ -788,7 +647,7 @@
             <section class="panel question-panel">
               <div class="panel-head"><div><p class="panel-kicker">QUESTION / 提问</p><h2>问这份合同。</h2></div><span class="mono muted">01</span></div>
               <div class="question-box">
-                <textarea id="questionInput" rows="2" aria-label="追问合同的问题">如果甲方延迟验收，付款时间如何确定？</textarea>
+                <textarea id="questionInput" rows="2" aria-label="追问合同的问题" placeholder="例如：如果甲方延迟验收，付款时间如何确定？"></textarea>
                 <div class="question-tools">
                   <div class="suggestions">
                     <button type="button" data-suggestion="付款条件如何触发？">付款条件</button>
@@ -800,53 +659,19 @@
               </div>
             </section>
 
-            <section class="answer-card">
-              <header class="answer-head">
-                <div><span class="badge answered">ANSWERED</span><span class="answer-meta">业务结果 · 成功回答</span></div>
-                <span class="mono muted">Q-20261103-008</span>
-              </header>
-              <div class="answer-body">
-                <p class="answer-text">根据当前合同，付款时间以“验收”为触发条件：甲方应在收到交付物后 <strong>10 个工作日</strong>内完成验收；合同价款在验收后支付。合同没有约定验收不通过时的付款处理，也没有约定甲方逾期验收的后果，因此“延迟验收”情形下的具体付款时间<strong>无法仅凭现有条款确定</strong>。</p>
-                <p class="answer-note">这不是对合同“未约定”的推断，而是基于已选版本的可定位原文。若需要确定延迟验收的处理，应补充验收反馈期限与逾期后果。</p>
-              </div>
-              <div class="citation-list">
-                <div class="citation-item">
-                  <span class="citation-index">[1]</span>
-                  <div>
-                    <div class="citation-meta"><span>合同原文 · 第二条</span><span>B-003 · 段落 03 · 块 1</span></div>
-                    <blockquote>“甲方应在收到交付物后 10 个工作日内完成验收。”</blockquote>
-                  </div>
-                  <button class="icon-button small" type="button" aria-label="定位引用 1" data-toast="演示原型：原文定位未接入"><svg class="icon"><use href="#i-up-right"></use></svg></button>
-                </div>
-                <div class="citation-item">
-                  <span class="citation-index">[2]</span>
-                  <div>
-                    <div class="citation-meta"><span>合同原文 · 第三条</span><span>B-004 · 段落 04 · 块 1</span></div>
-                    <blockquote>“合同总价为人民币 120,000 元，验收后支付。”</blockquote>
-                  </div>
-                  <button class="icon-button small" type="button" aria-label="定位引用 2" data-toast="演示原型：原文定位未接入"><svg class="icon"><use href="#i-up-right"></use></svg></button>
-                </div>
-              </div>
-              <footer class="answer-foot">
-                <span><svg class="icon"><use href="#i-check"></use></svg> 引用校验通过 · 2 / 2 可定位</span>
-                <span>查询日期已固定 · 不套用当前规则</span>
-                <span class="mono">NOT LEGAL ADVICE</span>
-              </footer>
+            <section class="answer-card" id="answerCard">
+              <p class="knowledge-empty">尚未提问。在下方输入问题，只在选定的合同范围内检索并给出带引用的回答。</p>
             </section>
 
             <section class="panel supplement-panel">
               <div class="panel-head"><div><p class="panel-kicker">SUPPLEMENT / 补查状态</p><h2>从哪里找过。</h2></div><span class="badge outline">本地优先</span></div>
-              <div class="supplement-list">
-                <div class="supplement-row done"><span class="supplement-num">01</span><div><strong>合同正文与本地资料</strong><small>已读取选定范围内的合同块；本地知识库为空索引。</small></div><span class="badge answered">已完成</span></div>
-                <div class="supplement-row"><span class="supplement-num">02</span><div><strong>法律 MCP</strong><small>未启用。启用前需要凭证、预算与允许来源配置；未启用不视为成功补查。</small></div><span class="badge outline">未启用</span></div>
-                <div class="supplement-row"><span class="supplement-num">03</span><div><strong>官方网页</strong><small>未启用。仅登记来源，不执行全网抓取。</small></div><span class="badge outline">未启用</span></div>
-              </div>
+              <div class="supplement-list" id="supplementList"></div>
               <p class="supplement-note"><svg class="icon"><use href="#i-alert"></use></svg> 补查失败、超限或未启用时，本地问答仍可用；不会把未完成显示成成功。</p>
             </section>
 
             <div class="qa-actions">
-              <button class="btn btn-outline" type="button" data-toast="演示原型：补充信息将创建关联新任务">补充信息</button>
-              <button class="btn btn-outline" type="button" data-toast="演示原型：新建问题会保留当前范围">新建问题</button>
+              <button class="btn btn-outline" type="button" id="supplementButton">补充信息</button>
+              <button class="btn btn-outline" type="button" id="newQuestionButton">新建问题</button>
               <a class="text-link" href="#/audit">查看运行详情 <svg class="icon"><use href="#i-arrow"></use></svg></a>
             </div>
           </div>
@@ -867,7 +692,7 @@
           </div>
           <div class="page-head-actions">
             <span class="badge outline">空知识库引导版本</span>
-            <button class="btn btn-dark" type="button" data-toast="演示原型：资料导入表单未接入">导入资料 <svg class="icon"><use href="#i-plus"></use></svg></button>
+            <button class="btn btn-dark" type="button" id="registerSourceButton">登记来源 <svg class="icon"><use href="#i-plus"></use></svg></button>
           </div>
         </header>
 
@@ -892,15 +717,15 @@
 
         <div class="notice">
           <svg class="icon"><use href="#i-alert"></use></svg>
-          <p><strong>界面演示数据：</strong>下列资料记录用于展示排版与状态，不代表真实法规已入库，也不代表真实知识库索引已完成。</p>
+          <p><strong>当前为空知识库：</strong>后端按快照 / 版本 id 单查（无列表端点），未登记过真实来源时这里为空，不展示任何演示资料。</p>
         </div>
 
         <div class="knowledge-tabs" role="tablist" aria-label="资料状态筛选">
-          <button class="knowledge-tab is-active" data-kstatus="ALL" type="button">全部 <span>5</span></button>
-          <button class="knowledge-tab" data-kstatus="PENDING_VERIFICATION" type="button">待核验 <span>2</span></button>
-          <button class="knowledge-tab" data-kstatus="PENDING_REVIEW" type="button">待审核 <span>1</span></button>
-          <button class="knowledge-tab" data-kstatus="PUBLISHED" type="button">已发布 <span>1</span></button>
-          <button class="knowledge-tab" data-kstatus="REJECTED" type="button">已拒绝 <span>1</span></button>
+          <button class="knowledge-tab is-active" data-kstatus="ALL" type="button">全部 <span>0</span></button>
+          <button class="knowledge-tab" data-kstatus="PENDING_VERIFICATION" type="button">待核验 <span>0</span></button>
+          <button class="knowledge-tab" data-kstatus="PENDING_REVIEW" type="button">待审核 <span>0</span></button>
+          <button class="knowledge-tab" data-kstatus="PUBLISHED" type="button">已发布 <span>0</span></button>
+          <button class="knowledge-tab" data-kstatus="REJECTED" type="button">已拒绝 <span>0</span></button>
         </div>
 
         <div class="knowledge-layout">
@@ -913,14 +738,14 @@
         </div>
 
         <section class="panel index-panel">
-          <div class="panel-head"><div><p class="panel-kicker">INDEX / 索引切换</p><h2>发布不等于上线。</h2></div><span class="badge outline">旧版本继续有效</span></div>
+          <div class="panel-head"><div><p class="panel-kicker">INDEX / 索引切换</p><h2>发布不等于上线。</h2></div><span class="badge outline">空索引</span></div>
           <div class="index-flow">
-            <div class="index-step done"><span>01</span><strong>快照</strong><small>内容摘要冻结</small></div>
-            <div class="index-step done"><span>02</span><strong>核验</strong><small>来源与效力来源</small></div>
-            <div class="index-step current"><span>03</span><strong>构建</strong><small>新索引验证</small></div>
-            <div class="index-step"><span>04</span><strong>切换</strong><small>新任务使用新版本</small></div>
+            <div class="index-step"><span>01</span><strong>快照</strong><small>尚未登记</small></div>
+            <div class="index-step"><span>02</span><strong>核验</strong><small>尚未登记</small></div>
+            <div class="index-step"><span>03</span><strong>构建</strong><small>尚未登记</small></div>
+            <div class="index-step"><span>04</span><strong>切换</strong><small>尚未登记</small></div>
           </div>
-          <div class="index-foot"><p>构建或验证失败时保留旧版本；已创建任务继续固定原知识库版本。</p><button class="btn btn-outline" type="button" data-toast="演示原型：索引构建未接入">构建并验证新索引</button></div>
+          <div class="index-foot"><p>当前活动版本为空引导版本；构建或验证失败时保留旧版本，已创建任务继续固定原知识库版本。</p><button class="btn btn-outline" type="button" id="checkSourcesButton">检查来源</button></div>
         </section>
       </div>
     </section>
@@ -938,15 +763,15 @@
           </div>
           <div class="page-head-actions">
             <span class="badge outline">本机记录</span>
-            <button class="btn btn-dark" type="button" data-toast="演示原型：本页摘要导出未接入">导出本页摘要 <svg class="icon"><use href="#i-download"></use></svg></button>
+            <button class="btn btn-dark" type="button" id="exportAuditButton">导出本页摘要 <svg class="icon"><use href="#i-download"></use></svg></button>
           </div>
         </header>
 
         <div class="audit-stats">
-          <div><strong>1 / 2</strong><span>活动任务</span><small>默认最多两个</small></div>
-          <div><strong>1</strong><span>排队任务</span><small>重启后保持排队</small></div>
-          <div><strong>1</strong><span>待核对调用</span><small>不得自动重发</small></div>
-          <div><strong>3</strong><span>已固定版本</span><small>v1 · v2 · v3</small></div>
+          <div><strong id="auditActiveCount">0</strong><span>运行记录</span><small>本机会话内</small></div>
+          <div><strong id="auditQueuedCount">0</strong><span>排队任务</span><small>重启后保持排队</small></div>
+          <div><strong id="auditPendingCalls">—</strong><span>待核对调用</span><small>不得自动重发</small></div>
+          <div><strong id="auditFixedVersions">0</strong><span>已固定版本</span><small>本机会话内</small></div>
         </div>
 
         <div class="audit-toolbar">
@@ -954,12 +779,12 @@
           <select aria-label="任务类型"><option>全部类型</option><option>审查</option><option>问答</option></select>
           <select aria-label="任务状态"><option>全部状态</option><option>等待人工确认</option><option>已完成</option><option>失败</option><option>待处理</option></select>
           <select aria-label="时间范围"><option>最近 7 天</option><option>最近 30 天</option></select>
-          <button class="icon-button bordered" type="button" aria-label="筛选" data-toast="演示原型：筛选已应用"><svg class="icon"><use href="#i-filter"></use></svg></button>
+          <button class="icon-button bordered" type="button" aria-label="筛选" data-toast="仅展示本机会话内的运行记录"><svg class="icon"><use href="#i-filter"></use></svg></button>
         </div>
 
         <div class="audit-tabs" role="tablist" aria-label="审计视图">
           <button class="audit-tab is-active" data-audit-tab="tasks" type="button">任务</button>
-          <button class="audit-tab" data-audit-tab="calls" type="button">外部调用 <span>3</span></button>
+          <button class="audit-tab" data-audit-tab="calls" type="button">外部调用 <span id="callsTabCount">0</span></button>
           <button class="audit-tab" data-audit-tab="chain" type="button">版本链</button>
         </div>
 
@@ -969,28 +794,7 @@
               <div class="data-table-wrap">
                 <table class="data-table" id="taskTable">
                   <thead><tr><th>任务</th><th>类型</th><th>状态</th><th>版本</th><th>耗时</th><th>费用</th><th>时间</th></tr></thead>
-                  <tbody>
-                    <tr class="is-selected" data-task="R-014">
-                      <td><strong>R-014</strong><small>技术服务合同</small></td>
-                      <td>审查</td><td><span class="badge outline">等待人工确认</span></td>
-                      <td class="mono">v2</td><td>01:42</td><td>不计费</td><td>09:41</td>
-                    </tr>
-                    <tr data-task="Q-008">
-                      <td><strong>Q-008</strong><small>付款条件如何确定？</small></td>
-                      <td>问答</td><td><span class="badge answered">已完成</span></td>
-                      <td class="mono">v2</td><td>00:18</td><td>不计费</td><td>09:28</td>
-                    </tr>
-                    <tr data-task="R-013">
-                      <td><strong>R-013</strong><small>采购框架协议</small></td>
-                      <td>审查</td><td><span class="badge failed">失败</span></td>
-                      <td class="mono">v1</td><td>00:06</td><td>未知</td><td>09:12</td>
-                    </tr>
-                    <tr data-task="Q-007">
-                      <td><strong>Q-007</strong><small>责任上限如何约定？</small></td>
-                      <td>问答</td><td><span class="badge insufficient">资料不足</span></td>
-                      <td class="mono">v1</td><td>00:11</td><td>不计费</td><td>08:54</td>
-                    </tr>
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </section>
@@ -1002,14 +806,12 @@
         <div class="audit-pane" data-audit-pane="calls" hidden>
           <div class="audit-layout">
             <section class="panel audit-list-panel">
-              <div class="panel-head"><div><p class="panel-kicker">EXTERNAL CALLS / 外部调用</p><h2>调用与去重</h2></div><span class="badge outline">1 条待核对</span></div>
+              <div class="panel-head"><div><p class="panel-kicker">EXTERNAL CALLS / 外部调用</p><h2>调用与去重</h2></div><span class="badge outline" id="callsPendingBadge">0 条待核对</span></div>
               <div class="data-table-wrap">
                 <table class="data-table calls-table">
                   <thead><tr><th>步骤</th><th>类型</th><th>供应商</th><th>发送状态</th><th>请求指纹</th><th>复用</th></tr></thead>
-                  <tbody>
-                    <tr><td class="mono">03</td><td>法律 MCP</td><td>PKULAW_MCP</td><td><span class="badge uncertain">UNCERTAIN</span></td><td class="mono">3f9a…c21d</td><td>—</td></tr>
-                    <tr><td class="mono">04</td><td>官方网页</td><td>www.gov.cn</td><td><span class="badge outline">RESERVED</span></td><td class="mono">8b1e…44a0</td><td>—</td></tr>
-                    <tr><td class="mono">02</td><td>模型</td><td>offline-dummy</td><td><span class="badge answered">DONE</span></td><td class="mono">c07f…91e2</td><td class="mono">01</td></tr>
+                  <tbody id="callsTableBody">
+                    <tr><td colspan="6" class="knowledge-empty">选择左侧一条运行后，可查看该运行的外部调用（模型 / MCP / 网页）。</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1018,40 +820,31 @@
 
             <aside class="panel manual-review">
               <p class="panel-kicker">MANUAL REVIEW / 待核对</p>
-              <h2>步骤 03 · 法律 MCP</h2>
-              <div class="manual-meta">
-                <div><span>请求指纹</span><strong class="mono">3f9a…c21d</strong></div>
-                <div><span>发送时间</span><strong>2026-11-03 09:42:18</strong></div>
-                <div><span>预算预留</span><strong>已预留 · 费用未知</strong></div>
+              <h2 id="manualReviewTitle">没有待核对的调用</h2>
+              <div class="manual-meta" id="manualMeta" hidden>
+                <div><span>调用</span><strong class="mono" id="manualCallRef">—</strong></div>
+                <div><span>供应商</span><strong id="manualProvider">—</strong></div>
+                <div><span>请求指纹</span><strong class="mono" id="manualSha">—</strong></div>
+                <div><span>发送状态</span><strong>UNCERTAIN · 禁止自动重发</strong></div>
               </div>
-              <label class="field"><span>供应商核对依据</span><textarea class="textarea small" rows="3" placeholder="记录供应商后台、工单或人工核对依据…"></textarea></label>
-              <div class="manual-conclusions">
+              <label class="field" id="manualOperatorField" hidden><span>操作人</span><input id="manualOperator" type="text" maxlength="100" placeholder="填写核对人…"></label>
+              <label class="field" id="manualBasisField" hidden><span>供应商核对依据</span><textarea class="textarea small" id="manualBasis" rows="3" maxlength="500" placeholder="记录供应商后台、工单或人工核对依据…"></textarea></label>
+              <div class="manual-conclusions" id="manualConclusions" hidden>
                 <span>处理结论</span>
-                <button type="button" data-toast="演示原型：核对结论未接入">确认已发送</button>
-                <button type="button" data-toast="演示原型：核对结论未接入">确认未发送</button>
-                <button type="button" data-toast="演示原型：核对结论未接入">仍不明确</button>
+                <button type="button" data-manual-conclusion="CONFIRMED_DONE">确认已发送</button>
+                <button type="button" data-manual-conclusion="CONFIRMED_NOT_SENT">确认未发送</button>
+                <button type="button" data-manual-conclusion="INCONCLUSIVE">仍不明确</button>
               </div>
-              <p class="side-meta-note"><svg class="icon"><use href="#i-lock"></use></svg> 结论、操作人、时间和依据必须保存；不明确时保持待处理。</p>
+              <p class="side-meta-note"><svg class="icon"><use href="#i-lock"></use></svg> 仅当存在发送结果不明的外部调用时才需要人工核对，结论、操作人、时间和依据必须保存。</p>
             </aside>
           </div>
         </div>
 
         <div class="audit-pane" data-audit-pane="chain" hidden>
           <section class="panel chain-panel">
-            <div class="panel-head"><div><p class="panel-kicker">VERSION CHAIN / 版本链</p><h2>从 v1 到 v3。</h2></div><span class="badge outline">技术服务合同</span></div>
+            <div class="panel-head"><div><p class="panel-kicker">VERSION CHAIN / 版本链</p><h2>从确认到导出。</h2></div><span class="badge outline">按合同版本查询</span></div>
             <div class="version-chain">
-              <article class="chain-item">
-                <div class="chain-node"></div>
-                <div class="chain-card"><header><span class="mono">v1</span><span class="badge outline">已确认正文</span><span class="mono muted">2026-11-03 09:18</span></header><h3>原始导入版本</h3><p>正文确认 · 主体确认 · 24 个块 · 7,842 字符</p><div class="chain-meta"><span>SHA-256 <strong class="mono">a81c…09f2</strong></span><span>来源 <strong>PASTED_TEXT</strong></span></div></div>
-              </article>
-              <article class="chain-item">
-                <div class="chain-node"></div>
-                <div class="chain-card"><header><span class="mono">v2</span><span class="badge answered">已应用决定</span><span class="mono muted">2026-11-03 09:46</span></header><h3>接受 2 条修改后的版本</h3><p>决定 D-20261103-006 · 接受 2 / 拒绝 2 · 24 个块</p><div class="chain-meta"><span>SHA-256 <strong class="mono">9f2c…a4d8</strong></span><span>父版本 <strong class="mono">v1</strong></span></div></div>
-              </article>
-              <article class="chain-item">
-                <div class="chain-node"></div>
-                <div class="chain-card"><header><span class="mono">v3</span><span class="badge outline">导出校验通过</span><span class="mono muted">2026-11-03 09:48</span></header><h3>DOCX 导出记录</h3><p>逐块比对 24 / 24 · 无差异 · 文件摘要已记录</p><div class="chain-meta"><span>文件 SHA-256 <strong class="mono">3b7d…c81f</strong></span><span>导出 <strong>PASSED</strong></span></div></div>
-              </article>
+              <p class="knowledge-empty">版本链需按合同与版本 id 单查。完成一次审查并在「修改确认」中提交决定后，会生成确认后的新版本。</p>
             </div>
           </section>
         </div>
@@ -1065,7 +858,7 @@
         <span class="brand-mark inverse-mark"><svg class="icon"><use href="#i-mark"></use></svg></span>
         <div><strong>智审合同</strong><small>EVIDENCE EDITION / 2026</small></div>
       </div>
-      <p class="footer-copy">一个证据优先的合同工作台。五项检查，逐条引用，人工决定。<br>本原型中的合同、法规和运行记录均为界面演示数据。</p>
+      <p class="footer-copy">一个证据优先的合同工作台。五项检查，逐条引用，人工决定。<br>合同、法规与运行记录均来自后端真实运行，不构成法律意见。</p>
       <div class="footer-links">
         <a href="#/import">新建审查</a>
         <a href="#/ask">合同问答</a>
@@ -1074,12 +867,13 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>OFFLINE BASELINE · NOT LEGAL ADVICE</span>
-      <span>MySQL · Redis · Chroma · 本机单用户</span>
+      <span>NOT LEGAL ADVICE · 不构成法律意见</span>
+      <span>MySQL · Redis · Chroma · DeepSeek · 本机单用户</span>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

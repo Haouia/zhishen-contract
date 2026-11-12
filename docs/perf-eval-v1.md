@@ -39,7 +39,7 @@
 
 - 端到端审查延迟由**真实模型主导**（DeepSeek 多轮 tool_calls），后端检索/工具路径仅占毫秒级。
 - 三方案实验 DeepSeek 实际调用：**120 次 model call，费用合计 1.26 元**（`external_call` 落库，`cost_estimate_micro` 计量，含 input/output 分档单价）。
-- 后端自检：`mvn -q verify` 85 tests、`uv run pytest` 45 tests 全绿。
+- 后端自检：`mvn -q verify` 85 tests、`uv run pytest` 73 tests 全绿。
 
 ## 5. 结论
 

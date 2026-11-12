@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "default": {
+      "format": "%(asctime)s %(levelname)s [%(name)s] %(message)s"
+    }
+  },
+  "handlers": {
+    "console": {
+      "class": "logging.StreamHandler",
+      "formatter": "default",
+      "stream": "ext://sys.stdout"
+    },
+    "file": {
+      "class": "logging.handlers.RotatingFileHandler",
+      "formatter": "default",
+      "filename": "/app/logs/python.log",
+      "maxBytes": 10485760,
+      "backupCount": 3,
+      "encoding": "utf-8"
+    }
+  },
+  "loggers": {
+    "uvicorn": {"handlers": ["console", "file"], "level": "INFO", "propagate": false},
+    "uvicorn.error": {"handlers": ["console", "file"], "level": "INFO", "propagate": false},
+    "uvicorn.access": {"handlers": ["console", "file"], "level": "INFO", "propagate": false},
+    "contract_service": {"handlers": ["console", "file"], "level": "INFO", "propagate": false}
+  }
+}

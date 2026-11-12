@@ -1,5 +1,6 @@
 package com.contractreview.service;
 
+import com.contractreview.agent.AgentStateMachine;
 import com.contractreview.agent.RunDispatcher;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
@@ -66,6 +67,7 @@ public class ApprovalService {
     private final RequestFingerprint fingerprint;
     private final RunDispatcher runDispatcher;
     private final PythonClient pythonClient;
+    private final AgentStateMachine stateMachine;
     private final TransactionTemplate tx;
     private final TransactionTemplate newTx;
 
@@ -75,7 +77,7 @@ public class ApprovalService {
             DecisionRepository decisionRepository, RunRepository runRepository,
             ConflictResolver conflictResolver, IdempotencyService idempotencyService,
             RequestFingerprint fingerprint, RunDispatcher runDispatcher, PythonClient pythonClient,
-            PlatformTransactionManager transactionManager) {
+            AgentStateMachine stateMachine, PlatformTransactionManager transactionManager) {
         this.contractRepository = contractRepository;
         this.resultRepository = resultRepository;
         this.decisionRepository = decisionRepository;
@@ -85,6 +87,7 @@ public class ApprovalService {
         this.fingerprint = fingerprint;
         this.runDispatcher = runDispatcher;
         this.pythonClient = pythonClient;
+        this.stateMachine = stateMachine;
         this.tx = new TransactionTemplate(transactionManager);
         // M1-5：失效候选须在独立事务持久化——本事务随后抛冲突回滚，同事务写入会一并丢失
         this.newTx = new TransactionTemplate(transactionManager);
@@ -285,14 +288,15 @@ public class ApprovalService {
             decisionRepository.insertDecisionItem(decisionId, r.id(), "REJECTED", null);
         }
 
-        int updated = runRepository.updateStatus(runId, "AWAITING_APPROVAL", "COMPLETED");
-        if (updated != 1) {
+        // 统一走状态机：乐观锁 + 同事务写 run_status_history（不再手写 updateStatus/history）
+        boolean moved = stateMachine.transition(runId,
+                AgentStateMachine.RunStatus.AWAITING_APPROVAL,
+                AgentStateMachine.RunStatus.COMPLETED,
+                noContentChange ? "人工决定：全部拒绝，无内容变更" : "人工决定已应用，生成子版本");
+        if (!moved) {
             throw new ConflictException(ErrorCode.CONFLICT, "运行状态已变化，无法完成决定");
         }
-        runRepository.insertStatusHistory(runId, "AWAITING_APPROVAL", "COMPLETED",
-                noContentChange ? "人工决定：全部拒绝，无内容变更" : "人工决定已应用，生成子版本");
 
-        // 同事务收口幂等记录（此前 complete() 从未被调用，记录永远停在 IN_PROGRESS）
         idempotencyService.complete("SUBMIT_REVIEW_DECISION", key, decisionId);
 
         return new DecisionResult(decisionId, resultVersionId, noContentChange, false,
