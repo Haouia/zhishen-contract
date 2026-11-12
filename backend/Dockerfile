@@ -7,6 +7,8 @@ WORKDIR /build
 
 # 先只拷 pom，利用层缓存跳过重复依赖下载
 COPY pom.xml ./
+# 阿里云 Maven 镜像（国内加速；海外构建可删除本行）
+RUN mkdir -p /root/.m2 && echo '<settings><mirrors><mirror><id>aliyunmaven</id><mirrorOf>central</mirrorOf><url>https://maven.aliyun.com/repository/public</url></mirror></mirrors></settings>' > /root/.m2/settings.xml
 RUN mvn -B -q dependency:go-offline
 
 COPY src ./src
@@ -15,7 +17,9 @@ RUN mvn -B -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-jammy AS runtime
 
-RUN apt-get update \
+RUN sed -i 's|archive.ubuntu.com|mirrors.aliyun.com|g; s|security.ubuntu.com|mirrors.aliyun.com|g; s|ports.ubuntu.com|mirrors.aliyun.com|g' /etc/apt/sources.list 2>/dev/null || true; \
+    sed -i 's|archive.ubuntu.com|mirrors.aliyun.com|g; s|security.ubuntu.com|mirrors.aliyun.com|g' /etc/apt/sources.list.d/*.sources 2>/dev/null || true; \
+    apt-get update \
  && apt-get install -y --no-install-recommends curl \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
