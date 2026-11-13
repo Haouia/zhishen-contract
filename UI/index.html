@@ -622,9 +622,15 @@
             <p class="scope-note"><svg class="icon"><use href="#i-lock"></use></svg> 未选合同不会被检索、引用或泄露。</p>
             <div class="scope-meta">
               <div><span>知识库</span><strong>kb-bootstrap-empty-v1 <em>空</em></strong></div>
-              <div><span>模型</span><strong>offline-dummy <em>离线</em></strong></div>
               <div><span>查询日期</span><strong>固定于提问时刻</strong></div>
               <div><span>运行</span><strong class="mono" id="qaRunId">—</strong></div>
+            </div>
+            <div class="model-select" id="qaModelSelectRow">
+              <span>问答模型</span>
+              <select id="qaModelSelect">
+                <option value="">离线替身（默认 · 演示样本）</option>
+                <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek（真实 LIVE）</option>
+              </select>
             </div>
           </aside>
 

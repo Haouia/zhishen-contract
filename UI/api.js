@@ -87,7 +87,7 @@
 
   async function createQuestion(payload) {
     // payload: { questionText, scopeMode, contractVersionIds: [], selectionKinds?,
-    //            relatedRunId?, idempotencyKey }
+    //            relatedRunId?, modelProfileId?, idempotencyKey }
     return request("POST", "/questions", payload);
   }
 

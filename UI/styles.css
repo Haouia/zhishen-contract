@@ -2248,6 +2248,27 @@ em {
   color: #f3ede2;
 }
 
+/* 问答页（浅色 scope 面板）内的模型选择：浅色变体 */
+.scope-panel .model-select {
+  margin: 14px 0 0;
+  border-color: var(--line);
+}
+
+.scope-panel .model-select > span {
+  color: var(--muted);
+}
+
+.scope-panel .model-select select {
+  border-color: var(--line);
+  background: #faf6ed;
+  color: var(--ink);
+}
+
+.scope-panel .model-select select option {
+  background: #fff;
+  color: var(--ink);
+}
+
 .side-hint {
   margin: 9px 0 0;
   color: rgba(244, 239, 229, 0.62);

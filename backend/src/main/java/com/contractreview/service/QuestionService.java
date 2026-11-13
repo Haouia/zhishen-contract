@@ -49,6 +49,7 @@ public class QuestionService {
             List<String> selectionKinds,     // 与 contractVersionIds 对齐的 CURRENT/HISTORY，缺省 HISTORY
             String relatedRunId,             // 补充信息时关联原问题
             String knowledgeBaseVersionId,   // 可选，默认 ACTIVE
+            String modelProfileId,           // 可选，默认离线替身；选 LIVE 档案走真实模型
             String idempotencyKey) {}
 
     private final ContractRepository contractRepository;
@@ -117,21 +118,25 @@ public class QuestionService {
                 .orElseThrow(() -> new ConflictException(ErrorCode.CONFLICT,
                         "知识库版本非 ACTIVE：" + kbVersionId));
 
-        ModelProfile profile = configRepository.findModelById(OfflineModel.DUMMY_PROFILE_ID)
+        // M5：默认离线替身；显式选择 LIVE 档案（如 DeepSeek）时走真实模型
+        String modelProfileId = req.modelProfileId() != null ? req.modelProfileId()
+                : OfflineModel.DUMMY_PROFILE_ID;
+        ModelProfile profile = configRepository.findModelById(modelProfileId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.MODEL_DISABLED,
-                        "模型配置不存在：" + OfflineModel.DUMMY_PROFILE_ID));
-        if (!profile.enabled() || !"OFFLINE_DUMMY".equals(profile.mode())) {
+                        "模型配置不存在：" + modelProfileId));
+        if (!profile.enabled()) {
             throw new ConflictException(ErrorCode.MODEL_DISABLED,
-                    "模型未启用或非离线替身：" + OfflineModel.DUMMY_PROFILE_ID);
+                    "模型未启用：" + modelProfileId);
         }
+        String runMode = "OFFLINE_DUMMY".equals(profile.mode()) ? "OFFLINE" : "LIVE";
 
         LocalDate queryDate = resolveQueryDate(req.relatedRunId());
         String requestSha256 = buildRequestSha256(req.questionText(), scopeMode, versionIds,
                 kinds, req.relatedRunId(), kbVersionId, profile.profileCode(), queryDate);
 
         String runId = runCoordinator.createRun(new RunCoordinator.CreateRunRequest(
-                "QUESTION", "OFFLINE", null, kbVersionId, null,
-                OfflineModel.DUMMY_PROFILE_ID, profile.profileCode(), queryDate, requestSha256,
+                "QUESTION", runMode, null, kbVersionId, null,
+                modelProfileId, profile.profileCode(), queryDate, requestSha256,
                 null, null, null, null,
                 req.questionText(), scopeMode, req.relatedRunId(),
                 versionIds, kinds, req.idempotencyKey()));

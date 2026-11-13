@@ -89,7 +89,7 @@ class QuestionScopeValidationTest {
     private CreateQuestionRequest req(String scope, List<String> versionIds, List<String> kinds,
             String relatedRunId, String idemKey) {
         return new CreateQuestionRequest("付款条件如何？", scope, versionIds, kinds, relatedRunId,
-                null, idemKey);
+                null, null, idemKey);
     }
 
     @Test
@@ -115,6 +115,28 @@ class QuestionScopeValidationTest {
         String runId = questionService.createQuestionRun(
                 req("HISTORY_CONTRACTS", List.of(HISTORY_ID), null, null, "k-3"));
         assertThat(runId).isNotBlank();
+    }
+
+    @Test
+    void 选择未启用模型档案被拒() {
+        assertThatThrownBy(() -> questionService.createQuestionRun(
+                new CreateQuestionRequest("付款条件如何？", "HISTORY_CONTRACTS", List.of(HISTORY_ID),
+                        null, null, null, "aaaaaaaa-0000-4000-8000-000000000003", "k-live-1")))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ConflictException) e).errorCode())
+                        .isEqualTo(ErrorCode.MODEL_DISABLED));
+    }
+
+    @Test
+    void 选择启用模型档案创建LIVE运行() {
+        db.sql("UPDATE model_profile SET is_enabled = 1 WHERE id = 'aaaaaaaa-0000-4000-8000-000000000003'")
+                .update();
+        String runId = questionService.createQuestionRun(
+                new CreateQuestionRequest("付款条件如何？", "HISTORY_CONTRACTS", List.of(HISTORY_ID),
+                        null, null, null, "aaaaaaaa-0000-4000-8000-000000000003", "k-live-2"));
+        assertThat(runId).isNotBlank();
+        assertThat(db.sql("SELECT mode FROM agent_run WHERE id = :id").param("id", runId)
+                .query(String.class).single()).isEqualTo("LIVE");
     }
 
     @Test

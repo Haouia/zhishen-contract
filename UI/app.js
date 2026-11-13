@@ -1247,6 +1247,7 @@
   const supplementList = $("#supplementList");
   const qaBadge = $("#qaBadge");
   const qaRunId = $("#qaRunId");
+  const qaModelSelect = $("#qaModelSelect");
 
   const BUSINESS_STATUS_META = {
     ANSWERED: { badge: "answered", label: "ANSWERED", copy: "业务结果 · 成功回答" },
@@ -1436,13 +1437,16 @@
     const originalLabel = askButton.innerHTML;
     askButton.disabled = true;
     askButton.textContent = "检索中…";
+    const modelProfileId = qaModelSelect ? qaModelSelect.value : "";
     try {
-      const resp = await ContractAPI.createQuestion({
+      const payload = {
         questionText: question,
         scopeMode: "CURRENT_CONTRACT",
         contractVersionIds: scopeVersionIds,
         idempotencyKey: ContractAPI.newIdempotencyKey(),
-      });
+      };
+      if (modelProfileId) payload.modelProfileId = modelProfileId;
+      const resp = await ContractAPI.createQuestion(payload);
       const runId = resp.runId;
       Session.set({ questionRunId: runId });
       Session.logRun({
