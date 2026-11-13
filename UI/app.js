@@ -179,20 +179,35 @@
     }
   }
 
+  // 小屏头部空间有限：模式徽章使用短文案，避免顶破 390px 视口
+  function modeChipLabel(ok) {
+    const narrow = window.matchMedia("(max-width: 480px)").matches;
+    if (ok) return narrow ? "offline · 默认" : "offline-dummy · 默认";
+    return narrow ? "未连接" : "后端未连接";
+  }
+
+  let backendOk = null;
+
   async function updateSystemStatus() {
-    const ok = await probeBackend();
+    backendOk = await probeBackend();
     const watermark = $("#demoWatermark");
     const modeChip = $("#modeChip");
     if (watermark) {
-      watermark.textContent = ok
+      watermark.textContent = backendOk
         ? "已接入后端服务 · 界面数据来自真实运行"
         : "后端未连接 · 请先启动服务（docker compose 或 scripts/dev-up.sh）";
-      watermark.classList.toggle("is-offline", !ok);
+      watermark.classList.toggle("is-offline", !backendOk);
     }
     if (modeChip) {
-      modeChip.textContent = ok ? "offline-dummy · 默认" : "后端未连接";
+      modeChip.textContent = modeChipLabel(backendOk);
     }
   }
+
+  window.addEventListener("resize", () => {
+    if (backendOk === null) return;
+    const modeChip = $("#modeChip");
+    if (modeChip) modeChip.textContent = modeChipLabel(backendOk);
+  });
 
   updateSystemStatus();
 
