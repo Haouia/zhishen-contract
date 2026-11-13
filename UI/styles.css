@@ -2244,6 +2244,40 @@ em {
   line-height: 1.72;
 }
 
+.model-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border: 1px solid rgba(244, 239, 229, 0.18);
+}
+
+.model-select > span {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(244, 239, 229, 0.66);
+}
+
+.model-select select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(244, 239, 229, 0.22);
+  border-radius: 0;
+  background: rgba(244, 239, 229, 0.08);
+  color: rgba(244, 239, 229, 0.92);
+  font-size: 12.5px;
+}
+
+.model-select select option {
+  background: #1b2a20;
+  color: #f3ede2;
+}
+
 .side-hint {
   margin: 9px 0 0;
   color: rgba(244, 239, 229, 0.62);
