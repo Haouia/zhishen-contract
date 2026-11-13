@@ -364,35 +364,6 @@ em {
   height: 18px;
 }
 
-/* 全局演示水印：静态原型不接后端，避免把界面数据误当真实运行结果 */
-.demo-watermark {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 190;
-  padding: 7px 12px;
-  border: 1px solid var(--line-strong);
-  background: rgba(251, 247, 238, 0.92);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-  box-shadow: 0 2px 10px rgba(32, 42, 35, 0.08);
-}
-
-@media (max-width: 720px) {
-  .demo-watermark {
-    left: 50%;
-    right: auto;
-    bottom: 8px;
-    transform: translateX(-50%);
-    max-width: 92vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
 
 /* --------------------------------------------------------------------------
    Buttons, links, badges

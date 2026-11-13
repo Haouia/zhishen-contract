@@ -190,14 +190,7 @@
 
   async function updateSystemStatus() {
     backendOk = await probeBackend();
-    const watermark = $("#demoWatermark");
     const modeChip = $("#modeChip");
-    if (watermark) {
-      watermark.textContent = backendOk
-        ? "已接入后端服务 · 界面数据来自真实运行"
-        : "后端未连接 · 请先启动服务（docker compose 或 scripts/dev-up.sh）";
-      watermark.classList.toggle("is-offline", !backendOk);
-    }
     if (modeChip) {
       modeChip.textContent = modeChipLabel(backendOk);
     }
