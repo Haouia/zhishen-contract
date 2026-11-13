@@ -167,7 +167,7 @@ public class ModelGatewayService {
         if (answer.isEmpty() && versionIds.size() == 1) {
             answer = contractRepository.findVersionById(versionIds.get(0))
                     .flatMap(v -> sampleBindingService.answerForContentSha(question.questionText(),
-                            run.knowledgeBaseVersionId(), v.textSha256()));
+                            v.textSha256()));
         }
         return answer.orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
                 "非绑定问答样本，OFFLINE 问答被拒"));

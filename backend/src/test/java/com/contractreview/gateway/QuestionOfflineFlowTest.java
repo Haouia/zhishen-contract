@@ -173,6 +173,25 @@ class QuestionOfflineFlowTest {
                         .isEqualTo(ErrorCode.SAMPLE_NOT_BOUND));
     }
 
+    @Test
+    void 内容摘要绑定不受知识库版本影响() {
+        // 夹具答案仅由合同内容派生：用户激活新知识库后，导入 dev-01 问答仍可命中
+        String otherKb = "dddddddd-0000-4000-8000-000000000001";
+        // 仅需外键行存在，状态用 DRAFT（uk_kbv_single_active 保证至多一个 ACTIVE）
+        db.sql("""
+                INSERT INTO knowledge_base_version
+                    (id, version_label, status, embedding_model, embedding_model_version,
+                     chunk_config, retrieval_config)
+                VALUES (:id, 'kb-alt', 'DRAFT', 'BAAI/bge-small-zh-v1.5', 'bge-small-zh-v1.5', '{}', '{}')
+                """).param("id", otherKb).update();
+        String versionId = UUID.randomUUID().toString();
+        seedVersion(UUID.randomUUID().toString(), versionId, DEV01_CONTENT_SHA);
+        String runId = seedQuestionRunFor(Q_ANSWERED, versionId, otherKb);
+
+        Map<String, Object> r1 = modelGatewayService.call(runId, 1, questionMessages(Q_ANSWERED), questionTools());
+        assertThat(toolName(r1)).isEqualTo("search_contract_history");
+    }
+
     /** 播种指定内容摘要的合同版本（复用 dev-01 正文块）。 */
     private void seedVersion(String contractId, String versionId, String contentSha) {
         db.sql("""
@@ -218,10 +237,14 @@ class QuestionOfflineFlowTest {
     }
 
     private String seedQuestionRun(String questionText) {
-        return seedQuestionRunFor(questionText, VERSION_ID);
+        return seedQuestionRunFor(questionText, VERSION_ID, BOOTSTRAP_KB);
     }
 
     private String seedQuestionRunFor(String questionText, String versionId) {
+        return seedQuestionRunFor(questionText, versionId, BOOTSTRAP_KB);
+    }
+
+    private String seedQuestionRunFor(String questionText, String versionId, String kbVersionId) {
         String runId = UUID.randomUUID().toString();
         db.sql("""
                 INSERT INTO agent_run
@@ -229,7 +252,7 @@ class QuestionOfflineFlowTest {
                      model_identifier, query_date, request_sha256)
                 VALUES (:id, 'QUESTION', 'RUNNING', 'OFFLINE', :kb, :model, 'offline-dummy', :date, :sha)
                 """)
-                .param("id", runId).param("kb", BOOTSTRAP_KB).param("model", OFFLINE_DUMMY)
+                .param("id", runId).param("kb", kbVersionId).param("model", OFFLINE_DUMMY)
                 .param("date", LocalDate.now()).param("sha", "a".repeat(64)).update();
         db.sql("INSERT INTO question_task (run_id, question_text, scope_mode) VALUES (:id, :q, 'HISTORY_CONTRACTS')")
                 .param("id", runId).param("q", questionText).update();

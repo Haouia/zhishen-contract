@@ -74,9 +74,11 @@ public class SampleBindingService {
     }
 
     /**
-     * 按「问题摘要 + KB 版本 + 合同内容摘要」绑定（M1-1 补充）：同一内容重新导入会得到
+     * 按「问题摘要 + 合同内容摘要」绑定（M1-1 补充）：同一内容重新导入会得到
      * 新的随机版本 ID，固定版本 UUID 绑定无法命中；内容摘要绑定让用户经 UI 导入
      * dev-01 样本后问答夹具仍然可用。不同内容的合同不会命中，保持非绑定拒绝。
+     * 夹具答案仅由合同内容派生（不引用知识库），故不纳入 KB 版本维度——用户激活
+     * 新知识库后问答仍可命中。固定版本 ID 路径仍保留 KB 维度（e2e 夹具）。
      */
     private Map<String, JsonNode> loadQuestionAnswersByContentSha() throws IOException {
         JsonNode root = mapper.readTree(new ClassPathResource("offline-questions.json").getInputStream());
@@ -86,8 +88,7 @@ public class SampleBindingService {
             if (contentSha == null || contentSha.isBlank()) {
                 continue;
             }
-            map.put(questionKey(q.path("questionText").asText(),
-                    q.path("knowledgeBaseVersionId").asText(), contentSha), q.path("answer"));
+            map.put(questionKey(q.path("questionText").asText(), contentSha), q.path("answer"));
         }
         return Map.copyOf(map);
     }
@@ -109,11 +110,10 @@ public class SampleBindingService {
                 questionKey(questionText, knowledgeBaseVersionId, contractVersionIds)));
     }
 
-    /** 内容摘要绑定的问答查找（同一内容重新导入后版本 ID 变化，仍可命中夹具）。 */
-    public Optional<JsonNode> answerForContentSha(String questionText, String kbVersionId,
-            String contentSha256) {
+    /** 内容摘要绑定的问答查找（同一内容重新导入后版本 ID 变化，仍可命中夹具；与 KB 版本无关）。 */
+    public Optional<JsonNode> answerForContentSha(String questionText, String contentSha256) {
         return Optional.ofNullable(answersByContentSha.get(
-                questionKey(questionText, kbVersionId, contentSha256)));
+                questionKey(questionText, contentSha256)));
     }
 
     /** 问答绑定键：问题摘要 + KB 版本 + 合同版本范围（版本 ID 排序后规范化指纹）。 */
@@ -126,11 +126,10 @@ public class SampleBindingService {
         return fingerprint.fingerprint(canonical);
     }
 
-    /** 问答绑定键（内容摘要变体）：问题摘要 + KB 版本 + 合同内容摘要。 */
-    private String questionKey(String questionText, String kbVersionId, String contentSha256) {
+    /** 问答绑定键（内容摘要变体）：问题摘要 + 合同内容摘要。 */
+    private String questionKey(String questionText, String contentSha256) {
         Map<String, Object> canonical = new LinkedHashMap<>();
         canonical.put("questionText", questionText);
-        canonical.put("knowledgeBaseVersionId", kbVersionId);
         canonical.put("contentSha256", contentSha256);
         return fingerprint.fingerprint(canonical);
     }
