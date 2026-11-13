@@ -192,19 +192,6 @@
     if (modeChip) {
       modeChip.textContent = ok ? "offline-dummy · 默认" : "后端未连接";
     }
-    const systemBar = $("#systemBar");
-    if (systemBar) {
-      const dotClass = ok ? "ok" : "muted";
-      const suffix = ok ? "已接入" : "未连接";
-      systemBar.innerHTML = `
-        <span><i class="status-dot ${dotClass}"></i>MySQL ${suffix}</span>
-        <span><i class="status-dot ${dotClass}"></i>Redis ${suffix}</span>
-        <span><i class="status-dot ${dotClass}"></i>Chroma ${suffix}</span>
-        <span class="system-sep"></span>
-        <span>知识库 kb-bootstrap-empty-v1</span>
-        <span>规则 service-provider-v1</span>
-        <span>模型 offline-dummy · 离线替身</span>`;
-    }
   }
 
   updateSystemStatus();
