@@ -32,6 +32,36 @@
         "business_status": "NEEDS_INFO",
         "needed_info": "请提供合同签订日期，以确定适用的增值税税率。"
       }
+    },
+    {
+      "sampleId": "dev-q-answered-revised",
+      "questionText": "付款期限是什么？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contentSha256": "1cbef5e4f2ca93f42a6dd16fef9368d379e39e69a44bcac5b0f59431a976f215",
+      "answer": {
+        "business_status": "ANSWERED",
+        "answer_text": "根据合同，乙方完成交付并通过验收后，甲方在 30 日内支付全部款项；逾期付款的，甲方按约定利率支付逾期利息。"
+      }
+    },
+    {
+      "sampleId": "dev-q-insufficient-revised",
+      "questionText": "合同约定了哪些知识产权许可方式？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contentSha256": "1cbef5e4f2ca93f42a6dd16fef9368d379e39e69a44bcac5b0f59431a976f215",
+      "answer": {
+        "business_status": "INSUFFICIENT",
+        "insufficient_reason": "未检索到关于知识产权许可方式的充分证据。"
+      }
+    },
+    {
+      "sampleId": "dev-q-needs-info-revised",
+      "questionText": "合同签订时适用的增值税税率是多少？",
+      "knowledgeBaseVersionId": "cccccccc-0000-4000-8000-000000000001",
+      "contentSha256": "1cbef5e4f2ca93f42a6dd16fef9368d379e39e69a44bcac5b0f59431a976f215",
+      "answer": {
+        "business_status": "NEEDS_INFO",
+        "needed_info": "请提供合同签订日期，以确定适用的增值税税率。"
+      }
     }
   ]
 }

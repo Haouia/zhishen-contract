@@ -59,6 +59,9 @@ class QuestionOfflineFlowTest {
     private static final String Q_NEEDS_INFO = "合同签订时适用的增值税税率是多少？";
     private static final String DEV01_CONTENT_SHA =
             "8e425ad8a6fcb1170b7342fe001e88fd2b3724090b942b8a241faf07eaf288ad";
+    /** 接受 rev-payment-1 后生成的新版本文本摘要（决定脚本确定性输出）。 */
+    private static final String DEV01_REVISED_SHA =
+            "1cbef5e4f2ca93f42a6dd16fef9368d379e39e69a44bcac5b0f59431a976f215";
 
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.26")
@@ -147,12 +150,14 @@ class QuestionOfflineFlowTest {
     @Test
     void 内容摘要绑定命中重导入样本问答() {
         // 模拟 UI 重新导入 dev-01：版本 ID 随机，但内容摘要与绑定夹具一致
-        String versionId = UUID.randomUUID().toString();
-        seedVersion(UUID.randomUUID().toString(), versionId, DEV01_CONTENT_SHA);
-        String runId = seedQuestionRunFor(Q_ANSWERED, versionId);
+        for (String sha : List.of(DEV01_CONTENT_SHA, DEV01_REVISED_SHA)) {
+            String versionId = UUID.randomUUID().toString();
+            seedVersion(UUID.randomUUID().toString(), versionId, sha);
+            String runId = seedQuestionRunFor(Q_ANSWERED, versionId);
 
-        Map<String, Object> r1 = modelGatewayService.call(runId, 1, questionMessages(Q_ANSWERED), questionTools());
-        assertThat(toolName(r1)).isEqualTo("search_contract_history");
+            Map<String, Object> r1 = modelGatewayService.call(runId, 1, questionMessages(Q_ANSWERED), questionTools());
+            assertThat(toolName(r1)).isEqualTo("search_contract_history");
+        }
     }
 
     @Test
