@@ -3989,6 +3989,288 @@ em {
   text-align: center;
 }
 
+/* 知识页动态列表行（快照） */
+.knowledge-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 12px;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.knowledge-row:hover {
+  background: #f3ede2;
+}
+
+.knowledge-row.is-selected {
+  background: var(--forest);
+  color: var(--paper);
+  border-left-color: var(--accent-light);
+}
+
+.knowledge-row-main {
+  min-width: 0;
+}
+
+.knowledge-row-main strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+}
+
+.knowledge-row-main small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.knowledge-row.is-selected .knowledge-row-main small {
+  color: rgba(244, 239, 229, 0.64);
+}
+
+.knowledge-row .badge {
+  font-size: 12.5px;
+  min-height: 18px;
+  padding: 3px 5px;
+}
+
+.knowledge-row.is-selected .badge {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+/* 知识页操作表单 */
+.kb-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kb-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.kb-form-grid .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-form-grid .field > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.kb-form-grid input,
+.kb-form-grid select,
+.kb-form-grid textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #faf6ed;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.kb-form-grid textarea {
+  resize: vertical;
+}
+
+.kb-form-grid .kb-form-wide {
+  grid-column: 1 / -1;
+}
+
+.kb-form-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.kb-form-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 快照详情：chunk 与动作 */
+.kb-chunk {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-light);
+  background: #faf6ed;
+}
+
+.kb-chunk + .kb-chunk {
+  margin-top: 8px;
+}
+
+.kb-chunk .mono {
+  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+}
+
+.kb-chunk p {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.kb-snap-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.kb-action-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 版本列表与索引切换 */
+.kb-version-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.kb-version-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kb-version-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-version-main strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.kb-version-main small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.kb-version-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 检索验证 */
+.kb-retrieve {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.kb-retrieve-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.kb-retrieve-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #faf6ed;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.kb-retrieve-result {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  background: #faf6ed;
+}
+
+.kb-retrieve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.kb-retrieve-head span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.kb-hit {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.kb-hit + .kb-hit {
+  border-top: 1px solid var(--line);
+}
+
+.kb-hit .citation-index {
+  flex: none;
+  margin-top: 1px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.kb-hit .mono {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.kb-hit blockquote {
+  margin: 5px 0 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
 .knowledge-detail {
   padding: 28px;
   min-height: 500px;

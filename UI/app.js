@@ -1495,59 +1495,429 @@
   });
 
   /* ------------------------------------------------------------------------
-     P05 / knowledge snapshots
+     P05 / knowledge snapshots（真实接通：来源、快照、核验、版本、构建、激活、检索）
      ------------------------------------------------------------------------ */
 
-  /* 知识库当前状态：后端无列表端点，仅有按 id 单查的 sources/snapshots/versions。
-   * 引导版本 kb-bootstrap-empty-v1 为空索引，无已发布资料，页面如实展示空状态。 */
   const knowledgeList = $("#knowledgeList");
   const knowledgeDetail = $("#knowledgeDetail");
   const knowledgeTabs = $$(".knowledge-tab");
   const knowledgeCount = $("#knowledgeCount");
-
-  function renderKnowledgeEmpty() {
-    if (knowledgeList) {
-      knowledgeList.innerHTML = `
-        <div class="knowledge-empty">
-          <svg class="icon"><use href="#i-lock"></use></svg>
-          <p><strong>当前知识库为空引导版本</strong></p>
-          <p>kb-bootstrap-empty-v1 · 无已发布资料。审查与问答在合同正文范围内进行，不引用外部法规。</p>
-        </div>`;
-    }
-    if (knowledgeDetail) {
-      knowledgeDetail.innerHTML = `
-        <div class="kd-empty">
-          <p class="panel-kicker">SNAPSHOT / NONE</p>
-          <h2>没有可核验的资料快照。</h2>
-          <p>后端按快照 / 版本 id 单查（无列表端点），未登记过真实来源时这里为空。</p>
-          <div class="kd-statuses">
-            <div class="status-block"><span>活动知识库 / ACTIVE KB</span><strong>kb-bootstrap-empty-v1</strong><small>空索引；不冒充已发布法规。</small></div>
-            <div class="status-block"><span>法律效力 / LEGAL EFFECT</span><strong>UNKNOWN</strong><small>未知效力不会被自动填成“有效”。</small></div>
-          </div>
-        </div>`;
-    }
-    if (knowledgeCount) knowledgeCount.textContent = "0 ITEMS";
-    knowledgeTabs.forEach((tab) => {
-      const countNode = tab.querySelector("span");
-      if (countNode) countNode.textContent = "0";
-    });
-  }
-
-  knowledgeTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      knowledgeTabs.forEach((item) => {
-        const active = item === tab;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-selected", String(active));
-      });
-    });
-  });
-
+  const kbForms = $("#kbForms");
+  const kbFormTitle = $("#kbFormTitle");
+  const kbFormClose = $("#kbFormClose");
+  const registerSourceForm = $("#registerSourceForm");
+  const importSnapshotForm = $("#importSnapshotForm");
+  const createVersionForm = $("#createVersionForm");
   const registerSourceButton = $("#registerSourceButton");
   const checkSourcesButton = $("#checkSourcesButton");
 
-  registerSourceButton?.addEventListener("click", () => {
-    showToast("登记来源需提供 sourceCode、标题、来源类型、发布机关与辖区；当前界面未提供表单。");
+  const PUBLISH_STATUS_META = {
+    PENDING_VERIFICATION: { badge: "outline", label: "待核验" },
+    PENDING_REVIEW: { badge: "outline", label: "待审核" },
+    PUBLISHED: { badge: "answered", label: "已发布" },
+    REJECTED: { badge: "failed", label: "已拒绝" },
+  };
+  const KB_STATUS_META = {
+    DRAFT: { badge: "outline", label: "草稿" },
+    BUILDING: { badge: "outline", label: "构建中" },
+    VALIDATED: { badge: "answered", label: "已验证" },
+    ACTIVE: { badge: "answered", label: "ACTIVE" },
+    RETIRED: { badge: "outline", label: "已退役" },
+    FAILED: { badge: "failed", label: "失败" },
+  };
+
+  const kbState = { sources: [], snapshots: [], versions: [], filter: "ALL" };
+  let kbSelectedSnapshot = null;
+
+  async function loadKnowledge() {
+    try {
+      const [sources, snapshots, versions] = await Promise.all([
+        ContractAPI.listSources(),
+        ContractAPI.listSnapshots(),
+        ContractAPI.listVersions(),
+      ]);
+      kbState.sources = Array.isArray(sources) ? sources : [];
+      kbState.snapshots = Array.isArray(snapshots) ? snapshots : [];
+      kbState.versions = Array.isArray(versions) ? versions : [];
+    } catch (error) {
+      showToast(`知识库加载失败：${error.message}`);
+      kbState.sources = [];
+      kbState.snapshots = [];
+      kbState.versions = [];
+    }
+    renderKbHero();
+    renderKnowledgeTabs();
+    renderKnowledgeList();
+    renderVersionList();
+    renderSourceSelect();
+  }
+
+  function renderKbHero() {
+    const active = kbState.versions.find((v) => v.status === "ACTIVE") || null;
+    if ($("#activeKbBadge")) {
+      $("#activeKbBadge").textContent = active ? `${active.versionLabel} · ACTIVE` : "无活动版本";
+    }
+    setText("activeKbLabel", active ? active.versionLabel : "—");
+    if (active) {
+      const degraded = active.indexDegraded ? "字符计数降级索引" : "真实向量索引";
+      setText("activeKbDesc", (active.snapshotCount || 0) > 0
+        ? `活动版本含 ${active.snapshotCount} 份快照、${active.chunkCount || 0} 个分块；${degraded}。`
+        : "空引导版本：ACTIVE 只表示可被新任务选中，不代表真实资料索引已完成。");
+      const tags = $("#activeKbTags");
+      if (tags) {
+        tags.innerHTML = [
+          active.embeddingModel || "BAAI/bge-small-zh-v1.5",
+          active.chromaCollection || "未构建",
+          degraded,
+        ].map((t) => `<span>${escapeHtml(t)}</span>`).join("");
+      }
+      setText("activeKbStatusBadge", active.status);
+      setText("activeSnapshotCount", String(active.snapshotCount || 0));
+      setText("activeChunkCount", String(active.chunkCount || 0));
+      setText("activeEmbedModel", active.embeddingModel || "—");
+    } else {
+      setText("activeKbDesc", "库内没有 ACTIVE 知识库版本。");
+      const tags = $("#activeKbTags");
+      if (tags) tags.innerHTML = "";
+      setText("activeKbStatusBadge", "NONE");
+      setText("activeSnapshotCount", "0");
+      setText("activeChunkCount", "0");
+      setText("activeEmbedModel", "—");
+    }
+    setText("kbVersionCount", String(kbState.versions.length));
+    const notice = $("#kbNotice");
+    if (notice) {
+      const isEmpty = !active || (active.snapshotCount || 0) === 0;
+      notice.hidden = !isEmpty;
+      const p = notice.querySelector("p");
+      if (p) {
+        p.innerHTML = isEmpty
+          ? "<strong>当前知识库为空：</strong>登记来源并导入资料快照，核验后构建、激活索引，审查与问答即可引用。"
+          : `<strong>知识库已激活：</strong>${escapeHtml(active.versionLabel)} 含 ${active.snapshotCount} 份已发布快照，审查与问答可在合同正文之外引用知识库。`;
+      }
+    }
+  }
+
+  function renderKnowledgeTabs() {
+    const counts = {
+      ALL: kbState.snapshots.length, PENDING_VERIFICATION: 0,
+      PENDING_REVIEW: 0, PUBLISHED: 0, REJECTED: 0,
+    };
+    kbState.snapshots.forEach((s) => {
+      if (counts[s.publishStatus] != null) counts[s.publishStatus] += 1;
+    });
+    knowledgeTabs.forEach((tab) => {
+      const key = tab.dataset.kstatus;
+      const countNode = tab.querySelector("span");
+      if (countNode) countNode.textContent = String(counts[key] || 0);
+      const active = key === kbState.filter;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  function renderKnowledgeList() {
+    if (!knowledgeList) return;
+    const list = kbState.snapshots.filter(
+      (s) => kbState.filter === "ALL" || s.publishStatus === kbState.filter);
+    if (knowledgeCount) knowledgeCount.textContent = `${kbState.snapshots.length} ITEMS`;
+    if (kbSelectedSnapshot && !kbState.snapshots.some((s) => s.id === kbSelectedSnapshot)) {
+      kbSelectedSnapshot = null;
+      renderSnapshotDetail(null);
+    }
+    if (!list.length) {
+      knowledgeList.innerHTML = kbState.snapshots.length
+        ? `<p class="knowledge-empty">当前筛选「${escapeHtml(kbState.filter)}」下没有快照。</p>`
+        : '<p class="knowledge-empty">暂无快照。登记来源后点「导入快照」粘贴资料正文。</p>';
+      return;
+    }
+    knowledgeList.innerHTML = list.map((s) => {
+      const meta = PUBLISH_STATUS_META[s.publishStatus] || { badge: "outline", label: s.publishStatus };
+      const date = s.fetchedAt ? s.fetchedAt.slice(0, 16).replace("T", " ") : "—";
+      return `
+        <button class="knowledge-row${kbSelectedSnapshot === s.id ? " is-selected" : ""}" data-snapshot-id="${escapeHtml(s.id)}" type="button">
+          <span class="knowledge-row-main"><strong>${escapeHtml(s.title || "（无标题）")}</strong><small>${escapeHtml(s.sourceCode || "—")} · ${escapeHtml(s.versionLabel || "")} · ${escapeHtml(date)}</small></span>
+          <span class="badge ${meta.badge}">${meta.label}</span>
+        </button>`;
+    }).join("");
+    $$(".knowledge-row", knowledgeList).forEach((row) => {
+      row.addEventListener("click", () => {
+        kbSelectedSnapshot = row.dataset.snapshotId;
+        renderKnowledgeList();
+        renderSnapshotDetail(kbState.snapshots.find((s) => s.id === kbSelectedSnapshot) || null);
+      });
+    });
+  }
+
+  async function renderSnapshotDetail(snapshot) {
+    if (!knowledgeDetail) return;
+    if (!snapshot) {
+      knowledgeDetail.innerHTML = `
+        <div class="kd-empty">
+          <p class="panel-kicker">SNAPSHOT / NONE</p>
+          <h2>选择一条快照查看详情。</h2>
+          <p>详情按快照 id 实时从后端读取（含 chunk 草案与核验动作）。</p>
+        </div>`;
+      return;
+    }
+    knowledgeDetail.innerHTML = '<p class="knowledge-empty">正在加载快照详情…</p>';
+    try {
+      const detail = await ContractAPI.getSnapshot(snapshot.id);
+      const meta = PUBLISH_STATUS_META[detail.publishStatus] || { badge: "outline", label: detail.publishStatus };
+      const chunks = Array.isArray(detail.chunks) ? detail.chunks : [];
+      const chunksHtml = chunks.length
+        ? chunks.map((c) => `
+            <div class="kb-chunk"><span class="mono">${escapeHtml(c.chunkId || "")} · ${escapeHtml(c.chunkType || "")}</span><p>${escapeHtml(c.text || "")}</p></div>`).join("")
+        : '<p class="knowledge-empty">暂无切分块。</p>';
+      const actions = [];
+      if (detail.publishStatus === "PENDING_VERIFICATION") {
+        actions.push('<button class="btn btn-dark" data-snap-action="submit" type="button">提交核验</button>');
+        actions.push('<button class="btn btn-outline" data-snap-action="reject" type="button">拒绝</button>');
+      } else if (detail.publishStatus === "PENDING_REVIEW") {
+        actions.push('<button class="btn btn-outline" data-snap-action="reject" type="button">拒绝</button>');
+        actions.push('<p class="kb-action-hint">待审核快照会在「创建版本」时自动核验通过并纳入。</p>');
+      } else if (detail.publishStatus === "PUBLISHED") {
+        actions.push(`<p class="kb-action-hint">已发布至知识库版本：${escapeHtml(detail.publishedKbVersionId || "—")}</p>`);
+      } else if (detail.publishStatus === "REJECTED") {
+        actions.push(`<p class="kb-action-hint">拒绝原因：${escapeHtml(detail.rejectionReason || "—")}</p>`);
+      }
+      knowledgeDetail.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <p class="panel-kicker">SNAPSHOT / ${escapeHtml(detail.versionLabel || "")}</p>
+            <h2>${escapeHtml(detail.title || "（无标题）")} <span class="badge ${meta.badge}">${meta.label}</span></h2>
+          </div>
+          <span class="detail-rule">${escapeHtml(detail.sourceCode || "—")}</span>
+        </div>
+        <div class="kd-statuses">
+          <div class="status-block"><span>发布状态 / PUBLISH</span><strong>${escapeHtml(detail.publishStatus || "—")}</strong><small>发布与法律效力分开记录</small></div>
+          <div class="status-block"><span>法律效力 / LEGAL EFFECT</span><strong>${escapeHtml(detail.legalEffectStatus || "UNKNOWN")}</strong><small>未知效力不会被自动填成“有效”</small></div>
+          <div class="status-block"><span>获取方式 / OBTAINED VIA</span><strong>${escapeHtml(detail.obtainedVia || "—")}</strong><small>修订号 ${detail.revisionNo ?? "—"}</small></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title"><span>CHUNKS / 切分草案</span><span>${chunks.length}</span></div>
+          ${chunksHtml}
+        </div>
+        <div class="kb-snap-actions">${actions.join("")}</div>`;
+      bindSnapshotActions(snapshot.id);
+    } catch (error) {
+      knowledgeDetail.innerHTML = `<p class="knowledge-empty">快照详情加载失败：${escapeHtml(error.message)}</p>`;
+    }
+  }
+
+  function bindSnapshotActions(snapshotId) {
+    if (!knowledgeDetail) return;
+    const submitBtn = knowledgeDetail.querySelector('[data-snap-action="submit"]');
+    const rejectBtn = knowledgeDetail.querySelector('[data-snap-action="reject"]');
+    submitBtn?.addEventListener("click", async () => {
+      submitBtn.disabled = true;
+      try {
+        await ContractAPI.submitSnapshot(snapshotId, { operator: "ui-user" });
+        showToast("已提交核验，进入待审核。");
+        await loadKnowledge();
+        renderSnapshotDetail(kbState.snapshots.find((s) => s.id === snapshotId) || null);
+      } catch (error) {
+        showToast(`提交失败：${error.message}`);
+        submitBtn.disabled = false;
+      }
+    });
+    rejectBtn?.addEventListener("click", async () => {
+      const reason = window.prompt("拒绝原因（必填）：");
+      if (!reason || !reason.trim()) { showToast("拒绝必须填写原因。"); return; }
+      rejectBtn.disabled = true;
+      try {
+        await ContractAPI.rejectSnapshot(snapshotId, { operator: "ui-user", reason: reason.trim() });
+        showToast("已拒绝该快照。");
+        await loadKnowledge();
+        renderSnapshotDetail(kbState.snapshots.find((s) => s.id === snapshotId) || null);
+      } catch (error) {
+        showToast(`拒绝失败：${error.message}`);
+        rejectBtn.disabled = false;
+      }
+    });
+  }
+
+  function renderVersionList() {
+    const el = $("#kbVersionList");
+    if (!el) return;
+    if (!kbState.versions.length) {
+      el.innerHTML = '<p class="knowledge-empty">库内没有知识库版本。</p>';
+      return;
+    }
+    el.innerHTML = kbState.versions.map((v) => {
+      const meta = KB_STATUS_META[v.status] || { badge: "outline", label: v.status };
+      const actions = [];
+      if (v.status === "DRAFT") {
+        actions.push(`<button class="btn btn-small btn-dark" data-kb-action="build" data-kb-id="${escapeHtml(v.id)}" type="button">构建索引</button>`);
+      }
+      if (v.status === "VALIDATED") {
+        actions.push(`<button class="btn btn-small btn-dark" data-kb-action="activate" data-kb-id="${escapeHtml(v.id)}" type="button">激活切换</button>`);
+      }
+      const degraded = v.indexDegraded ? " · 降级索引" : "";
+      return `
+        <div class="kb-version-row">
+          <div class="kb-version-main">
+            <strong>${escapeHtml(v.versionLabel || v.id)}</strong>
+            <small>${v.snapshotCount ?? 0} 快照 · ${v.chunkCount ?? 0} 分块${degraded}</small>
+          </div>
+          <span class="badge ${meta.badge}">${meta.label}</span>
+          <span class="kb-version-actions">${actions.join("")}</span>
+        </div>`;
+    }).join("");
+    $$("[data-kb-action]", el).forEach((btn) => {
+      btn.addEventListener("click", () => onKbAction(btn.dataset.kbAction, btn.dataset.kbId, btn));
+    });
+  }
+
+  async function onKbAction(action, versionId, btn) {
+    btn.disabled = true;
+    try {
+      if (action === "build") {
+        showToast("正在构建索引…");
+        await ContractAPI.buildVersion(versionId);
+        showToast("索引构建完成（VALIDATED），可激活切换。");
+      } else if (action === "activate") {
+        await ContractAPI.activateVersion(versionId, { operator: "ui-user" });
+        showToast("已激活新版本，旧版本退役。");
+      }
+      await loadKnowledge();
+    } catch (error) {
+      showToast(`操作失败：${error.message}`);
+      btn.disabled = false;
+    }
+  }
+
+  function openKbForm(formId, title) {
+    if (!kbForms) return;
+    kbForms.hidden = false;
+    if (kbFormTitle) kbFormTitle.textContent = title;
+    [registerSourceForm, importSnapshotForm, createVersionForm].forEach((form) => {
+      if (form) form.hidden = form.id !== formId;
+    });
+    kbForms.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  kbFormClose?.addEventListener("click", () => { if (kbForms) kbForms.hidden = true; });
+
+  registerSourceButton?.addEventListener("click", () => openKbForm("registerSourceForm", "登记来源"));
+  $("#importSnapshotButton")?.addEventListener("click", () => openKbForm("importSnapshotForm", "导入资料快照"));
+  $("#createVersionButton")?.addEventListener("click", () => openKbForm("createVersionForm", "创建 DRAFT 版本"));
+
+  $("#srcSubmit")?.addEventListener("click", async () => {
+    const sourceCode = $("#srcCode").value.trim();
+    const title = $("#srcTitle").value.trim();
+    if (!sourceCode || !title) { showToast("来源编码与标题必填。"); return; }
+    try {
+      await ContractAPI.registerSource({
+        sourceCode, title,
+        sourceType: $("#srcType").value,
+        issuingAuthority: $("#srcAuthority").value.trim() || null,
+        jurisdiction: $("#srcJurisdiction").value.trim() || "中国大陆",
+        sourceOrigin: $("#srcOrigin").value,
+      });
+      showToast(`来源已登记：${sourceCode}`);
+      ["srcCode", "srcTitle", "srcAuthority"].forEach((id) => {
+        const node = $(`#${id}`);
+        if (node) node.value = "";
+      });
+      await loadKnowledge();
+    } catch (error) {
+      showToast(`登记失败：${error.message}`);
+    }
+  });
+
+  function renderSourceSelect() {
+    const sel = $("#snapSource");
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = kbState.sources.length
+      ? kbState.sources.map((s) =>
+          `<option value="${escapeHtml(s.sourceCode)}">${escapeHtml(s.sourceCode)} · ${escapeHtml(s.title)}</option>`).join("")
+      : '<option value="">（请先登记来源）</option>';
+    if (prev && kbState.sources.some((s) => s.sourceCode === prev)) sel.value = prev;
+  }
+
+  $("#snapSubmit")?.addEventListener("click", async () => {
+    const sourceCode = $("#snapSource").value;
+    const content = $("#snapContent").value.trim();
+    if (!sourceCode) { showToast("请先登记来源。"); return; }
+    if (!content) { showToast("请粘贴资料正文。"); return; }
+    const source = kbState.sources.find((s) => s.sourceCode === sourceCode);
+    try {
+      const resp = await ContractAPI.importSnapshot({
+        sourceCode,
+        title: $("#snapTitle").value.trim() || null,
+        content,
+        sourceType: source ? source.sourceType : "OTHER",
+        obtainedVia: "MANUAL_IMPORT",
+        legalEffectStatus: "UNKNOWN",
+      });
+      showToast(`快照已导入（${resp.versionLabel || ""}，待核验）。`);
+      $("#snapContent").value = "";
+      $("#snapTitle").value = "";
+      await loadKnowledge();
+    } catch (error) {
+      showToast(`导入失败：${error.message}`);
+    }
+  });
+
+  $("#versionSubmit")?.addEventListener("click", async () => {
+    const versionLabel = $("#kbVersionLabel").value.trim();
+    if (!versionLabel) { showToast("版本标签必填。"); return; }
+    const pendingIds = kbState.snapshots
+      .filter((s) => s.publishStatus === "PENDING_REVIEW")
+      .map((s) => s.id);
+    if (!pendingIds.length) { showToast("没有「待审核」快照；请先导入快照并提交核验。"); return; }
+    try {
+      const resp = await ContractAPI.createVersion({
+        versionLabel, snapshotIds: pendingIds, operator: "ui-user",
+      });
+      showToast(`版本已创建（${resp.versionLabel}，DRAFT），可在下方构建索引。`);
+      $("#kbVersionLabel").value = "";
+      if (kbForms) kbForms.hidden = true;
+      await loadKnowledge();
+    } catch (error) {
+      showToast(`创建失败：${error.message}`);
+    }
+  });
+
+  $("#kbRetrieveButton")?.addEventListener("click", async () => {
+    const query = $("#kbQuery").value.trim();
+    if (!query) { showToast("请输入检索词。"); return; }
+    const active = kbState.versions.find((v) => v.status === "ACTIVE") || null;
+    const resultBox = $("#kbRetrieveResult");
+    try {
+      const resp = await ContractAPI.retrieveKb({ query, kbVersionId: active ? active.id : undefined, topK: 5 });
+      const hits = Array.isArray(resp.hits) ? resp.hits : [];
+      if (resultBox) {
+        resultBox.hidden = false;
+        resultBox.innerHTML = `
+          <div class="kb-retrieve-head"><strong>命中 ${hits.length} 条</strong><span>${resp.degraded ? "降级索引（字符计数嵌入）" : "向量检索"}</span></div>
+          ${hits.length
+            ? hits.map((h, i) => `
+                <div class="kb-hit">
+                  <span class="citation-index">[${i + 1}]</span>
+                  <div>
+                    <span class="mono">${escapeHtml(h.docId || "")} · score ${escapeHtml(String(h.score ?? "—"))}</span>
+                    <blockquote>“${escapeHtml(h.text || "")}”</blockquote>
+                  </div>
+                </div>`).join("")
+            : '<p class="knowledge-empty">无命中。</p>'}`;
+      }
+    } catch (error) {
+      if (resultBox) {
+        resultBox.hidden = false;
+        resultBox.innerHTML = `<p class="knowledge-empty">检索失败：${escapeHtml(error.message)}</p>`;
+      }
+    }
+  });
+
+  knowledgeTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      kbState.filter = tab.dataset.kstatus || "ALL";
+      renderKnowledgeTabs();
+      renderKnowledgeList();
+    });
   });
 
   checkSourcesButton?.addEventListener("click", async () => {
@@ -1564,7 +1934,8 @@
     }
   });
 
-  renderKnowledgeEmpty();
+  onRouteEnter("knowledge", loadKnowledge);
+  loadKnowledge();
 
   /* ------------------------------------------------------------------------
      P06 / audit

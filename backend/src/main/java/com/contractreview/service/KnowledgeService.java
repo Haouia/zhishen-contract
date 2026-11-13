@@ -19,6 +19,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -415,6 +416,72 @@ public class KnowledgeService {
         result.put("jurisdiction", source.jurisdiction());
         result.put("sourceOrigin", source.sourceOrigin());
         return result;
+    }
+
+    // ── 列表（UI 展示）─────────────────────────────────────────
+
+    /** 来源列表（倒序，上限 limit）。 */
+    public List<Map<String, Object>> listSources(int limit) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (KnowledgeSource s : knowledgeRepository.findSources(limit)) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", s.id());
+            m.put("sourceCode", s.sourceCode());
+            m.put("title", s.title());
+            m.put("sourceType", s.sourceType());
+            m.put("issuingAuthority", s.issuingAuthority());
+            m.put("jurisdiction", s.jurisdiction());
+            m.put("sourceOrigin", s.sourceOrigin());
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** 快照列表（倒序，不含正文；附带来源编码便于前端展示）。 */
+    public List<Map<String, Object>> listSnapshots(int limit) {
+        List<KnowledgeSource> sources = knowledgeRepository.findSources(limit);
+        Map<String, String> codeBySourceId = new HashMap<>();
+        for (KnowledgeSource s : sources) {
+            codeBySourceId.put(s.id(), s.sourceCode());
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (KnowledgeSnapshot s : knowledgeRepository.findSnapshots(limit)) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", s.id());
+            m.put("sourceId", s.sourceId());
+            m.put("sourceCode", codeBySourceId.get(s.sourceId()));
+            m.put("revisionNo", s.revisionNo());
+            m.put("versionLabel", s.versionLabel());
+            m.put("title", s.title());
+            m.put("publishStatus", s.publishStatus());
+            m.put("legalEffectStatus", s.legalEffectStatus());
+            m.put("obtainedVia", s.obtainedVia());
+            m.put("contentSha256", s.contentSha256());
+            m.put("fetchedAt", s.fetchedAt() == null ? null : s.fetchedAt().toString());
+            m.put("publishedKbVersionId", s.publishedKbVersionId());
+            m.put("rejectionReason", s.rejectionReason());
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** 知识库版本列表（倒序）。 */
+    public List<Map<String, Object>> listVersions() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (KnowledgeBaseVersion v : knowledgeRepository.findKbVersions()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", v.id());
+            m.put("versionLabel", v.versionLabel());
+            m.put("status", v.status());
+            m.put("embeddingModel", v.embeddingModel());
+            m.put("embeddingModelVersion", v.embeddingModelVersion());
+            m.put("chromaCollection", v.chromaCollection());
+            m.put("snapshotCount", v.snapshotCount());
+            m.put("chunkCount", v.chunkCount());
+            m.put("indexDegraded", v.indexDegraded());
+            out.add(m);
+        }
+        return out;
     }
 
     // ── 内部 ───────────────────────────────────────────────────

@@ -28,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 模型网关（T2.6）。
@@ -159,10 +160,17 @@ public class ModelGatewayService {
         RunRepository.QuestionTask question = runRepository.findQuestionTask(run.id())
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "问答任务不存在"));
         List<String> versionIds = runRepository.findQuestionContractVersionIds(run.id());
-        return sampleBindingService.answerFor(question.questionText(),
-                run.knowledgeBaseVersionId(), versionIds)
-                .orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
-                        "非绑定问答样本，OFFLINE 问答被拒"));
+        Optional<JsonNode> answer = sampleBindingService.answerFor(question.questionText(),
+                run.knowledgeBaseVersionId(), versionIds);
+        // 固定版本 ID 绑定未命中时，尝试内容摘要绑定：同一内容经 UI 重新导入后
+        // 版本 ID 随机变化，但内容摘要不变（仅单版本检索范围，避免多合同歧义）。
+        if (answer.isEmpty() && versionIds.size() == 1) {
+            answer = contractRepository.findVersionById(versionIds.get(0))
+                    .flatMap(v -> sampleBindingService.answerForContentSha(question.questionText(),
+                            run.knowledgeBaseVersionId(), v.textSha256()));
+        }
+        return answer.orElseThrow(() -> new ConflictException(ErrorCode.SAMPLE_NOT_BOUND,
+                "非绑定问答样本，OFFLINE 问答被拒"));
     }
 
     /** ① 事务：RESERVED → 预算预留 → SENDING（离线替身免费，金额 0、费用已知）。 */

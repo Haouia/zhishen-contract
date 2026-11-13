@@ -129,6 +129,14 @@
     return request("GET", `/knowledge/sources/${id}`);
   }
 
+  async function listSources() {
+    return request("GET", "/knowledge/sources");
+  }
+
+  async function listSnapshots() {
+    return request("GET", "/knowledge/snapshots");
+  }
+
   async function importSnapshot(payload) {
     // payload: { sourceCode, title, content, sourceType, obtainedVia, legalEffectStatus,
     //            legalEffectSource, issuingAuthority, issueDate?, effectiveDate?,
@@ -163,6 +171,10 @@
 
   async function getKnowledgeVersion(id) {
     return request("GET", `/knowledge/versions/${id}`);
+  }
+
+  async function listVersions() {
+    return request("GET", "/knowledge/versions");
   }
 
   async function buildVersion(id) {
@@ -221,9 +233,10 @@
     // 运行
     getRun, listEvents, listCalls, recoverRun, manualReview, pollRun,
     // 知识
-    registerSource, getSource, importSnapshot, getSnapshot, submitSnapshot,
+    registerSource, getSource, listSources, importSnapshot, getSnapshot,
+    listSnapshots, submitSnapshot,
     approveSnapshot, rejectSnapshot, createVersion, getKnowledgeVersion,
-    buildVersion, activateVersion, retrieveKb, checkSources, simulateChange,
+    listVersions, buildVersion, activateVersion, retrieveKb, checkSources, simulateChange,
     // 工具
     newIdempotencyKey, ApiError,
   };

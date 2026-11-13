@@ -126,6 +126,17 @@ public class KnowledgeRepository {
                 .optional();
     }
 
+    /** 来源列表（按创建时间倒序，上限 limit）。 */
+    public List<KnowledgeSource> findSources(int limit) {
+        return db.sql("""
+                SELECT id, source_code, title, source_type, issuing_authority, jurisdiction, source_origin
+                  FROM knowledge_source ORDER BY created_at DESC, id DESC LIMIT :limit
+                """)
+                .param("limit", limit)
+                .query(SOURCE_MAPPER)
+                .list();
+    }
+
     // ── 知识快照 ─────────────────────────────────────────────────
 
     public int nextRevisionNo(String sourceId) {
@@ -344,6 +355,21 @@ public class KnowledgeRepository {
                 .list();
     }
 
+    /** 快照列表（不含正文，按获取时间倒序，上限 limit）。 */
+    public List<KnowledgeSnapshot> findSnapshots(int limit) {
+        return db.sql("""
+                SELECT id, source_id, revision_no, version_label, title, '' AS content, content_sha256,
+                       obtained_via, publish_status, legal_effect_status, legal_effect_source,
+                       source_url, fetched_at, verified_at, verified_by, published_at,
+                       published_kb_version_id, rejected_at, rejected_by, rejection_reason,
+                       supersedes_snapshot_id
+                  FROM knowledge_snapshot ORDER BY fetched_at DESC, id DESC LIMIT :limit
+                """)
+                .param("limit", limit)
+                .query(SNAPSHOT_MAPPER)
+                .list();
+    }
+
     public List<KnowledgeChunk> findChunksBySnapshots(List<String> snapshotIds) {
         if (snapshotIds == null || snapshotIds.isEmpty()) {
             return List.of();
@@ -442,6 +468,25 @@ public class KnowledgeRepository {
         return db.sql("SELECT id FROM knowledge_base_version WHERE status = 'ACTIVE' LIMIT 1")
                 .query(String.class)
                 .optional();
+    }
+
+    /** 知识库版本列表（按创建时间倒序）。 */
+    public List<KnowledgeBaseVersion> findKbVersions() {
+        return db.sql("""
+                SELECT id, version_label, status, embedding_model, embedding_model_version,
+                       chunk_config, retrieval_config, chroma_collection, snapshot_count, chunk_count,
+                       index_degraded, activated_at
+                  FROM knowledge_base_version ORDER BY created_at DESC, id DESC
+                """)
+                .query((rs, i) -> new KnowledgeBaseVersion(
+                        rs.getString("id"), rs.getString("version_label"), rs.getString("status"),
+                        rs.getString("embedding_model"), rs.getString("embedding_model_version"),
+                        rs.getString("chunk_config"), rs.getString("retrieval_config"),
+                        rs.getString("chroma_collection"),
+                        nullableInt(rs.getObject("snapshot_count")),
+                        nullableInt(rs.getObject("chunk_count")),
+                        rs.getBoolean("index_degraded")))
+                .list();
     }
 
     /** 更新版本状态（乐观锁 WHERE status = from）。 */

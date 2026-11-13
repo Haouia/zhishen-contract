@@ -142,6 +142,28 @@ class KnowledgeApiIntegrationTest {
     }
 
     @Test
+    void 列表端点返回已登记来源快照与版本() {
+        knowledgeService.registerSource("labor-law-2024", "劳动合同法", "LAW",
+                "全国人大常委会", "中国大陆", "MANUAL_IMPORT");
+        mockParse("劳动合同法", "第一条 内容甲。", SHA,
+                List.of(new KnowledgeChunk("c0001", "第一条 内容甲。", 0, 8, "ARTICLE", "第一条")));
+        SnapshotResult imported = knowledgeService.importSnapshot("labor-law-2024", null,
+                "第一条 内容甲。", "LAW", "MANUAL_IMPORT", "UNKNOWN", null,
+                "全国人大常委会", null, null, null, null);
+        knowledgeService.submitSnapshot(imported.snapshotId(), "tester");
+        knowledgeService.createVersion("kb-v1", null, null, null, null, null, null);
+
+        assertThat(knowledgeService.listSources(200)).hasSize(1);
+        assertThat(knowledgeService.listSnapshots(200)).singleElement()
+                .satisfies(m -> {
+                    assertThat(m.get("sourceCode")).isEqualTo("labor-law-2024");
+                    assertThat(m.get("publishStatus")).isEqualTo("PENDING_REVIEW");
+                });
+        assertThat(knowledgeService.listVersions()).anySatisfy(m ->
+                assertThat(m.get("versionLabel")).isEqualTo("kb-v1"));
+    }
+
+    @Test
     void 拒绝必写原因且状态流转() {
         knowledgeService.registerSource("labor-law-2024", "劳动合同法", "LAW",
                 "全国人大常委会", "中国大陆", "MANUAL_IMPORT");

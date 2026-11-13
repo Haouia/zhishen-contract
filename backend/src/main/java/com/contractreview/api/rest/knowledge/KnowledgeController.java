@@ -76,6 +76,18 @@ public class KnowledgeController {
         return knowledgeService.getSource(sourceId);
     }
 
+    /** 来源列表（UI 展示，倒序，上限 200）。 */
+    @GetMapping("/sources")
+    public List<Map<String, Object>> listSources() {
+        return knowledgeService.listSources(200);
+    }
+
+    /** 快照列表（UI 展示，倒序，不含正文，上限 200）。 */
+    @GetMapping("/snapshots")
+    public List<Map<String, Object>> listSnapshots() {
+        return knowledgeService.listSnapshots(200);
+    }
+
     /** 导入知识快照（PENDING_VERIFICATION 起步，幂等）。 */
     @PostMapping("/snapshots/import")
     public KnowledgeService.SnapshotResult importSnapshot(@RequestBody SnapshotImportRequest request) {
@@ -126,6 +138,12 @@ public class KnowledgeController {
     @GetMapping("/versions/{id}")
     public Map<String, Object> getVersion(@PathVariable("id") String versionId) {
         return knowledgeService.getVersion(versionId);
+    }
+
+    /** 知识库版本列表（UI 展示，倒序）。 */
+    @GetMapping("/versions")
+    public List<Map<String, Object>> listVersions() {
+        return knowledgeService.listVersions();
     }
 
     /** 构建索引：DRAFT → BUILDING → VALIDATED/FAILED。 */

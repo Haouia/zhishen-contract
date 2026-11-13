@@ -57,6 +57,8 @@ class QuestionOfflineFlowTest {
     private static final String Q_ANSWERED = "付款期限是什么？";
     private static final String Q_INSUFFICIENT = "合同约定了哪些知识产权许可方式？";
     private static final String Q_NEEDS_INFO = "合同签订时适用的增值税税率是多少？";
+    private static final String DEV01_CONTENT_SHA =
+            "8e425ad8a6fcb1170b7342fe001e88fd2b3724090b942b8a241faf07eaf288ad";
 
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.26")
@@ -142,6 +144,54 @@ class QuestionOfflineFlowTest {
                         .isEqualTo(ErrorCode.SAMPLE_NOT_BOUND));
     }
 
+    @Test
+    void 内容摘要绑定命中重导入样本问答() {
+        // 模拟 UI 重新导入 dev-01：版本 ID 随机，但内容摘要与绑定夹具一致
+        String versionId = UUID.randomUUID().toString();
+        seedVersion(UUID.randomUUID().toString(), versionId, DEV01_CONTENT_SHA);
+        String runId = seedQuestionRunFor(Q_ANSWERED, versionId);
+
+        Map<String, Object> r1 = modelGatewayService.call(runId, 1, questionMessages(Q_ANSWERED), questionTools());
+        assertThat(toolName(r1)).isEqualTo("search_contract_history");
+    }
+
+    @Test
+    void 内容摘要未绑定问答被拒() {
+        String versionId = UUID.randomUUID().toString();
+        seedVersion(UUID.randomUUID().toString(), versionId, "e".repeat(64));
+        String runId = seedQuestionRunFor(Q_ANSWERED, versionId);
+
+        assertThatThrownBy(() -> modelGatewayService.call(runId, 1,
+                questionMessages(Q_ANSWERED), questionTools()))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ConflictException) e).errorCode())
+                        .isEqualTo(ErrorCode.SAMPLE_NOT_BOUND));
+    }
+
+    /** 播种指定内容摘要的合同版本（复用 dev-01 正文块）。 */
+    private void seedVersion(String contractId, String versionId, String contentSha) {
+        db.sql("""
+                INSERT INTO contract (id, title, contract_type, status)
+                VALUES (:id, 'dev-01.docx', '技术服务合同', 'ACTIVE')
+                """).param("id", contractId).update();
+        db.sql("""
+                INSERT INTO contract_version
+                    (id, contract_id, version_no, source_kind, source_format, extracted_text,
+                     text_sha256, text_char_count, parser_name, parser_version, normalization_version)
+                VALUES (:id, :cid, 1, 'FILE', 'DOCX', :text, :sha, :count, 'docx-parser', 'v1', 'v1')
+                """)
+                .param("id", versionId).param("cid", contractId).param("text", BLOCK_TEXT)
+                .param("sha", contentSha).param("count", BLOCK_TEXT.length()).update();
+        db.sql("""
+                INSERT INTO contract_block
+                    (id, contract_version_id, block_id, seq_no, block_type, text, char_count,
+                     locator_type, docx_paragraph_no, locator_json)
+                VALUES (:id, :vid, 'p0003', 3, 'PARAGRAPH', :text, :count, 'DOCX_BODY', 3, JSON_OBJECT())
+                """)
+                .param("id", UUID.randomUUID().toString()).param("vid", versionId)
+                .param("text", BLOCK_TEXT).param("count", BLOCK_TEXT.length()).update();
+    }
+
     /** 跑完整离线问答循环（model→tool→model→submit_answer），返回 runId。 */
     private String runQuestion(String questionText) {
         String runId = seedQuestionRun(questionText);
@@ -163,6 +213,10 @@ class QuestionOfflineFlowTest {
     }
 
     private String seedQuestionRun(String questionText) {
+        return seedQuestionRunFor(questionText, VERSION_ID);
+    }
+
+    private String seedQuestionRunFor(String questionText, String versionId) {
         String runId = UUID.randomUUID().toString();
         db.sql("""
                 INSERT INTO agent_run
@@ -177,7 +231,7 @@ class QuestionOfflineFlowTest {
         db.sql("""
                 INSERT INTO question_task_contract (run_id, contract_version_id, selection_kind, selection_order)
                 VALUES (:id, :vid, 'HISTORY', 1)
-                """).param("id", runId).param("vid", VERSION_ID).update();
+                """).param("id", runId).param("vid", versionId).update();
         return runId;
     }
 

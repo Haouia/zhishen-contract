@@ -276,7 +276,7 @@
             <section class="panel">
               <div class="panel-head">
                 <div><p class="panel-kicker">01 / INPUT</p><h2>输入与校验</h2></div>
-                <span class="badge outline">DOCX · PDF · TEXT</span>
+                <span class="badge outline">DOCX · PDF · 粘贴</span>
               </div>
 
               <div class="segmented" role="tablist" aria-label="输入方式">
@@ -291,7 +291,7 @@
                     <strong>拖入 DOCX 或文字 PDF</strong>
                     <p>单文件 ≤ 10 MiB · PDF ≤ 30 页 · 正文 ≤ 20,000 字符</p>
                     <button class="btn btn-small btn-outline" id="pickFile" type="button">选择文件</button>
-                    <input id="fileInput" type="file" accept=".docx,.pdf,.txt" hidden>
+                    <input id="fileInput" type="file" accept=".docx,.pdf" hidden>
                   </div>
                   <div class="file-card">
                     <div class="file-card-top">
@@ -635,9 +635,9 @@
                 <textarea id="questionInput" rows="2" aria-label="追问合同的问题" placeholder="例如：如果甲方延迟验收，付款时间如何确定？"></textarea>
                 <div class="question-tools">
                   <div class="suggestions">
-                    <button type="button" data-suggestion="付款条件如何触发？">付款条件</button>
-                    <button type="button" data-suggestion="验收期限是多少？">验收期限</button>
-                    <button type="button" data-suggestion="责任上限如何约定？">责任上限</button>
+                    <button type="button" data-suggestion="付款期限是什么？">付款期限</button>
+                    <button type="button" data-suggestion="合同约定了哪些知识产权许可方式？">知识产权</button>
+                    <button type="button" data-suggestion="合同签订时适用的增值税税率是多少？">税率适用</button>
                   </div>
                   <div class="question-submit"><span class="mono muted">2026-11-03</span><button class="btn btn-small btn-dark" id="askButton" type="button">提问 <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
                 </div>
@@ -676,7 +676,8 @@
             <p class="lede">管理资料快照从发现、核验到发布和索引切换的全过程。发布状态与法律效力状态始终分开。</p>
           </div>
           <div class="page-head-actions">
-            <span class="badge outline">空知识库引导版本</span>
+            <span class="badge outline" id="activeKbBadge">加载中…</span>
+            <button class="btn btn-outline" type="button" id="importSnapshotButton">导入快照 <svg class="icon"><use href="#i-plus"></use></svg></button>
             <button class="btn btn-dark" type="button" id="registerSourceButton">登记来源 <svg class="icon"><use href="#i-plus"></use></svg></button>
           </div>
         </header>
@@ -684,26 +685,67 @@
         <section class="kb-hero">
           <div class="kb-hero-main">
             <p class="kicker light">ACTIVE KNOWLEDGE BASE / 当前有效版本</p>
-            <h2>kb-bootstrap-empty-v1</h2>
-            <p>空知识库引导版本。ACTIVE 只表示可被新任务选中，不代表真实资料索引已完成。</p>
-            <div class="kb-tags"><span>BAAI/bge-small-zh-v1.5</span><span>bootstrap-empty-not-indexed</span><span>Chroma · 空集合</span></div>
+            <h2 id="activeKbLabel">—</h2>
+            <p id="activeKbDesc">—</p>
+            <div class="kb-tags" id="activeKbTags"></div>
           </div>
           <div class="kb-stats">
-            <div><strong>0</strong><span>活动版本快照</span></div>
-            <div><strong>0</strong><span>检索分块</span></div>
-            <div><strong>1</strong><span>历史发布 · 未入活动库</span></div>
+            <div><strong id="activeSnapshotCount">0</strong><span>活动版本快照</span></div>
+            <div><strong id="activeChunkCount">0</strong><span>活动版本分块</span></div>
+            <div><strong id="kbVersionCount">0</strong><span>知识库版本总数</span></div>
           </div>
           <div class="kb-side">
-            <span class="badge inverse">ACTIVE</span>
+            <span class="badge inverse" id="activeKbStatusBadge">—</span>
             <p>来源监测<br><strong>关闭</strong></p>
-            <p>最后检查<br><strong>尚未运行</strong></p>
+            <p>嵌入模型<br><strong id="activeEmbedModel">—</strong></p>
           </div>
         </section>
 
-        <div class="notice">
+        <div class="notice" id="kbNotice">
           <svg class="icon"><use href="#i-alert"></use></svg>
-          <p><strong>当前为空知识库：</strong>后端按快照 / 版本 id 单查（无列表端点），未登记过真实来源时这里为空，不展示任何演示资料。</p>
+          <p><strong>当前为空知识库：</strong>登记来源并导入资料快照，核验后构建、激活索引，审查与问答即可引用。</p>
         </div>
+
+        <section class="panel" id="kbForms" hidden>
+          <div class="panel-head">
+            <div><p class="panel-kicker">FORMS / 资料操作</p><h2 id="kbFormTitle">登记来源</h2></div>
+            <button class="btn btn-small btn-outline" id="kbFormClose" type="button">收起</button>
+          </div>
+          <div class="kb-form-grid" id="registerSourceForm">
+            <label class="field"><span>来源编码 sourceCode</span><input id="srcCode" type="text" placeholder="如 my-guide-2026" autocomplete="off"></label>
+            <label class="field"><span>标题</span><input id="srcTitle" type="text" placeholder="资料标题" autocomplete="off"></label>
+            <label class="field"><span>来源类型</span>
+              <select id="srcType">
+                <option value="COMMERCIAL_HANDBOOK">商业手册</option>
+                <option value="OFFICIAL_GUIDE">官方指引</option>
+                <option value="LAW">法律</option>
+                <option value="ADMINISTRATIVE_REGULATION">行政法规</option>
+                <option value="JUDICIAL_INTERPRETATION">司法解释</option>
+                <option value="OTHER">其他</option>
+              </select>
+            </label>
+            <label class="field"><span>发布机关（可选）</span><input id="srcAuthority" type="text" autocomplete="off"></label>
+            <label class="field"><span>辖区</span><input id="srcJurisdiction" type="text" value="中国大陆" autocomplete="off"></label>
+            <label class="field"><span>来源归属</span>
+              <select id="srcOrigin">
+                <option value="SELF_AUTHORED">自行编撰</option>
+                <option value="MANUAL_IMPORT">人工导入</option>
+              </select>
+            </label>
+            <div class="kb-form-actions"><button class="btn btn-dark" id="srcSubmit" type="button">登记来源</button></div>
+          </div>
+          <div class="kb-form-grid" id="importSnapshotForm" hidden>
+            <label class="field"><span>所属来源</span><select id="snapSource"></select></label>
+            <label class="field"><span>标题（可选，缺省用来源标题）</span><input id="snapTitle" type="text" autocomplete="off"></label>
+            <label class="field kb-form-wide"><span>资料正文</span><textarea id="snapContent" rows="6" placeholder="粘贴资料正文…"></textarea></label>
+            <div class="kb-form-actions"><button class="btn btn-dark" id="snapSubmit" type="button">导入快照</button></div>
+          </div>
+          <div class="kb-form-grid" id="createVersionForm" hidden>
+            <label class="field"><span>版本标签 versionLabel</span><input id="kbVersionLabel" type="text" placeholder="如 kb-2026-11" autocomplete="off"></label>
+            <div class="kb-form-actions"><button class="btn btn-dark" id="versionSubmit" type="button">创建 DRAFT 版本</button></div>
+            <p class="kb-form-hint">创建版本时自动把全部「待审核」快照核验通过并纳入；随后构建索引，验证通过后可激活切换。</p>
+          </div>
+        </section>
 
         <div class="knowledge-tabs" role="tablist" aria-label="资料状态筛选">
           <button class="knowledge-tab is-active" data-kstatus="ALL" type="button">全部 <span>0</span></button>
@@ -715,7 +757,13 @@
 
         <div class="knowledge-layout">
           <section class="panel knowledge-list-panel">
-            <div class="panel-head"><div><p class="panel-kicker">SNAPSHOTS / 资料快照</p><h2>核验队列</h2></div><span class="mono muted" id="knowledgeCount">5 ITEMS</span></div>
+            <div class="panel-head">
+              <div><p class="panel-kicker">SNAPSHOTS / 资料快照</p><h2>核验队列</h2></div>
+              <div class="kb-head-actions">
+                <span class="mono muted" id="knowledgeCount">0 ITEMS</span>
+                <button class="btn btn-small btn-outline" id="createVersionButton" type="button">创建版本</button>
+              </div>
+            </div>
             <div class="knowledge-list" id="knowledgeList"><!-- rendered by app.js --></div>
           </section>
 
@@ -723,14 +771,22 @@
         </div>
 
         <section class="panel index-panel">
-          <div class="panel-head"><div><p class="panel-kicker">INDEX / 索引切换</p><h2>发布不等于上线。</h2></div><span class="badge outline">空索引</span></div>
+          <div class="panel-head"><div><p class="panel-kicker">INDEX / 索引切换</p><h2>发布不等于上线。</h2></div><span class="badge outline" id="indexBadge">加载中…</span></div>
           <div class="index-flow">
-            <div class="index-step"><span>01</span><strong>快照</strong><small>尚未登记</small></div>
-            <div class="index-step"><span>02</span><strong>核验</strong><small>尚未登记</small></div>
-            <div class="index-step"><span>03</span><strong>构建</strong><small>尚未登记</small></div>
-            <div class="index-step"><span>04</span><strong>切换</strong><small>尚未登记</small></div>
+            <div class="index-step"><span>01</span><strong>快照</strong><small id="stepSnapshot">—</small></div>
+            <div class="index-step"><span>02</span><strong>核验</strong><small id="stepReview">—</small></div>
+            <div class="index-step"><span>03</span><strong>构建</strong><small id="stepBuild">—</small></div>
+            <div class="index-step"><span>04</span><strong>切换</strong><small id="stepActivate">—</small></div>
           </div>
-          <div class="index-foot"><p>当前活动版本为空引导版本；构建或验证失败时保留旧版本，已创建任务继续固定原知识库版本。</p><button class="btn btn-outline" type="button" id="checkSourcesButton">检查来源</button></div>
+          <div class="kb-version-list" id="kbVersionList"><!-- rendered by app.js --></div>
+          <div class="kb-retrieve">
+            <div class="kb-retrieve-row">
+              <input id="kbQuery" type="text" placeholder="检索验证：输入检索词（如 验收标准），在当前 ACTIVE 版本上执行">
+              <button class="btn btn-dark" id="kbRetrieveButton" type="button">检索</button>
+            </div>
+            <div id="kbRetrieveResult" class="kb-retrieve-result" hidden></div>
+          </div>
+          <div class="index-foot"><p>构建或验证失败时保留旧版本，已创建任务继续固定原知识库版本。</p><button class="btn btn-outline" type="button" id="checkSourcesButton">检查来源</button></div>
         </section>
       </div>
     </section>
