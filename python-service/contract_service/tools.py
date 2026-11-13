@@ -90,7 +90,10 @@ DESCRIPTIONS = {
 # （search_official_sources / fetch_official_source）不进入任何子集，由 Java 网关整体禁用。
 REVIEW_TOOL_NAMES = ["read_contract_blocks", "search_contract", "get_review_rules",
                      "submit_review", "retrieve_knowledge", "read_reference"]
-QUESTION_TOOL_NAMES = ["read_contract_blocks", "search_contract", "retrieve_knowledge",
+# 问答运行 agent_run.contract_version_id 为空：read_contract_blocks/search_contract 依赖
+# 「运行绑定合同版本」而不可用（真实模型调用会连续失败两次触发终止），故不入问答子集；
+# 问答读块/检索经 search_contract_history + read_reference（按选定范围版本解析）。
+QUESTION_TOOL_NAMES = ["retrieve_knowledge",
                        "search_contract_history", "read_reference", "submit_answer",
                        "search_legal_references", "get_legal_reference",
                        "search_official_sources", "fetch_official_source"]
