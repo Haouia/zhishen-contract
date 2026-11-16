@@ -7,7 +7,7 @@ spring:
     username: ${DB_USER:contract_review}
     password: ${DB_PASSWORD:${MYSQL_ROOT_PASSWORD:}}
   flyway:
-    # 生产全新库必须完整执行 V1~V8；已有库升级依赖 flyway_schema_history 正常推进
+    # 全新库执行全部迁移，已有库按 flyway_schema_history 续跑。
     baseline-on-migrate: false
     locations: ${FLYWAY_LOCATIONS:filesystem:/app/migrations}
 

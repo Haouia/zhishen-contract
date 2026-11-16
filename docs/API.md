@@ -2,12 +2,13 @@
 
 > 对外 REST API（Java，127.0.0.1:8080）。错误响应统一 `{"code","message","details"}`；
 > `code` 见 `backend/.../common/ErrorCode.java`。内部网关端点（`/internal/*`）仅供 Python 服务调用，带 `INTERNAL_TOKEN`。
+> 请求体格式错误返回 400，未定义路由返回 404，依赖服务连接失败或超时返回 503。
 
 ## 1. 合同 `/api/contracts`
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/import` | 文件（DOCX/PDF，Base64）或粘贴文本导入；返回 `{contractId, versionId}` |
+| POST | `/import` | 文件（DOCX/PDF，Base64）与粘贴文本二选一，同时提交返回 400。成功返回 `{contractId, versionId}` |
 | GET | `/{id}` | 合同详情 + 版本列表 |
 | GET | `/{id}/versions/{vid}` | 版本详情 + 块 |
 | POST | `/{id}/versions/{vid}/confirmations` | 正文/主体确认（CONTENT/PARTY，幂等） |
@@ -37,11 +38,11 @@
 | POST | `/snapshots/import` | 导入快照（Python 切分草案 → PENDING_VERIFICATION，幂等） |
 | GET | `/snapshots/{id}` | 快照详情 + chunk 草案 |
 | POST | `/snapshots/{id}/submit` | 提交核验（PENDING_VERIFICATION→PENDING_REVIEW） |
-| POST | `/snapshots/{id}/approve` | 核验通过（绑定知识库版本→PUBLISHED） |
+| POST | `/snapshots/{id}/approve` | 发布待复核快照并加入指定 DRAFT 版本 |
 | POST | `/snapshots/{id}/reject` | 拒绝（→REJECTED，必写原因） |
-| POST | `/versions` | 创建 DRAFT 版本（含成员快照核验通过） |
+| POST | `/versions` | 创建 DRAFT 版本，发布选中的待复核快照，并可纳入已发布快照 |
 | GET | `/versions/{id}` | 版本详情 + 成员 |
-| POST | `/versions/{id}/build` | 构建索引（DRAFT→BUILDING→VALIDATED/FAILED） |
+| POST | `/versions/{id}/build` | 构建索引（DRAFT 或 FAILED → BUILDING → VALIDATED 或 FAILED） |
 | POST | `/versions/{id}/activate` | 激活（旧 ACTIVE→RETIRED，新→ACTIVE） |
 | POST | `/retrieve` | 知识库检索（F2，融合召回） |
 | POST | `/sources/check` | 手动触发来源监测（模拟，NO_CHANGE/CHANGED/FAILED） |
@@ -52,7 +53,7 @@
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/{id}` | 运行详情（五要素 + 计数 + 费用 + 状态） |
-| GET | `/{id}/events` | 运行事件（工具/校验/补查/人工决定审计） |
+| GET | `/{id}/events` | 按时间返回状态变更、工具调用尝试和补查事件 |
 | GET | `/{id}/calls` | 外部调用记录（模型/MCP/网页） |
 | POST | `/{id}/recover` | 重启恢复（按状态分场景） |
 | POST | `/{runId}/calls/{callId}/manual-review` | 发送不明调用人工核对（三结论闭环） |

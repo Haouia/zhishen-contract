@@ -1,7 +1,7 @@
 # 智审合同 · 服务编排
 #
 # 本机开发：docker compose up -d mysql redis（scripts/dev-up.sh 只拉起依赖）
-# 服务器部署：docker compose up -d --build（nginx 唯一对外发布 80，其余仅在 appnet 内部互通）
+# 服务器部署：docker compose up -d --build（nginx 发布到宿主回环）
 #
 # 端口说明：开发库仍映射到宿主回环（127.0.0.1:3307/6379）供本地 mvn/uv 调试；
 # 这些映射不对外网开放。Java/Python 不发布宿主端口。
@@ -141,7 +141,7 @@ services:
         condition: service_healthy
     ports:
       # 宿主端口可配置：本机 80 可能被其它服务占用时用 NGINX_HTTP_PORT=8088 验证
-      - "${NGINX_HTTP_PORT:-80}:80"
+      - "127.0.0.1:${NGINX_HTTP_PORT:-80}:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./UI:/usr/share/nginx/html:ro

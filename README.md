@@ -73,8 +73,8 @@ cd backend && SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 ## 测试与验收
 
 ```bash
-cd backend && mvn -q verify                          # 123 tests（85 基线 + 38 新增单测；Testcontainers 需 Docker）
-cd python-service && uv run pytest -q                # 73 passed
+cd backend && mvn -q verify                          # Testcontainers 需 Docker
+cd python-service && uv run pytest -q
 cd python-service && uv run python ../shared/compat_check.py --version v1   # 及 v2/v3
 cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
 bash scripts/clean-env-check.sh                       # 干净环境检查
@@ -88,7 +88,9 @@ bash scripts/demo-flow-2.sh    # 合同问答（ANSWERED 带引用 / INSUFFICIEN
 bash scripts/demo-flow-3.sh    # 知识更新（登记→导入→核验→建版本→构建→激活→检索）
 ```
 
-## 服务器部署（Docker Compose，nginx 唯一对外）
+指定其他测试实例时，可在运行演示脚本前设置 `JAVA_URL` 为服务入口。
+
+## 服务器部署（Docker Compose，nginx 绑定宿主回环）
 
 ```bash
 cp .env.example .env
@@ -97,11 +99,11 @@ chmod 600 .env
 docker compose up -d --build
 
 curl -fsS http://127.0.0.1/          # UI
-curl -fsS http://127.0.0.1/api/...   # 经 nginx 反代到 Java
+curl -fsS http://127.0.0.1/api/knowledge/versions   # 经 nginx 反代到 Java
 ```
 
-拓扑：`nginx:80 → java:8080 → python:8100 / mysql:3306 / redis:6379`，仅 nginx 发布宿主端口；
-`/internal/*` 对外 403、`/actuator/*` 对外 404；缺少 `INTERNAL_TOKEN` 时 Java 在绑定端口前拒绝启动。
+拓扑为 `nginx:80 → java:8080 → python:8100 / mysql:3306 / redis:6379`。工作台通过宿主回环访问。
+`/internal/*` 在 nginx 返回 403，`/actuator/*` 返回 404。缺少 `INTERNAL_TOKEN` 时 Java 在绑定端口前拒绝启动。
 资源建议（2核4G：`INSTALL_RAG=true` + `-Xmx768m`）、密钥轮换与迁移说明见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §7。
 
 ## 已知限制 / 未验证项

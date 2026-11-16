@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PYTHONUTF8=1
 
 # 智审合同 · 审查流程 e2e（M4-1 / AC-FLOW-001，OFFLINE 离线替身）
 # 前置：scripts/dev-up.sh 已启动；datasets/dev/contracts/dev-01.docx 存在。
@@ -9,19 +10,14 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-# 与 dev-up.sh 同源加载 .env：避免换环境后 INTERNAL_TOKEN/数据库口令不一致导致 401。
-if [ -f .env ]; then
-  set -a; source .env; set +a
-fi
-
-JAVA="http://127.0.0.1:8080"
+JAVA="${JAVA_URL:-http://127.0.0.1:8080}"
 CONTRACT="$ROOT_DIR/datasets/dev/contracts/dev-01.docx"
-jget() { python -c "import sys,json;print(json.load(sys.stdin).get('$1',''))"; }
-post() { printf '%s' "$2" | curl -s -X POST "$JAVA$1" -H 'Content-Type: application/json' --data-binary @-; }
+jget() { python -c 'import sys,json; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+post() { printf '%s' "$2" | curl -fsS -X POST "$JAVA$1" -H 'Content-Type: application/json' --data-binary @-; }
 b64()  { python -c "import base64,sys;print(base64.b64encode(open(sys.argv[1],'rb').read()).decode())" "$1"; }
 
 echo "==> 前置检查"
-curl -sf "$JAVA/actuator/health" >/dev/null || { echo "错误：Java 未就绪" >&2; exit 1; }
+curl -fsS "$JAVA/api/knowledge/versions" >/dev/null || { echo "错误：Java 未就绪" >&2; exit 1; }
 [ -f "$CONTRACT" ] || { echo "错误：缺少 $CONTRACT" >&2; exit 1; }
 
 echo "==> 1) 导入 dev-01（OFFLINE 离线样本）"
@@ -44,21 +40,30 @@ echo "  runId=$RUN_ID"
 
 echo "==> 4) 等待进入 AWAITING_APPROVAL（离线替身生成候选）"
 for _ in $(seq 1 60); do
-  STATUS=$(curl -s "$JAVA/api/runs/$RUN_ID" | jget status)
+  STATUS=$(curl -fsS "$JAVA/api/runs/$RUN_ID" | jget status)
   echo "  状态=$STATUS"
   [ "$STATUS" = "AWAITING_APPROVAL" ] && break
-  [ "$STATUS" = "FAILED" ] && { echo "错误：运行失败"; exit 1; }
+  case "$STATUS" in FAILED|PENDING) echo "错误：运行状态=$STATUS" >&2; exit 1 ;; esac
   sleep 2
 done
 [ "$STATUS" = "AWAITING_APPROVAL" ] || { echo "错误：未在限时内进入 AWAITING_APPROVAL" >&2; exit 1; }
 
 echo "==> 5) 提交修改决定（接受候选 rev-payment-1）"
-post "/api/reviews/$RUN_ID/decision" '{"acceptedIds":["rev-payment-1"],"operator":"e2e"}' >/dev/null
-STATUS=$(curl -s "$JAVA/api/runs/$RUN_ID" | jget status)
-echo "  决定后状态=$STATUS"
+RESULT_VERSION_ID=$(post "/api/reviews/$RUN_ID/decision" \
+  '{"acceptedIds":["rev-payment-1"],"operator":"e2e"}' | jget resultVersionId)
+[ -n "$RESULT_VERSION_ID" ] || { echo "错误：审批没有生成子版本" >&2; exit 1; }
+STATUS=$(curl -fsS "$JAVA/api/runs/$RUN_ID" | jget status)
+[ "$STATUS" = "COMPLETED" ] || { echo "错误：决定后状态=$STATUS" >&2; exit 1; }
 
 echo "==> 6) 审查结果（五项）"
-curl -s "$JAVA/api/reviews/$RUN_ID/result" | python -c \
-  "import sys,json; d=json.load(sys.stdin); f=d.get('report',{}).get('findings',[]); print('  status=%s findings=%s' % (d.get('status'), [(x['rule_id'],x['status']) for x in f]))"
+curl -fsS "$JAVA/api/reviews/$RUN_ID/result" | python -c '
+import json, sys
+report = json.load(sys.stdin)
+findings = report["report"]["findings"]
+rules = {item["rule_id"]: item["status"] for item in findings}
+if report["status"] != "COMPLETED" or len(findings) != 5 or len(rules) != 5 or rules.get("PAYMENT") != "RISK":
+    sys.exit("错误：审查终态或五项结果与样本预期不符")
+print("  COMPLETED", rules)
+'
 
 echo "完成：e2e-review PASS（runId=$RUN_ID，OFFLINE）"

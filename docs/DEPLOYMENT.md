@@ -1,7 +1,7 @@
 # 部署与启动（DEPLOYMENT）
 
 > 两种运行形态：**本机开发**（Windows / Git Bash，dev profile）与**容器化部署**（Linux 服务器，
-> prod profile，nginx 唯一对外）。见 §3 与 §7。
+> prod profile，nginx 绑定宿主回环）。见 §3 与 §7。
 
 ## 1. 前置依赖
 
@@ -30,7 +30,7 @@
 | `OFFICIAL_WEB_ENABLED` | `false` | 官方网页补查开关（仅登记域名） |
 | `SOURCE_MONITOR_ENABLED` | `false` | 来源监测（模拟）开关 |
 | `INSTALL_RAG` | `true` | Python 镜像是否安装 rag 组（2核2G 设 false） |
-| `NGINX_HTTP_PORT` | `80` | nginx 宿主端口；本机 80 被占用时用 `NGINX_HTTP_PORT=8088` 验证 |
+| `NGINX_HTTP_PORT` | `80` | nginx 宿主回环端口，80 被占用时可设为 8088 |
 | `JAVA_TOOL_OPTIONS` | `-Xmx768m` | JVM 内存（4核8G 建议 `-Xmx1536m`） |
 
 ## 3. 本机启动步骤
@@ -61,8 +61,8 @@ cd python-service && uv run python mcp_mock/server.py
 ## 5. 测试与验收命令
 
 ```bash
-cd backend && mvn -q verify                          # 123 tests（85 基线 + 38 新增单测；Testcontainers 需 Docker）
-cd python-service && uv run pytest -q                # 73 passed
+cd backend && mvn -q verify                          # Testcontainers 需 Docker
+cd python-service && uv run pytest -q
 cd python-service && uv run python ../shared/compat_check.py --version v1  # 及 v2/v3
 cd eval && uv run python retrieval_eval.py --set dev --methods keyword,vector,hybrid
 bash scripts/test-redis-fallback.sh                   # Redis 回退
@@ -76,7 +76,7 @@ bash scripts/test-redis-fallback.sh                   # Redis 回退
 ## 7. 容器化部署（Linux 服务器）
 
 拓扑：`浏览器 → nginx:80 → java:8080 → python:8100 / mysql:3306 / redis:6379`。
-只有 nginx 发布宿主端口；MySQL/Redis 仅在 `appnet` 内部互通（开发时另映射到宿主回环）。
+Nginx、MySQL 和 Redis 的宿主端口都绑定 `127.0.0.1`。Java 与 Python 通过容器网络访问。
 
 ### 7.1 首次部署
 
@@ -95,7 +95,7 @@ docker compose up -d --build
 # 3) 验证
 docker compose ps                       # java/python/mysql/redis 均 healthy
 curl -fsS http://127.0.0.1/            # UI 静态页
-curl -fsS http://127.0.0.1/api/contracts   # 经 nginx 反代到 Java
+curl -fsS http://127.0.0.1/api/knowledge/versions   # 经 nginx 反代到 Java
 curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/internal/health   # 期望 403
 curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期望 404
 ```
@@ -104,9 +104,10 @@ curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期�
 
 ### 7.2 数据库迁移
 
-- 容器内 Java 以 prod profile 启动，Flyway `baseline-on-migrate=false`：**全新空库从 V1 全量执行到 V8**。
+- 容器内 Java 以 prod profile 启动，Flyway `baseline-on-migrate=false`。全新空库执行 V1–V9。
 - `SQL/` 是唯一权威源，`./SQL/migrations` 只读挂载到容器 `/app/migrations`；新增迁移后重启 java 即生效，无需重建镜像。
 - 已有 dev 库升级前先备份；Flyway 只执行 `flyway_schema_history` 中未出现的版本。
+- 升级时替换原 Java 容器。V9 将遗留的 `BUILDING` 标记为可重试的 `FAILED`，并补齐草稿或失败版本缺失的已发布快照成员。已封存版本中的遗留快照可通过选入新草稿重新构建。
 
 ### 7.3 资源建议
 
@@ -133,6 +134,7 @@ curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期�
 
 ### 7.6 安全边界
 
+- 业务 API 面向本机演示。远程访问需由部署方在回环入口前配置带 TLS 和访问控制的反向代理。
 - `/internal/*` 由 nginx 直接 403；`/actuator/*` 返回 404。
 - 缺少 `INTERNAL_TOKEN` 时 `InternalTokenStartupGuard` 在**绑定端口前**抛错，容器退出（`docker compose logs java` 可见原因）。
 - Java/Python 镜像以非 root（uid 10001）运行；`.env` 权限 600。
