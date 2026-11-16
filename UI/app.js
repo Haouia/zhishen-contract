@@ -169,6 +169,11 @@
     },
   };
 
+  onRouteEnter("home", () => {
+    const reviewLink = $("#homeReviewLink");
+    if (reviewLink) reviewLink.hidden = !Session.get().runId;
+  });
+
   async function probeBackend() {
     const base = window.CONTRACT_API_BASE || "/api";
     try {
@@ -1154,6 +1159,20 @@
     exportButton.textContent = "导出中…";
     try {
       const resp = await ContractAPI.exportDocx(contractId, versionId, { exportedBy: "ui-user" });
+      if (resp.verificationStatus !== "PASSED" || !resp.dataBase64 || !resp.fileName) {
+        throw new Error("未收到通过校验的 DOCX 文件");
+      }
+      const bytes = Uint8Array.from(atob(resp.dataBase64), (character) => character.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = resp.fileName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       if (exportResult) {
         exportResult.hidden = false;
         const shaNode = exportResult.querySelector("p.mono");
@@ -1751,8 +1770,9 @@
     el.innerHTML = kbState.versions.map((v) => {
       const meta = KB_STATUS_META[v.status] || { badge: "outline", label: v.status };
       const actions = [];
-      if (v.status === "DRAFT") {
-        actions.push(`<button class="btn btn-small btn-dark" data-kb-action="build" data-kb-id="${escapeHtml(v.id)}" type="button">构建索引</button>`);
+      if (v.status === "DRAFT" || v.status === "FAILED") {
+        const label = v.status === "FAILED" ? "重试构建" : "构建索引";
+        actions.push(`<button class="btn btn-small btn-dark" data-kb-action="build" data-kb-id="${escapeHtml(v.id)}" type="button">${label}</button>`);
       }
       if (v.status === "VALIDATED") {
         actions.push(`<button class="btn btn-small btn-dark" data-kb-action="activate" data-kb-id="${escapeHtml(v.id)}" type="button">激活切换</button>`);
@@ -1778,8 +1798,10 @@
     try {
       if (action === "build") {
         showToast("正在构建索引…");
-        await ContractAPI.buildVersion(versionId);
-        showToast("索引构建完成（VALIDATED），可激活切换。");
+        const version = await ContractAPI.buildVersion(versionId);
+        showToast(version.status === "VALIDATED"
+          ? "索引构建完成，可激活切换。"
+          : "索引未通过验证，可重试构建。");
       } else if (action === "activate") {
         await ContractAPI.activateVersion(versionId, { operator: "ui-user" });
         showToast("已激活新版本，旧版本退役。");
@@ -1788,6 +1810,7 @@
     } catch (error) {
       showToast(`操作失败：${error.message}`);
       btn.disabled = false;
+      if (action === "build") await loadKnowledge();
     }
   }
 
