@@ -177,8 +177,10 @@
   async function probeBackend() {
     const base = window.CONTRACT_API_BASE || "/api";
     try {
-      await fetch(`${base}/runs/00000000-0000-0000-0000-000000000000`);
-      return true; // 得到 HTTP 响应（即使 404）说明后端可达
+      const resp = await fetch(`${base}/runs/00000000-0000-0000-0000-000000000000`);
+      // 后端可达 = 得到后端真实响应（404 属「运行不存在」，说明 Java 已在服务）；
+      // 502/504（nginx 转发的网关不可达）或 5xx 视为后端未就绪。
+      return resp.status < 500;
     } catch (_) {
       return false; // 网络错误：后端不可达
     }
@@ -686,7 +688,7 @@
 
   const RUN_STATUS_LABEL = {
     QUEUED: "排队中", RUNNING: "执行中", AWAITING_APPROVAL: "等待确认",
-    COMPLETED: "已完成", FAILED: "失败",
+    COMPLETED: "已完成", FAILED: "失败", PENDING: "待人工核对",
   };
 
   let reviewFindings = [];
@@ -820,7 +822,7 @@
     if (findingList) findingList.innerHTML = '<p class="knowledge-empty">正在执行审查并等待结果…</p>';
     try {
       const run = await ContractAPI.pollRun(runId, {
-        untilStatuses: ["AWAITING_APPROVAL", "COMPLETED", "FAILED"],
+        untilStatuses: ["AWAITING_APPROVAL", "COMPLETED", "FAILED", "PENDING"],
         timeoutMs: 180000,
         onTick: (r) => setText("rsStatus", RUN_STATUS_LABEL[r.status] || r.status),
       });
@@ -831,6 +833,12 @@
           : "请到「运行审计」查看运行详情。";
         if (findingList) findingList.innerHTML = `<p class="knowledge-empty">审查运行失败：${escapeHtml(reason)}。${hint}</p>`;
         updateReviewMeta({ status: "FAILED" }, run);
+        return;
+      }
+      if (run.status === "PENDING") {
+        // 外部调用发送结果不明（SENDING 超时）：没有可读结果，等人工核对后再恢复，不能一直轮询到超时。
+        if (findingList) findingList.innerHTML = '<p class="knowledge-empty">审查暂停：外部调用发送结果不明，请到「运行审计」人工核对后恢复。</p>';
+        updateReviewMeta({ status: "PENDING" }, run);
         return;
       }
       const result = await ContractAPI.getReviewResult(runId);
@@ -1473,7 +1481,7 @@
         createdAt: new Date().toISOString(), status: resp.status,
       });
       if (qaRunId) qaRunId.textContent = runId;
-      const run = await ContractAPI.pollRun(runId, { untilStatuses: ["COMPLETED", "FAILED"], timeoutMs: 180000 });
+      const run = await ContractAPI.pollRun(runId, { untilStatuses: ["COMPLETED", "FAILED", "PENDING"], timeoutMs: 180000 });
       if (run.status === "FAILED") {
         const reason = run.errorMessage || run.errorCode || "未知原因";
         const hint = /非绑定/.test(reason)
@@ -1482,6 +1490,13 @@
         renderAnswer({ businessStatus: "FAILED", failureReason: `${reason}。${hint}`, runId });
         renderSupplement({});
         showToast(`问答失败：${reason}`);
+        return;
+      }
+      if (run.status === "PENDING") {
+        // 外部调用发送结果不明：没有可读结果，等人工核对后再恢复，不能一直轮询到超时。
+        renderAnswer({ businessStatus: "FAILED", failureReason: "外部调用发送结果不明，请到「运行审计」人工核对后恢复。", runId });
+        renderSupplement({});
+        showToast("问答暂停：外部调用发送结果不明，需人工核对");
         return;
       }
       const result = await ContractAPI.getQuestionResult(runId);
@@ -2110,6 +2125,7 @@
     QUEUED: { label: "排队中", className: "outline" },
     RUNNING: { label: "执行中", className: "outline" },
     AWAITING_APPROVAL: { label: "等待人工确认", className: "outline" },
+    PENDING: { label: "待人工核对", className: "outline" },
     COMPLETED: { label: "已完成", className: "answered" },
     FAILED: { label: "失败", className: "failed" },
   };

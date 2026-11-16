@@ -204,7 +204,7 @@
    * 每轮回调 onTick(run)；命中后 resolve(run)，失败/超时 reject。
    */
   async function pollRun(runId, { untilStatuses, intervalMs = 2000, timeoutMs = 120000, onTick } = {}) {
-    const targets = new Set(untilStatuses || ["COMPLETED", "FAILED", "AWAITING_APPROVAL"]);
+    const targets = new Set(untilStatuses || ["COMPLETED", "FAILED", "AWAITING_APPROVAL", "PENDING"]);
     const deadline = Date.now() + timeoutMs;
     for (;;) {
       const run = await getRun(runId);
