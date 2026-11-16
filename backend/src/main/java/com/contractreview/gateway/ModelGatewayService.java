@@ -95,6 +95,7 @@ public class ModelGatewayService {
             List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
         RunHeader run = runRepository.findRunHeader(runId)
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "运行不存在：" + runId));
+        rejectIfTerminal(run);
 
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("runId", runId);
@@ -119,6 +120,17 @@ public class ModelGatewayService {
                 stepNo, messages, tools, report);
         completeCall(runId, callId, response);
         return response;
+    }
+
+    /**
+     * 终态运行（COMPLETED/FAILED）拒绝再写入：防止 Java 侧超时判 FAILED 后，
+     * 仍存活的后台 Python 图继续 reserveCall/markDone/settle，为终态运行记账。
+     */
+    private void rejectIfTerminal(RunHeader run) {
+        if ("COMPLETED".equals(run.status()) || "FAILED".equals(run.status())) {
+            throw new ConflictException(ErrorCode.CONFLICT,
+                    "运行已终态（" + run.status() + "），拒绝模型调用");
+        }
     }
 
     /**
@@ -252,8 +264,9 @@ public class ModelGatewayService {
         if (cost instanceof Number n) {
             return n.longValue();
         }
-        // 离线替身：无 usage → 费用 0（已知免费）
-        return 0L;
+        // 离线替身：无 usage → 费用 0（已知免费）；真实模型 cost_known=false 时
+        // usage 非空但缺 cost_micro → 返回 null（未知费用），由 settle 走 unknown 分支而非写 0。
+        return usage.isEmpty() ? 0L : null;
     }
 
     private boolean costKnownOf(Map<String, Object> usage) {

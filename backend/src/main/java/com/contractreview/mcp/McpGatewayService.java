@@ -108,7 +108,7 @@ public class McpGatewayService {
             @Value("${app.mcp.token:}") String token,
             @Value("${app.mcp.request-timeout:5s}") Duration requestTimeout,
             @Value("${app.mcp.tools-cache-ttl:5m}") Duration toolsCacheTtl,
-            @Value("${app.mcp.allowed-tools:search_legal_references,get_legal_reference}")
+            @Value("${app.mcp.allowed-tools:search_law_articles}")
                     String allowedTools,
             RunRepository runRepository,
             ExternalCallRepository externalCallRepository,

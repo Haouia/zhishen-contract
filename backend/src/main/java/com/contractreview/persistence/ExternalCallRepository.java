@@ -232,6 +232,19 @@ public class ExternalCallRepository {
                 .update();
     }
 
+    /** SENDING → UNCERTAIN（按 run 批量；重启恢复用：崩溃窗口遗留的「已标记发送、未记录结果」调用，结果不明）。 */
+    public int markSendingAsUncertainByRun(String runId, String errorCode, String errorMessage) {
+        return db.sql("""
+                UPDATE external_call
+                   SET send_state = 'UNCERTAIN', error_code = :errorCode, error_message = :errorMessage
+                 WHERE run_id = :runId AND send_state = 'SENDING'
+                """)
+                .param("runId", runId)
+                .param("errorCode", errorCode)
+                .param("errorMessage", errorMessage)
+                .update();
+    }
+
     /** UNCERTAIN → DONE（人工核对 CONFIRMED_DONE）：补记响应占位，满足 chk_ec_done。 */
     public int confirmDone(long id, String responsePayload, String responseSha256) {
         return db.sql("""

@@ -104,6 +104,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-contract_review_dev}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
       PYTHON_SERVICE_URL: http://python:8100
+      # agent/start|resume 同步阻塞至终态，读超时须远大于单次模型调用（180s×多轮），此处透传避免回落默认。
+      PYTHON_AGENT_READ_TIMEOUT: ${PYTHON_AGENT_READ_TIMEOUT:-1800s}
       # SQL/ 唯一权威源：只读 bind-mount，SQL 变更免重建镜像
       FLYWAY_LOCATIONS: filesystem:/app/migrations
       LOG_FILE: /app/logs/backend.log
@@ -117,6 +119,10 @@ services:
       MCP_BASE_URL: ${MCP_BASE_URL:-http://127.0.0.1:8200}
       MCP_ENDPOINT: ${MCP_ENDPOINT:-/mcp}
       MCP_TOKEN: ${MCP_TOKEN:-}
+      # 白名单须填远端工具名（search_law_articles）而非业务工具名；.env 提供真实 PKULaw 网关。
+      MCP_ALLOWED_TOOLS: ${MCP_ALLOWED_TOOLS:-search_law_articles}
+      # 真实 PKULaw 网关较慢，读超时放宽到 60s（.env 已设 60s，此处透传避免回落默认 5s）。
+      MCP_REQUEST_TIMEOUT: ${MCP_REQUEST_TIMEOUT:-60s}
       OFFICIAL_WEB_ENABLED: ${OFFICIAL_WEB_ENABLED:-false}
       SOURCE_MONITOR_ENABLED: ${SOURCE_MONITOR_ENABLED:-false}
     volumes:

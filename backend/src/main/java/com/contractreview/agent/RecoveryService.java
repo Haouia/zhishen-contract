@@ -83,7 +83,11 @@ public class RecoveryService {
     }
 
     private void recoverRunning(String runId) {
-        // 逐 external_call 核查：SENDING/UNCERTAIN → 保守转 PENDING（保持预留，禁止自动重发）
+        // SENDING 是崩溃窗口遗留（标记发送后、记录结果前），结果不明：先统一标 UNCERTAIN，
+        // 再连同 UNCERTAIN 一起保守转 PENDING（保持预留，禁止自动重发），
+        // 保证 ManualReviewService 有人工出口（只收 UNCERTAIN 调用）。
+        externalCallRepository.markSendingAsUncertainByRun(runId,
+                ErrorCode.UNCERTAIN_CALL.code(), "重启恢复：发送中调用结果不明");
         if (externalCallRepository.hasPendingCalls(runId)) {
             boolean moved = stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
                     AgentStateMachine.RunStatus.PENDING, "存在发送结果不明调用，保守转待人工核对");

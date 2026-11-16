@@ -118,6 +118,8 @@ public class ToolGatewayService {
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "运行不存在：" + runId));
 
         try {
+            // 终态运行拒绝再写入（异常经 catch 退回工具计数），防超时判 FAILED 后残留 Python 图继续落库。
+            rejectIfTerminal(run);
             return switch (tool) {
                 case "read_contract_blocks" -> readBlocks(run, arguments);
                 case "search_contract" -> search(run, arguments);
@@ -137,6 +139,14 @@ public class ToolGatewayService {
             // 失败退费（M6）：工具未成功执行则不计入 16 次配额（UNCERTAIN 语义仅在模型网关）
             runRepository.decrementToolCalls(runId);
             throw e;
+        }
+    }
+
+    /** 终态运行（COMPLETED/FAILED）拒绝再写入：防超时判 FAILED 后残留 Python 图继续落库。 */
+    private void rejectIfTerminal(RunHeader run) {
+        if ("COMPLETED".equals(run.status()) || "FAILED".equals(run.status())) {
+            throw new ConflictException(ErrorCode.CONFLICT,
+                    "运行已终态（" + run.status() + "），拒绝工具调用");
         }
     }
 

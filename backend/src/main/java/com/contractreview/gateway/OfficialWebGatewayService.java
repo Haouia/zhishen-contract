@@ -318,19 +318,23 @@ public class OfficialWebGatewayService {
         });
     }
 
-    /** 成功结算：external_call DONE + supplement SUCCEEDED。 */
+    /** 成功结算：external_call DONE + supplement SUCCEEDED（同事务原子提交）。 */
     private void settleOk(Reservation r, String runId, String payload, String summary) {
-        externalCallRepository.markDone(r.callId(), payload, fingerprint.sha256Hex(payload), null,
-                null, 0L, "CNY", true, null, null);
-        supplementRepository.finish(r.attemptId(), "SUCCEEDED", summary, null);
+        tx.executeWithoutResult(status -> {
+            externalCallRepository.markDone(r.callId(), payload, fingerprint.sha256Hex(payload), null,
+                    null, 0L, "CNY", true, null, null);
+            supplementRepository.finish(r.attemptId(), "SUCCEEDED", summary, null);
+        });
     }
 
-    /** 失败结算：external_call FAILED + supplement FAILED，并降级返回。 */
+    /** 失败结算：external_call FAILED + supplement FAILED（同事务原子提交），并降级返回。 */
     private Map<String, Object> settleFail(Reservation r, String runId, boolean isSearch,
             ErrorCode code, String message) {
         String shortMsg = abbreviate(message);
-        externalCallRepository.markFailed(r.callId(), code.code(), shortMsg);
-        supplementRepository.finish(r.attemptId(), "FAILED", null, code.code() + ": " + shortMsg);
+        tx.executeWithoutResult(status -> {
+            externalCallRepository.markFailed(r.callId(), code.code(), shortMsg);
+            supplementRepository.finish(r.attemptId(), "FAILED", null, code.code() + ": " + shortMsg);
+        });
         return isSearch ? degradedSearch("FAILED", code.code(), message)
                 : degradedFetch("FAILED", code.code(), message);
     }

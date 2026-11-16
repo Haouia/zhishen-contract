@@ -58,6 +58,7 @@ public class PythonClient {
     public record RetrieveResponse(List<RetrieveHit> hits, boolean degraded) {}
 
     private final RestClient restClient;
+    private final RestClient agentRestClient;
     private final String internalToken;
     private final JsonMapper mapper = Json.MAPPER;
 
@@ -65,7 +66,8 @@ public class PythonClient {
             @Value("${python-service.base-url:http://127.0.0.1:8100}") String baseUrl,
             @Value("${python-service.internal-token:}") String internalToken,
             @Value("${python-service.connect-timeout:60s}") Duration connectTimeout,
-            @Value("${python-service.read-timeout:60s}") Duration readTimeout) {
+            @Value("${python-service.read-timeout:60s}") Duration readTimeout,
+            @Value("${python-service.agent-read-timeout:1800s}") Duration agentReadTimeout) {
         this.internalToken = internalToken;
         // Spring Boot 4.x 不再自动配置 RestClient.Builder，此处静态工厂手动构建。
         // 必须显式设置超时：默认 SimpleClientHttpRequestFactory 的 connect/read 为无限等待，
@@ -74,6 +76,12 @@ public class PythonClient {
         requestFactory.setConnectTimeout(connectTimeout);
         requestFactory.setReadTimeout(readTimeout);
         this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
+        // agent/start|resume 同步阻塞至终态：读超时须远大于单次模型调用（真实模型 180s×多轮），
+        // 否则 RunDispatcher 在通用 60s 提前判 FAILED，而 Python 图仍在后台跑（超时竞态）。
+        SimpleClientHttpRequestFactory agentRequestFactory = new SimpleClientHttpRequestFactory();
+        agentRequestFactory.setConnectTimeout(connectTimeout);
+        agentRequestFactory.setReadTimeout(agentReadTimeout);
+        this.agentRestClient = RestClient.builder().baseUrl(baseUrl).requestFactory(agentRequestFactory).build();
     }
 
     /**
@@ -305,7 +313,10 @@ public class PythonClient {
     }
 
     private AgentResult agentPost(String uri, Map<String, Object> body) {
-        JsonNode node = postJson(uri, body);
+        // agent/start|resume 用更长读超时的专用客户端（agentRestClient），非通用 restClient
+        JsonNode node = exchangeJson(
+                agentRestClient.post().uri(uri).headers(this::internalHeaders).body(body),
+                ErrorCode.INTERNAL_ERROR);
         String status = node.path("status").asText();
         JsonNode report = node.path("report").isNull() ? null : node.path("report");
         String error = node.path("error").isNull() ? null : node.path("error").asText();

@@ -123,7 +123,9 @@ public class ChatModelAdapter {
         // 用量与费用：单价（元/百万 token）× tokens = 微单位费用（1 元 = 1,000,000 微）
         int inputTokens = resp.path("usage").path("prompt_tokens").asInt(0);
         int outputTokens = resp.path("usage").path("completion_tokens").asInt(0);
-        boolean costKnown = inputPriceYuanPerMillion > 0 || outputPriceYuanPerMillion > 0;
+        // 单价必须两者齐全才算费用已知：缺任一方，其 token 会按 0 计费而低估费用，
+        // 应落入未知费用路径（cost_micro=null），而非误记 cost_known=true。
+        boolean costKnown = inputPriceYuanPerMillion > 0 && outputPriceYuanPerMillion > 0;
         long costMicro = Math.round(inputTokens * inputPriceYuanPerMillion
                 + outputTokens * outputPriceYuanPerMillion);
 

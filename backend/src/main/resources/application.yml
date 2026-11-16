@@ -26,6 +26,8 @@ python-service:
   base-url: ${PYTHON_SERVICE_URL:http://127.0.0.1:8100}
   # 无默认值：dev profile 提供开发令牌，其他环境必须显式配置（启动守卫强制）
   internal-token: ${INTERNAL_TOKEN:}
+  # agent/start|resume 同步阻塞至终态：读超时须远大于单次模型调用（180s×多轮），否则提前判 FAILED
+  agent-read-timeout: ${PYTHON_AGENT_READ_TIMEOUT:1800s}
 
 # Java → 法律 MCP 模拟服务（阶段⑤ T5.2，127.0.0.1:8200；未启动时降级不阻塞本地问答）
 app:
@@ -48,8 +50,9 @@ app:
     request-timeout: ${MCP_REQUEST_TIMEOUT:5s}
     # 远端工具清单缓存 TTL：过期后在同步块内刷新，避免永久缓存导致的字段漂移
     tools-cache-ttl: ${MCP_TOOLS_CACHE_TTL:5m}
-    # 白名单：仅放行这两个远端工具，远端新增工具不自动开放
-    allowed-tools: ${MCP_ALLOWED_TOOLS:search_legal_references,get_legal_reference}
+    # 白名单：仅放行 search_law_articles 这一个远端工具，远端新增工具不自动开放。
+    # 注意：search_legal_references / get_legal_reference 是业务工具名，二者都映射到远端 search_law_articles。
+    allowed-tools: ${MCP_ALLOWED_TOOLS:search_law_articles}
   # 官方网页补查（阶段⑥ M5，直接抓取，无付费搜索凭证）：默认关闭；只访问登记并启用的官方来源。
   official-web:
     enabled: ${OFFICIAL_WEB_ENABLED:false}
