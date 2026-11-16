@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -97,5 +98,29 @@ class InternalAuthIntegrationTest {
                 .expectStatus().isNotFound()
                 .expectBody()
                 .jsonPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void 不存在的路由返回404() {
+        client().get().uri("/api/contracts")
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody()
+                .jsonPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void 导入请求拒绝畸形JSON及同时提供两种输入() {
+        for (String body : new String[]{"{", """
+                {"filename":"sample.docx","dataBase64":"YWJj","text":"示例正文"}
+                """}) {
+            client().post().uri("/api/contracts/import")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .exchange()
+                    .expectStatus().isBadRequest()
+                    .expectBody()
+                    .jsonPath("$.code").isEqualTo("VALIDATION_ERROR");
+        }
     }
 }

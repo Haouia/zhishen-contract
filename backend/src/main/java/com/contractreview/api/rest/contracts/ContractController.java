@@ -48,11 +48,15 @@ public class ContractController {
     /** 导入合同（文件或粘贴）。 */
     @PostMapping("/import")
     public ImportService.ImportResult importContract(@RequestBody ImportRequest request) {
+        boolean hasFilename = request.filename() != null && !request.filename().isBlank();
+        boolean hasFileData = request.dataBase64() != null && !request.dataBase64().isBlank();
         if (request.text() != null && !request.text().isBlank()) {
+            if (hasFilename || hasFileData) {
+                throw new IllegalArgumentException("文件和粘贴文本只能提供一种");
+            }
             return importService.importFromPaste(request.text());
         }
-        if (request.filename() == null || request.filename().isBlank()
-                || request.dataBase64() == null || request.dataBase64().isBlank()) {
+        if (!hasFilename || !hasFileData) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "必须提供文件（filename+dataBase64）或粘贴文本（text）");
         }
         return importService.importFromFile(request.filename(), request.dataBase64());
