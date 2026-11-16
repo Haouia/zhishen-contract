@@ -7,17 +7,26 @@
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 import os
+import re
 from pathlib import Path
 
 logger = logging.getLogger("contract_service.rag")
 
 
 def _collection_name(kind: str, label_or_id: str) -> str:
-    label_or_id = str(label_or_id)
-    return f"{kind}-{label_or_id}-{label_or_id[-8:]}"
+    # 防路径遍历/非法集合名：仅保留字母数字、下划线、连字符（并去首尾连字符），
+    # 恶意 ``../``、反斜杠等一律折叠为 ``-``；正常 versionLabel/versionId（如 v1、2026-11-16）结果不变。
+    raw = str(label_or_id)
+    slug = re.sub(r"[^A-Za-z0-9_-]+", "-", raw).strip("-")
+    if not slug:
+        # 全非 ASCII（如中文标签）不得统一折叠为 unnamed，否则不同标签撞同一集合/索引文件；
+        # 用 SHA-1 前 12 位既保证集合名合法又保证不同标签唯一。
+        slug = hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+    return f"{kind}-{slug}-{slug[-8:]}"
 
 
 def kb_collection(label: str) -> str:

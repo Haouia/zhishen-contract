@@ -77,8 +77,17 @@ def parse_document(name: str, data: bytes, normalize: str = "normal") -> Documen
                 raise ParseError(f"PDF 必须为 1–{PDF_MAX_PAGES} 页", "PAGE_LIMIT")
             for i, page in enumerate(reader.pages, 1):
                 content = page.get_contents()
-                if content and len(content.get_data()) > PDF_MAX_PAGE_STREAM:
-                    raise ParseError("PDF 页面内容流超限")
+                if content is not None:
+                    # 先按声明长度（/Length，未解压大小）拦截超大内容流，避免 get_data() 整段解压的内存峰值
+                    try:
+                        declared = content.get("/Length")
+                        declared = int(declared) if declared is not None else None
+                    except (AttributeError, TypeError, ValueError):
+                        declared = None
+                    if declared is not None and declared > PDF_MAX_PAGE_STREAM:
+                        raise ParseError("PDF 页面内容流超限")
+                    if len(content.get_data()) > PDF_MAX_PAGE_STREAM:
+                        raise ParseError("PDF 页面内容流超限")
                 text = page.extract_text() or ""
                 if not text.strip():
                     raise ParseError(f"PDF 第 {i} 页无可提取文字；不支持扫描件或混合扫描页",

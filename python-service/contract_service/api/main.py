@@ -5,7 +5,9 @@
 """
 
 import base64
+import hmac
 import logging
+import os
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
@@ -27,6 +29,30 @@ app = FastAPI(title="contract-service", version="0.1.0")
 
 # Java 网关客户端（供 agent 反向调用模型/工具/上下文）。
 gateway = GatewayClient()
+
+# ── 内部端点鉴权 ──────────────────────────────────────────────
+# Java 侧 InternalTokenFilter 校验 /internal/gateway/*；本侧对称校验 /internal/*，
+# 仅 /internal/health 免鉴权（Docker healthcheck 用 curl 无令牌）。
+_INTERNAL_TOKEN = os.getenv("INTERNAL_TOKEN", "").strip()
+
+
+def _bearer_matches(request: Request) -> bool:
+    if not _INTERNAL_TOKEN:
+        return True  # 未配置令牌（本地开发）不鉴权，与 Java 侧不发送 Bearer 对齐
+    auth = request.headers.get("Authorization", "")
+    return hmac.compare_digest(auth, f"Bearer {_INTERNAL_TOKEN}")
+
+
+@app.middleware("http")
+async def _internal_auth(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/internal/") and path != "/internal/health" and not _bearer_matches(request):
+        return JSONResponse(status_code=401, content={
+            "code": "UNAUTHORIZED",
+            "message": "内部网关鉴权失败",
+            "details": {},
+        })
+    return await call_next(request)
 
 
 # ── 统一错误契约 {code,message,details} ─────────────────────

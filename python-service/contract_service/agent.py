@@ -130,9 +130,13 @@ def graph_for(gateway: GatewayClient, kind: str):
         if any(not isinstance(v, str) or not v for v in ids) or len(set(ids)) != len(ids):
             return {"error": "工具调用 ID 无效"}
 
+        # M3-2：收尾工具（submit_review/submit_answer）必须最后且唯一——先预扫描，
+        # 在工具真正执行（产生落库副作用）之前拒绝，避免「收尾已提交、后续工具才报错」。
+        names = [(c.get("function") or {}).get("name", "") for c in calls]
+        if any(n == final_tool for n in names[:-1]):
+            return {"error": f"{final_tool} 必须为最后一个调用"}
+
         for call in calls:
-            if report is not None:
-                return {"error": f"{final_tool} 必须为最后一个调用"}
             name = (call.get("function") or {}).get("name", "")
             raw_args = (call.get("function") or {}).get("arguments", "{}")
             # M3-1：未知/越权工具名不再直接转发到 Java 网关，先在本侧校验清单。
