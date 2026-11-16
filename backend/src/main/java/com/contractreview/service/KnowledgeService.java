@@ -48,6 +48,8 @@ public class KnowledgeService {
     /** 知识库版本创建结果。 */
     public record VersionResult(String versionId, String versionLabel, String status) {}
 
+    private record BuildInput(KnowledgeBaseVersion version, List<Map<String, Object>> chunks) {}
+
     private static final String IMPORT_SCOPE = "IMPORT_KNOWLEDGE_SNAPSHOT";
 
     private final KnowledgeRepository knowledgeRepository;
@@ -141,20 +143,28 @@ public class KnowledgeService {
         return snapshotOf(snapshotId, snapshot.sourceId());
     }
 
-    /** 核验通过：PENDING_REVIEW → PUBLISHED，绑定目标知识库版本。 */
+    /** 核验通过：PENDING_REVIEW → PUBLISHED，与加入 DRAFT 版本同事务。 */
     public SnapshotResult approveSnapshot(String snapshotId, String kbVersionId, String operator) {
-        KnowledgeSnapshot snapshot = requireSnapshot(snapshotId);
+        return tx.execute(status -> {
+            KnowledgeBaseVersion version = requireVersion(kbVersionId, true);
+            if (!"DRAFT".equals(version.status())) {
+                throw new ConflictException(ErrorCode.CONFLICT, "仅 DRAFT 版本可加入快照");
+            }
+            KnowledgeSnapshot snapshot = requireSnapshot(snapshotId);
+            publishSnapshot(snapshot, kbVersionId, operator == null ? "system" : operator);
+            knowledgeRepository.insertVersionItem(kbVersionId, snapshotId, snapshot.contentSha256());
+            return snapshotOf(snapshotId, snapshot.sourceId());
+        });
+    }
+
+    private void publishSnapshot(KnowledgeSnapshot snapshot, String kbVersionId, String operator) {
         requireStatus(snapshot, "PENDING_REVIEW", "仅待人工复核快照可核验通过");
-        knowledgeRepository.findKbVersionById(kbVersionId)
-                .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND,
-                        "知识库版本不存在：" + kbVersionId));
-        int changed = knowledgeRepository.approve(snapshotId, kbVersionId, operator);
+        int changed = knowledgeRepository.approve(snapshot.id(), kbVersionId, operator);
         if (changed == 0) {
-            throw new ConflictException(ErrorCode.CONFLICT, "快照状态已变化，核验通过失败：" + snapshotId);
+            throw new ConflictException(ErrorCode.CONFLICT, "快照状态已变化，核验通过失败：" + snapshot.id());
         }
-        knowledgeRepository.insertSnapshotReview(snapshotId, "APPROVE", "PENDING_REVIEW",
+        knowledgeRepository.insertSnapshotReview(snapshot.id(), "APPROVE", "PENDING_REVIEW",
                 "PUBLISHED", operator, null, snapshot.contentSha256());
-        return snapshotOf(snapshotId, snapshot.sourceId());
     }
 
     /** 拒绝：PENDING_VERIFICATION/PENDING_REVIEW → REJECTED，必写原因。 */
@@ -180,7 +190,7 @@ public class KnowledgeService {
 
     // ── 知识库版本创建/构建/激活（T3.3） ──────────────────────
 
-    /** 创建 DRAFT 版本，并把指定待复核快照核验通过后纳入成员（同一事务）。 */
+    /** 创建 DRAFT 版本：发布待复核快照，复用既有已发布快照（同一事务）。 */
     public VersionResult createVersion(String versionLabel, String embeddingModel,
             String embeddingModelVersion, String chunkConfig, String retrievalConfig,
             List<String> snapshotIds, String operator) {
@@ -188,6 +198,9 @@ public class KnowledgeService {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "版本标签 versionLabel 必填");
         }
         List<String> ids = snapshotIds == null ? List.of() : snapshotIds;
+        if (ids.stream().distinct().count() != ids.size()) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "版本成员快照不能重复");
+        }
         String by = operator == null ? "system" : operator;
         String id = UUID.randomUUID().toString();
         return tx.execute(status -> {
@@ -198,14 +211,10 @@ public class KnowledgeService {
                     retrievalConfig == null ? "{}" : retrievalConfig);
             for (String snapshotId : ids) {
                 KnowledgeSnapshot snap = requireSnapshot(snapshotId);
-                requireStatus(snap, "PENDING_REVIEW", "仅待人工复核快照可加入版本");
-                int changed = knowledgeRepository.approve(snapshotId, id, by);
-                if (changed == 0) {
-                    throw new ConflictException(ErrorCode.CONFLICT, "快照状态已变化，加入版本失败：" + snapshotId);
+                if (!"PUBLISHED".equals(snap.publishStatus())) {
+                    publishSnapshot(snap, id, by);
                 }
                 knowledgeRepository.insertVersionItem(id, snapshotId, snap.contentSha256());
-                knowledgeRepository.insertSnapshotReview(snapshotId, "APPROVE", "PENDING_REVIEW",
-                        "PUBLISHED", by, null, snap.contentSha256());
             }
             return new VersionResult(id, versionLabel, "DRAFT");
         });
@@ -213,51 +222,49 @@ public class KnowledgeService {
 
     /** 构建索引：成员 chunk → Python 构建 → 抽样对账 → VALIDATED 或 FAILED。 */
     public VersionResult buildVersion(String versionId) {
-        KnowledgeBaseVersion version = requireVersion(versionId);
-        if (!"DRAFT".equals(version.status())) {
-            throw new ConflictException(ErrorCode.CONFLICT, "仅 DRAFT 版本可构建，当前：" + version.status());
-        }
+        BuildInput input = tx.execute(status -> {
+            KnowledgeBaseVersion version = requireVersion(versionId, true);
+            if (!"DRAFT".equals(version.status()) && !"FAILED".equals(version.status())) {
+                throw new ConflictException(ErrorCode.CONFLICT,
+                        "仅 DRAFT 或 FAILED 版本可构建，当前：" + version.status());
+            }
+            List<Map<String, Object>> chunks = assembleChunks(versionId);
+            if (chunks.isEmpty()) {
+                throw new ConflictException(ErrorCode.VALIDATION_ERROR, "版本无成员 chunk，无法构建索引");
+            }
+            knowledgeRepository.startBuild(versionId);
+            return new BuildInput(version, chunks);
+        });
 
-        List<Map<String, Object>> chunks = assembleChunks(versionId);
-        if (chunks.isEmpty()) {
-            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "版本无成员 chunk，无法构建索引");
-        }
-        knowledgeRepository.updateKbVersionStatus(versionId, "DRAFT", "BUILDING");
-
-        PythonClient.KbBuildResult built;
+        KnowledgeBaseVersion version = input.version();
+        List<Map<String, Object>> chunks = input.chunks();
+        String stage = "索引构建";
         try {
-            built = pythonClient.kbBuild(versionId, version.versionLabel(),
+            PythonClient.KbBuildResult built = pythonClient.kbBuild(versionId, version.versionLabel(),
                     version.embeddingModel(), version.embeddingModelVersion(), chunks);
-        } catch (ConflictException e) {
-            knowledgeRepository.markFailed(versionId, "索引构建失败：" + e.getMessage());
-            throw e;
-        }
-        // M2-2：记录实际加载的模型标识/版本与降级标识，不直接信任客户端传值。
-        knowledgeRepository.markBuilt(versionId, built.collection(),
-                countSnapshots(versionId), built.chunkCount(),
-                built.modelName(), built.modelVersion(), built.degraded());
+            knowledgeRepository.markBuilt(versionId, built.collection(),
+                    countSnapshots(versionId), built.chunkCount(),
+                    built.modelName(), built.modelVersion(), built.degraded());
 
-        List<Map<String, Object>> samples = chunks.stream().limit(3)
-                .map(c -> Map.of("docId", c.get("docId"), "text", c.get("text")))
-                .toList();
-        // Python 不可达（ResourceAccessException）等运行时异常此前会让版本永久停留在 BUILDING；
-        // 统一标记 FAILED 后重抛，避免无恢复路径的中间态。
-        PythonClient.KbValidateResult validated;
-        try {
-            validated = pythonClient.kbValidate(versionId, version.versionLabel(), samples);
+            stage = "索引验证";
+            List<Map<String, Object>> samples = chunks.stream().limit(3)
+                    .map(c -> Map.of("docId", c.get("docId"), "text", c.get("text")))
+                    .toList();
+            PythonClient.KbValidateResult validated = pythonClient.kbValidate(versionId, version.versionLabel(), samples);
+            return tx.execute(status -> {
+                knowledgeRepository.markValidated(versionId, validated.validationStatus(), validated.details());
+                if ("PASSED".equals(validated.validationStatus())) {
+                    knowledgeRepository.updateKbVersionStatus(versionId, "BUILDING", "VALIDATED");
+                } else {
+                    knowledgeRepository.markFailed(versionId, "索引验证未通过");
+                }
+                return versionResult(requireVersion(versionId));
+            });
         } catch (RuntimeException e) {
-            knowledgeRepository.markFailed(versionId, "索引验证失败：" + e.getMessage());
+            String reason = stage + "失败：" + e.getMessage();
+            knowledgeRepository.markFailed(versionId, reason.substring(0, Math.min(reason.length(), 1000)));
             throw e;
         }
-        knowledgeRepository.markValidated(versionId, validated.validationStatus(),
-                validated.details());
-
-        if ("PASSED".equals(validated.validationStatus())) {
-            knowledgeRepository.updateKbVersionStatus(versionId, "BUILDING", "VALIDATED");
-        } else {
-            knowledgeRepository.markFailed(versionId, "索引验证未通过：" + validated.details());
-        }
-        return versionResult(requireVersion(versionId));
     }
 
     /** 激活版本：事务内旧 ACTIVE → RETIRED，新 VALIDATED → ACTIVE。 */
@@ -336,7 +343,11 @@ public class KnowledgeService {
     }
 
     private KnowledgeBaseVersion requireVersion(String versionId) {
-        return knowledgeRepository.findKbVersionById(versionId)
+        return requireVersion(versionId, false);
+    }
+
+    private KnowledgeBaseVersion requireVersion(String versionId, boolean forUpdate) {
+        return knowledgeRepository.findKbVersionById(versionId, forUpdate)
                 .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND,
                         "知识库版本不存在：" + versionId));
     }

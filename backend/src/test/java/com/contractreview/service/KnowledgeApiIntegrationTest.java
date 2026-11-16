@@ -15,6 +15,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.ResourceAccessException;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -130,6 +131,11 @@ class KnowledgeApiIntegrationTest {
                 "全国人大常委会", null, null, null, null);
 
         knowledgeService.submitSnapshot(imported.snapshotId(), "tester");
+        assertThatThrownBy(() -> knowledgeService.approveSnapshot(imported.snapshotId(),
+                "cccccccc-0000-4000-8000-000000000001", "tester"))
+                .isInstanceOf(ConflictException.class);
+        assertThat(knowledgeService.getSnapshot(imported.snapshotId()).get("publishStatus"))
+                .isEqualTo("PENDING_REVIEW");
         VersionResult version = knowledgeService.createVersion("kb-v1", null, null, null, null,
                 null, null);
         SnapshotResult approved = knowledgeService.approveSnapshot(imported.snapshotId(),
@@ -139,6 +145,7 @@ class KnowledgeApiIntegrationTest {
         Map<String, Object> detail = knowledgeService.getSnapshot(imported.snapshotId());
         assertThat(detail.get("publishStatus")).isEqualTo("PUBLISHED");
         assertThat(detail.get("publishedKbVersionId")).isEqualTo(version.versionId());
+        assertThat((List<?>) knowledgeService.getVersion(version.versionId()).get("items")).hasSize(1);
     }
 
     @Test
@@ -264,6 +271,33 @@ class KnowledgeApiIntegrationTest {
     private SnapshotResult importSnapshot(String sourceCode, String content) {
         return knowledgeService.importSnapshot(sourceCode, null, content, "LAW", "MANUAL_IMPORT",
                 "UNKNOWN", null, "机关", null, null, null, null);
+    }
+
+    @Test
+    void 构建中断后可重试原版本并复用既有已发布快照() {
+        knowledgeService.registerSource("src-a", "法规A", "LAW", "机关", "中国大陆", "MANUAL_IMPORT");
+        String content = "第一条 验收标准需明确";
+        mockParse("法规A", content, SHA, List.of(new KnowledgeChunk("c0001", content, 0,
+                content.length(), "ARTICLE", "第一条")));
+        SnapshotResult snapshot = importSnapshot("src-a", content);
+        knowledgeService.submitSnapshot(snapshot.snapshotId(), "tester");
+        VersionResult original = knowledgeService.createVersion("kb-original", null, null, null, null,
+                List.of(snapshot.snapshotId()), "tester");
+        VersionResult version = knowledgeService.createVersion("kb-rebuilt", null, null, null, null,
+                List.of(snapshot.snapshotId()), "tester");
+        assertThat(knowledgeService.getSnapshot(snapshot.snapshotId()).get("publishedKbVersionId"))
+                .isEqualTo(original.versionId());
+
+        when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
+                .thenThrow(new ResourceAccessException("Python 服务不可达"))
+                .thenReturn(new PythonClient.KbBuildResult("kb-rebuilt", 1, false, "model", "v1"));
+        when(pythonClient.kbValidate(anyString(), anyString(), anyList()))
+                .thenReturn(new PythonClient.KbValidateResult("PASSED", "{}"));
+
+        assertThatThrownBy(() -> knowledgeService.buildVersion(version.versionId()))
+                .isInstanceOf(ResourceAccessException.class);
+        assertThat(knowledgeService.getVersion(version.versionId()).get("status")).isEqualTo("FAILED");
+        assertThat(knowledgeService.buildVersion(version.versionId()).status()).isEqualTo("VALIDATED");
     }
 
     @Test

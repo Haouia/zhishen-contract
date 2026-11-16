@@ -445,12 +445,16 @@ public class KnowledgeRepository {
     }
 
     public Optional<KnowledgeBaseVersion> findKbVersionById(String id) {
+        return findKbVersionById(id, false);
+    }
+
+    public Optional<KnowledgeBaseVersion> findKbVersionById(String id, boolean forUpdate) {
         return db.sql("""
                 SELECT id, version_label, status, embedding_model, embedding_model_version,
                        chunk_config, retrieval_config, chroma_collection, snapshot_count, chunk_count,
                        index_degraded
                   FROM knowledge_base_version WHERE id = :id
-                """)
+                """ + (forUpdate ? " FOR UPDATE" : ""))
                 .param("id", id)
                 .query((rs, i) -> new KnowledgeBaseVersion(
                         rs.getString("id"), rs.getString("version_label"), rs.getString("status"),
@@ -487,6 +491,18 @@ public class KnowledgeRepository {
                         nullableInt(rs.getObject("chunk_count")),
                         rs.getBoolean("index_degraded")))
                 .list();
+    }
+
+    /** 锁定版本并检查成员后，清空上次验证结果并开始构建。 */
+    public void startBuild(String id) {
+        db.sql("""
+                UPDATE knowledge_base_version
+                   SET status = 'BUILDING', failure_reason = NULL,
+                       validation_status = 'NOT_RUN', validation_details = NULL
+                 WHERE id = :id
+                """)
+                .param("id", id)
+                .update();
     }
 
     /** 更新版本状态（乐观锁 WHERE status = from）。 */
