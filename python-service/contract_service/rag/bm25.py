@@ -8,6 +8,7 @@ import json
 import math
 from collections import Counter
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import jieba
 
@@ -66,7 +67,14 @@ class BM25:
             "docs": self._docs,
             "df": dict(self._df),
         }
-        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        temporary = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+        temporary_path = Path(temporary.name)
+        try:
+            with temporary:
+                json.dump(payload, temporary, ensure_ascii=False)
+            temporary_path.replace(path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
 
     @classmethod
     def load(cls, path: str | Path) -> "BM25":

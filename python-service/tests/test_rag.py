@@ -190,6 +190,23 @@ def test_bm25关键词检索命中():
     assert ranked[0][0] in ("d1", "d3")
 
 
+def test_bm25保存失败保留上一次索引(tmp_path, monkeypatch):
+    target = tmp_path / "index.json"
+    bm = BM25()
+    bm.index([("old", "验收指标")])
+    bm.save(target)
+    bm.index([("new", "付款期限")])
+
+    def fail_replace(_source, _target):
+        raise OSError("模拟索引替换失败")
+
+    monkeypatch.setattr(type(target), "replace", fail_replace)
+    with pytest.raises(OSError, match="替换失败"):
+        bm.save(target)
+    assert BM25.load(target).search("验收")[0][0] == "old"
+    assert list(tmp_path.iterdir()) == [target]
+
+
 def test_rrf_fuse融合多路召回():
     result = rrf_fuse([["a", "b", "c"], ["b", "a", "d"]], top_n=3)
     ids = [doc_id for doc_id, _ in result]
