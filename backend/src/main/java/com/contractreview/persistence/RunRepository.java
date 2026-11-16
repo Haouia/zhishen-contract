@@ -227,15 +227,21 @@ public class RunRepository {
                 .update() == 1;
     }
 
-    /** 工具调用 +1，上限 {@link com.contractreview.agent.RunLimits#TOOL_CALLS}。 */
-    public boolean tryIncrementToolCalls(String runId) {
-        return db.sql("""
+    /** 工具调用 +1 同时记录执行尝试，上限 {@link com.contractreview.agent.RunLimits#TOOL_CALLS}。 */
+    @Transactional
+    public boolean tryStartToolCall(String runId, String tool) {
+        int updated = db.sql("""
                 UPDATE agent_run SET tool_calls = tool_calls + 1
                  WHERE id = :runId AND tool_calls < :limit
                 """)
                 .param("runId", runId)
                 .param("limit", com.contractreview.agent.RunLimits.TOOL_CALLS)
-                .update() == 1;
+                .update();
+        if (updated == 0) {
+            return false;
+        }
+        insertRunEvent(runId, "TOOL_CALL", tool, "INFO", "调用工具：" + tool, null);
+        return true;
     }
 
     /** 结构重试 +1，上限 {@link com.contractreview.agent.RunLimits#STRUCTURE_RETRIES}。 */
@@ -450,14 +456,24 @@ public class RunRepository {
                 .optional();
     }
 
-    /** 按 run_id 查运行事件（按 seq_no 升序）。 */
+    /** 合并已有状态历史与工具事件，按发生时间生成运行时间线。 */
     public List<RunEvent> findEventsByRunId(String runId) {
         return db.sql("""
-                SELECT id, run_id, seq_no, event_type, tool_name, status, message, details_json,
-                       elapsed_ms, created_at
-                  FROM run_event
-                 WHERE run_id = :runId
-                 ORDER BY seq_no
+                WITH timeline AS (
+                    SELECT CAST(id AS SIGNED) AS id, run_id, seq_no AS event_order, 0 AS source_order,
+                           event_type, tool_name, status, message, details_json, elapsed_ms, created_at
+                      FROM run_event WHERE run_id = :runId
+                    UNION ALL
+                    SELECT -CAST(id AS SIGNED), run_id, id, 1, 'RUN_STATUS', NULL,
+                           CASE WHEN to_status = 'FAILED' THEN 'ERROR' ELSE 'INFO' END,
+                           CONCAT(COALESCE(CONCAT(from_status, ' → '), ''), to_status,
+                                  COALESCE(CONCAT(' · ', reason), '')),
+                           NULL, NULL, changed_at
+                      FROM run_status_history WHERE run_id = :runId
+                )
+                SELECT id, run_id, event_type, tool_name, status, message, details_json, elapsed_ms, created_at,
+                       ROW_NUMBER() OVER (ORDER BY created_at, source_order, event_order) AS seq_no
+                  FROM timeline ORDER BY seq_no
                 """)
                 .param("runId", runId)
                 .query((rs, i) -> new RunEvent(
@@ -488,6 +504,12 @@ public class RunRepository {
                 .param("runId", runId)
                 .query(String.class)
                 .optional();
+        return insertRunEvent(runId, eventType, toolName, status, message, detailsJson);
+    }
+
+    /** 由持有 agent_run 父行锁的事务分配序号。 */
+    private int insertRunEvent(String runId, String eventType, String toolName, String status,
+            String message, String detailsJson) {
         Integer max = db.sql("SELECT COALESCE(MAX(seq_no), 0) FROM run_event WHERE run_id = :runId")
                 .param("runId", runId)
                 .query(Integer.class)

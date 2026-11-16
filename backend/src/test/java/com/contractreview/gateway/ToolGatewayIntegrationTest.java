@@ -1,8 +1,11 @@
 package com.contractreview.gateway;
 
+import com.contractreview.agent.AgentStateMachine;
+import com.contractreview.agent.AgentStateMachine.RunStatus;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
 import com.contractreview.python.PythonClient;
+import com.contractreview.service.RunQueryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +59,8 @@ class ToolGatewayIntegrationTest {
     }
 
     @Autowired ToolGatewayService toolGatewayService;
+    @Autowired AgentStateMachine stateMachine;
+    @Autowired RunQueryService runQueryService;
     @Autowired JdbcClient db;
 
     /** Python 快校验在离线测试中由 mock 顶替（P0：无外部服务也能跑测试）。 */
@@ -124,6 +129,14 @@ class ToolGatewayIntegrationTest {
         assertThat(blocks.get(0).get("id")).isEqualTo("p0001");
         assertThat(blocks.get(0).get("source")).isEqualTo("正文段落 1");
         assertThat(blocks.get(1).get("id")).isEqualTo("p0003");
+
+        assertThat(stateMachine.transition(runId, RunStatus.RUNNING, RunStatus.AWAITING_APPROVAL,
+                "等待审批")).isTrue();
+        assertThat(runQueryService.listEvents(runId)).satisfiesExactly(
+                tool -> assertThat(tool).containsEntry("eventType", "TOOL_CALL")
+                        .containsEntry("toolName", "read_contract_blocks"),
+                status -> assertThat(status).containsEntry("eventType", "RUN_STATUS")
+                        .containsEntry("message", "RUNNING → AWAITING_APPROVAL · 等待审批"));
     }
 
     @Test

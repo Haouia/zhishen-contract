@@ -110,7 +110,7 @@ public class ToolGatewayService {
         if (!toolAllowlist.isAllowed(runId, tool)) {
             throw new ConflictException(ErrorCode.TOOL_NOT_ALLOWED, "工具未在当前任务授权清单内：" + tool);
         }
-        if (!runRepository.tryIncrementToolCalls(runId)) {
+        if (!runRepository.tryStartToolCall(runId, tool)) {
             throw new ConflictException(ErrorCode.LIMIT_EXCEEDED, "工具调用次数达到执行上限");
         }
 

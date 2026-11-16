@@ -69,7 +69,7 @@ public class RunQueryService {
         return m;
     }
 
-    /** 运行事件流（按 seq_no 升序）。 */
+    /** 运行时间线（状态迁移和事件按发生时间排序）。 */
     public List<Map<String, Object>> listEvents(String runId) {
         requireRun(runId);
         return runRepository.findEventsByRunId(runId).stream().map(this::event).toList();
