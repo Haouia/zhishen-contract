@@ -175,14 +175,12 @@
   });
 
   async function probeBackend() {
-    const base = window.CONTRACT_API_BASE || "/api";
+    const probeRunId = "00000000-0000-0000-0000-000000000000";
     try {
-      const resp = await fetch(`${base}/runs/00000000-0000-0000-0000-000000000000`);
-      // 后端可达 = 得到后端真实响应（404 属「运行不存在」，说明 Java 已在服务）；
-      // 502/504（nginx 转发的网关不可达）或 5xx 视为后端未就绪。
-      return resp.status < 500;
-    } catch (_) {
-      return false; // 网络错误：后端不可达
+      const run = await ContractAPI.getRun(probeRunId);
+      return run?.id === probeRunId;
+    } catch (error) {
+      return error.status === 404 && error.code === "NOT_FOUND";
     }
   }
 
@@ -1275,6 +1273,9 @@
   const qaBadge = $("#qaBadge");
   const qaRunId = $("#qaRunId");
   const qaModelSelect = $("#qaModelSelect");
+  const supplementButton = $("#supplementButton");
+  const newQuestionButton = $("#newQuestionButton");
+  const questionPlaceholder = questionInput?.placeholder;
 
   const BUSINESS_STATUS_META = {
     ANSWERED: { badge: "answered", label: "ANSWERED", copy: "业务结果 · 成功回答" },
@@ -1285,10 +1286,23 @@
   };
 
   let scopeVersionIds = []; // 当前选中的合同版本
+  let supplementTarget = null;
+  let supplementing = false;
+
+  function setSupplementTarget(target) {
+    supplementTarget = target;
+    supplementing = false;
+    if (supplementButton) {
+      supplementButton.disabled = !target || !!askButton?.disabled;
+      supplementButton.setAttribute("aria-pressed", "false");
+    }
+    if (questionInput) questionInput.placeholder = questionPlaceholder;
+  }
 
   function buildScopeCards() {
     const versionId = Session.get().versionId;
     const title = Session.get().contractTitle || "当前合同";
+    if (supplementTarget && supplementTarget.versionId !== versionId) setSupplementTarget(null);
     if (!scopeList) return;
     if (!versionId) {
       scopeList.innerHTML = '<p class="knowledge-empty">尚未导入合同，无法进行问答。请先到「合同审查」导入合同。</p>';
@@ -1464,18 +1478,23 @@
     const originalLabel = askButton.innerHTML;
     askButton.disabled = true;
     askButton.textContent = "检索中…";
+    if (supplementButton) supplementButton.disabled = true;
+    if (newQuestionButton) newQuestionButton.disabled = true;
+    const currentVersionId = scopeVersionIds[0];
+    const followUp = supplementing ? supplementTarget : null;
     const modelProfileId = qaModelSelect ? qaModelSelect.value : "";
     try {
       const payload = {
-        questionText: question,
+        questionText: followUp ? `${followUp.questionText}\n补充信息：${question}` : question,
         scopeMode: "CURRENT_CONTRACT",
         contractVersionIds: scopeVersionIds,
         idempotencyKey: ContractAPI.newIdempotencyKey(),
       };
+      if (followUp) payload.relatedRunId = followUp.runId;
       if (modelProfileId) payload.modelProfileId = modelProfileId;
       const resp = await ContractAPI.createQuestion(payload);
       const runId = resp.runId;
-      Session.set({ questionRunId: runId });
+      setSupplementTarget(null);
       Session.logRun({
         runId, runType: "QUESTION", title: question,
         createdAt: new Date().toISOString(), status: resp.status,
@@ -1502,28 +1521,33 @@
       const result = await ContractAPI.getQuestionResult(runId);
       renderAnswer(result);
       renderSupplement(result);
+      if (result.businessStatus === "NEEDS_INFO" && Session.get().versionId === currentVersionId) {
+        setSupplementTarget({ runId, questionText: payload.questionText, versionId: currentVersionId });
+      }
       showToast(answerStatusLabel(result.businessStatus));
     } catch (error) {
       showToast(`问答失败：${error.message}`);
     } finally {
       askButton.disabled = false;
       askButton.innerHTML = originalLabel;
+      if (supplementButton) supplementButton.disabled = !supplementTarget;
+      if (newQuestionButton) newQuestionButton.disabled = false;
     }
   });
 
-  const supplementButton = $("#supplementButton");
-  const newQuestionButton = $("#newQuestionButton");
-
   supplementButton?.addEventListener("click", () => {
-    const relatedRunId = Session.get().questionRunId;
-    if (!relatedRunId) {
-      showToast("还没有已完成的问答，无法补充信息。");
-      return;
+    if (!supplementTarget || !questionInput) return;
+    if (!supplementing) {
+      supplementing = true;
+      supplementButton.setAttribute("aria-pressed", "true");
+      questionInput.value = "";
+      questionInput.placeholder = "填写需要补充的信息";
     }
-    showToast(`补充信息将基于问答运行 ${relatedRunId} 创建关联任务（relatedRunId）。`);
+    questionInput.focus();
   });
 
   newQuestionButton?.addEventListener("click", () => {
+    setSupplementTarget(null);
     if (questionInput) questionInput.value = "";
     if (answerCard) answerCard.innerHTML = '<p class="knowledge-empty">尚未提问。在下方输入问题，只在选定的合同范围内检索并给出带引用的回答。</p>';
     if (supplementList) supplementList.innerHTML = "";
