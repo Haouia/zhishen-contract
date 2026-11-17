@@ -47,7 +47,7 @@ class BudgetServiceTest {
     void 预留未超限时更新账户并记流水() {
         account(10, 20, 100L);
 
-        service.reserve("run-1", 7L, 70);
+        service.reserve("run-1", 7L, 70L);
 
         verify(budgetRepository).updateReserved(80);
         verify(budgetRepository).insertLedger("run-1", 7L, "RESERVE", 70, 80, "预算预留");
@@ -57,7 +57,7 @@ class BudgetServiceTest {
     void 预留超出上限时不发送也不改账户() {
         account(10, 20, 100L);
 
-        assertThatThrownBy(() -> service.reserve("run-1", 7L, 71))
+        assertThatThrownBy(() -> service.reserve("run-1", 7L, 71L))
                 .isInstanceOf(ConflictException.class)
                 .satisfies(e -> assertCode((ConflictException) e, ErrorCode.BUDGET_EXCEEDED));
 
@@ -69,9 +69,24 @@ class BudgetServiceTest {
     void 上限未知时不设限() {
         account(0, 0, null);
 
-        service.reserve("run-1", 7L, 1_000_000);
+        service.reserve("run-1", 7L, 1_000_000L);
 
         verify(budgetRepository).updateReserved(1_000_000);
+    }
+
+    @Test
+    void 零预算允许免费调用但拒绝付费和费用未知的调用() {
+        account(0, 0, 0L);
+        assertThatThrownBy(() -> service.reserve("run-1", 7L, 1L))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertCode((ConflictException) e, ErrorCode.BUDGET_EXCEEDED));
+        assertThatThrownBy(() -> service.reserve("run-1", 8L, null))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertCode((ConflictException) e, ErrorCode.BUDGET_EXCEEDED));
+        verify(budgetRepository, never()).updateReserved(anyLong());
+
+        service.reserve("run-1", 9L, 0L);
+        verify(budgetRepository).insertLedger("run-1", 9L, "RESERVE", 0, 0, "预算预留");
     }
 
     @Test
@@ -138,7 +153,7 @@ class BudgetServiceTest {
     void 预算账户缺失时显式失败() {
         when(configRepository.findBudgetAccountForUpdate()).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.reserve("run-1", 7L, 1))
+        assertThatThrownBy(() -> service.reserve("run-1", 7L, 1L))
                 .isInstanceOf(IllegalStateException.class);
     }
 

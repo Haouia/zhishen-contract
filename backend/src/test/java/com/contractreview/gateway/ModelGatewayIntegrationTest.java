@@ -2,6 +2,7 @@ package com.contractreview.gateway;
 
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
+import com.contractreview.model.ChatModelAdapter;
 import com.contractreview.model.SampleBindingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -22,6 +24,11 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * 模型网关集成测试（Testcontainers MySQL）：离线替身四步脚本 + 样本绑定 + 去重/冲突。
@@ -58,6 +65,7 @@ class ModelGatewayIntegrationTest {
     @Autowired ModelGatewayService modelGatewayService;
     @Autowired SampleBindingService sampleBindingService;
     @Autowired JdbcClient db;
+    @MockitoBean ChatModelAdapter chatModelAdapter;
 
     private String contractVersionId;
 
@@ -142,6 +150,48 @@ class ModelGatewayIntegrationTest {
 
     private static List<Map<String, Object>> tools() {
         return List.of(Map.of("type", "function", "function", Map.of("name", "get_review_rules")));
+    }
+
+    private String seedLiveRun(long limit) {
+        String runId = seedRun();
+        db.sql("""
+                UPDATE agent_run SET mode = 'LIVE', model_identifier = 'deepseek-chat',
+                       model_profile_id = 'aaaaaaaa-0000-4000-8000-000000000003'
+                 WHERE id = :id
+                """).param("id", runId).update();
+        db.sql("UPDATE budget_account SET budget_limit_micro = :limit WHERE id = 1")
+                .param("limit", limit).update();
+        when(chatModelAdapter.maximumCostMicro()).thenReturn(1_000L);
+        return runId;
+    }
+
+    @Test
+    void 零余额时网关不会调用付费模型() {
+        String runId = seedLiveRun(0L);
+        assertThatThrownBy(() -> modelGatewayService.call(runId, 1, messages(), tools()))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ConflictException) e).errorCode())
+                        .isEqualTo(ErrorCode.BUDGET_EXCEEDED));
+        verify(chatModelAdapter, never()).call(any(), anyList(), anyList());
+    }
+
+    @Test
+    void 付费前预留上限且重试不会重复结算() {
+        String runId = seedLiveRun(1_000L);
+        when(chatModelAdapter.call(any(), anyList(), anyList())).thenAnswer(invocation -> {
+            assertThat(db.sql("SELECT reserved_micro FROM budget_account WHERE id = 1")
+                    .query(Long.class).single()).isEqualTo(1_000L);
+            return Map.of("usage", Map.of("cost_micro", 480L, "cost_known", true));
+        });
+
+        modelGatewayService.call(runId, 1, messages(), tools());
+        modelGatewayService.call(runId, 1, messages(), tools());
+
+        verify(chatModelAdapter).call(any(), anyList(), anyList());
+        assertThat(db.sql("SELECT reserved_micro FROM budget_account WHERE id = 1")
+                .query(Long.class).single()).isZero();
+        assertThat(db.sql("SELECT spent_micro FROM budget_account WHERE id = 1")
+                .query(Long.class).single()).isEqualTo(480L);
     }
 
     @Test

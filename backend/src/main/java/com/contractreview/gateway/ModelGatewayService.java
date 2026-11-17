@@ -65,6 +65,8 @@ public class ModelGatewayService {
     private final TransactionTemplate tx;
     private final JsonMapper mapper = Json.MAPPER;
 
+    private record Reservation(long callId, long amountMicro) {}
+
     public ModelGatewayService(ExternalCallService externalCallService,
             ExternalCallRepository externalCallRepository, BudgetService budgetService,
             RunRepository runRepository, ConfigRepository configRepository,
@@ -115,10 +117,11 @@ public class ModelGatewayService {
         boolean question = "QUESTION".equals(run.runType());
         JsonNode report = offline ? offlineFixture(run, question) : null;
 
-        long callId = reserveCall(runId, stepNo, profile, request, requestSha256);
-        Map<String, Object> response = dispatchOrFail(runId, callId, offline, question, profile,
+        Long maximumCost = offline ? Long.valueOf(0) : chatModelAdapter.maximumCostMicro();
+        Reservation reservation = reserveCall(runId, stepNo, profile, request, requestSha256, maximumCost);
+        Map<String, Object> response = dispatchOrFail(runId, reservation, offline, question, profile,
                 stepNo, messages, tools, report);
-        completeCall(runId, callId, response);
+        completeCall(runId, reservation, response);
         return response;
     }
 
@@ -186,8 +189,8 @@ public class ModelGatewayService {
     }
 
     /** ① 事务：RESERVED → 预算预留 → SENDING（离线替身免费，金额 0、费用已知）。 */
-    private long reserveCall(String runId, int stepNo, ModelProfile profile,
-            Map<String, Object> request, String requestSha256) {
+    private Reservation reserveCall(String runId, int stepNo, ModelProfile profile,
+            Map<String, Object> request, String requestSha256, Long maximumCost) {
         return tx.execute(status -> {
             // 计数上限：模型轮次 <8 用受影响行数强制（DB CHECK 兜底），超限未发送任何请求
             if (!runRepository.tryIncrementModelRounds(runId)) {
@@ -195,14 +198,14 @@ public class ModelGatewayService {
             }
             long id = externalCallRepository.insertReserved(runId, stepNo, "MODEL",
                     profile.provider(), requestSha256, fingerprint.canonicalize(request));
-            budgetService.reserve(runId, id, 0L);
+            long amountMicro = budgetService.reserve(runId, id, maximumCost);
             externalCallRepository.markSending(id);
-            return id;
+            return new Reservation(id, amountMicro);
         });
     }
 
     /** ② 无事务分派（离线替身内存 / 真实模型禁自动重试）；异常时按语义落库并退费。 */
-    private Map<String, Object> dispatchOrFail(String runId, long callId, boolean offline,
+    private Map<String, Object> dispatchOrFail(String runId, Reservation reservation, boolean offline,
             boolean question, ModelProfile profile, int stepNo, List<Map<String, Object>> messages,
             List<Map<String, Object>> tools, JsonNode report) {
         try {
@@ -210,7 +213,10 @@ public class ModelGatewayService {
         } catch (UncertainSendException e) {
             // ③ 事务：保持预留 + run 转 PENDING 待人工核对
             tx.executeWithoutResult(status -> {
-                externalCallRepository.markUncertain(callId, ErrorCode.UNCERTAIN_CALL.code(), e.getMessage());
+                if (externalCallRepository.markUncertain(reservation.callId(),
+                        ErrorCode.UNCERTAIN_CALL.code(), e.getMessage()) == 0) {
+                    return;
+                }
                 // 乐观锁：状态已被并发修改（如恢复服务已转 PENDING/FAILED）时放弃迁移，
                 // 不覆盖他人结果；external_call 的 UNCERTAIN 记录保留，供人工核对。
                 boolean moved = stateMachine.transition(runId, AgentStateMachine.RunStatus.RUNNING,
@@ -222,34 +228,37 @@ public class ModelGatewayService {
             throw new ConflictException(ErrorCode.UNCERTAIN_CALL, e.getMessage());
         } catch (ConflictException e) {
             // ③ 事务：失败 → 释放预留 + 退模型轮次（明确失败未产生费用）
-            failCall(runId, callId, e.errorCode().code(), e.getMessage());
+            failCall(runId, reservation, e.errorCode().code(), e.getMessage());
             throw e;
         } catch (RuntimeException e) {
             // ③ 事务：失败 → 释放预留 + 退模型轮次
-            failCall(runId, callId, ErrorCode.INTERNAL_ERROR.code(), e.getMessage());
+            failCall(runId, reservation, ErrorCode.INTERNAL_ERROR.code(), e.getMessage());
             throw e;
         }
     }
 
     /** ③ 事务：失败落库、释放预算预留并退回模型轮次。 */
-    private void failCall(String runId, long callId, String code, String message) {
+    private void failCall(String runId, Reservation reservation, String code, String message) {
         tx.executeWithoutResult(status -> {
-            externalCallRepository.markFailed(callId, code, message);
-            budgetService.release(runId, callId, 0L);
-            runRepository.decrementModelRounds(runId);
+            if (externalCallRepository.markFailed(reservation.callId(), code, message) == 1) {
+                budgetService.release(runId, reservation.callId(), reservation.amountMicro());
+                runRepository.decrementModelRounds(runId);
+            }
         });
     }
 
     /** ③ 事务：DONE → 结算（离线替身费用 0；真实模型按用量×单价计费，未知则显式 NULL）。 */
-    private void completeCall(String runId, long callId, Map<String, Object> response) {
+    private void completeCall(String runId, Reservation reservation, Map<String, Object> response) {
         String payload = fingerprint.canonicalize(response);
         Map<String, Object> usage = usageOf(response);
         Long costMicro = costMicroOf(usage);
         boolean costKnown = costKnownOf(usage);
         tx.executeWithoutResult(status -> {
-            externalCallRepository.markDone(callId, payload, fingerprint.sha256Hex(payload),
-                    fingerprint.canonicalize(usage), null, costMicro, "CNY", costKnown, null, null);
-            budgetService.settle(runId, callId, 0L, costMicro);
+            if (externalCallRepository.markDone(reservation.callId(), payload, fingerprint.sha256Hex(payload),
+                    fingerprint.canonicalize(usage), null, costMicro, "CNY", costKnown, null, null) == 0) {
+                throw new ConflictException(ErrorCode.UNCERTAIN_CALL, "调用状态已变化，请核对运行审计");
+            }
+            budgetService.settle(runId, reservation.callId(), reservation.amountMicro(), costMicro);
         });
     }
 

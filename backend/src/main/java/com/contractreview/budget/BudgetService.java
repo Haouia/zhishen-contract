@@ -26,16 +26,23 @@ public class BudgetService {
         this.budgetRepository = budgetRepository;
     }
 
-    /** 预留预估费用；预算上限未知（NULL）时不设限。 */
-    public void reserve(String runId, Long callId, long amountMicro) {
+    /** 预留单次费用上限；费用未知时，仅无上限账户允许发送。 */
+    public long reserve(String runId, Long callId, Long maximumCostMicro) {
         BudgetAccount acct = lockAccount();
-        if (acct.limitMicro() != null
-                && acct.reservedMicro() + acct.spentMicro() + amountMicro > acct.limitMicro()) {
-            throw new ConflictException(ErrorCode.BUDGET_EXCEEDED, "预算不足，未发送调用");
+        long amountMicro = maximumCostMicro == null ? 0L : maximumCostMicro;
+        if (acct.limitMicro() != null) {
+            if (maximumCostMicro == null) {
+                throw new ConflictException(ErrorCode.BUDGET_EXCEEDED, "模型费用上限未知，未发送调用");
+            }
+            long unspent = Math.max(0L, acct.limitMicro() - acct.spentMicro());
+            if (amountMicro > Math.max(0L, unspent - acct.reservedMicro())) {
+                throw new ConflictException(ErrorCode.BUDGET_EXCEEDED, "预算不足，未发送调用");
+            }
         }
-        long newReserved = acct.reservedMicro() + amountMicro;
+        long newReserved = Math.addExact(acct.reservedMicro(), amountMicro);
         budgetRepository.updateReserved(newReserved);
         budgetRepository.insertLedger(runId, callId, "RESERVE", amountMicro, newReserved, "预算预留");
+        return amountMicro;
     }
 
     /**
@@ -69,7 +76,7 @@ public class BudgetService {
         if (actualCostMicro == null) {
             budgetRepository.incrementUnknownCostCalls();
         } else {
-            long newSpent = acct.spentMicro() + actualCostMicro;
+            long newSpent = Math.addExact(acct.spentMicro(), actualCostMicro);
             budgetRepository.updateSpent(newSpent);
             budgetRepository.insertLedger(runId, callId, "SPEND", actualCostMicro, newSpent, "实际费用结算");
         }

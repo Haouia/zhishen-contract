@@ -36,6 +36,7 @@ public class ChatModelAdapter {
     private final String model;
     private final double inputPriceYuanPerMillion;
     private final double outputPriceYuanPerMillion;
+    private final int contextTokens;
     private final JsonMapper mapper = Json.MAPPER;
 
     public ChatModelAdapter(
@@ -44,17 +45,32 @@ public class ChatModelAdapter {
             @Value("${app.deepseek.model:deepseek-chat}") String model,
             @Value("${app.deepseek.input-price-yuan-per-million:0}") double inputPriceYuanPerMillion,
             @Value("${app.deepseek.output-price-yuan-per-million:0}") double outputPriceYuanPerMillion,
+            @Value("${app.deepseek.context-tokens:1048576}") int contextTokens,
             @Value("${app.deepseek.connect-timeout:30s}") Duration connectTimeout,
             @Value("${app.deepseek.read-timeout:180s}") Duration readTimeout) {
         this.apiKey = apiKey;
         this.model = model;
         this.inputPriceYuanPerMillion = inputPriceYuanPerMillion;
         this.outputPriceYuanPerMillion = outputPriceYuanPerMillion;
+        if (contextTokens < 1) {
+            throw new IllegalArgumentException("DEEPSEEK_CONTEXT_TOKENS 必须为正整数");
+        }
+        this.contextTokens = contextTokens;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         // 超时可通过 app.deepseek.* 覆盖（与 PythonClient 的 python-service.* 风格一致）。
         requestFactory.setConnectTimeout(connectTimeout);
         requestFactory.setReadTimeout(readTimeout);
         this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
+    }
+
+    /** 调用费用上限（微元）；配置缺少可信单价时返回 null。 */
+    public Long maximumCostMicro() {
+        if (!hasPrices()) {
+            return null;
+        }
+        // shortcut: 按整个上下文的最高单价预留，接入可验证的逐请求用量上限后可收紧。
+        double maximum = contextTokens * Math.max(inputPriceYuanPerMillion, outputPriceYuanPerMillion);
+        return maximum < Long.MAX_VALUE ? (long) Math.ceil(maximum) : null;
     }
 
     /**
@@ -95,10 +111,13 @@ public class ChatModelAdapter {
                             }
                             return node;
                         } catch (JacksonException e) {
+                            if (response.getStatusCode().is2xxSuccessful()) {
+                                throw new UncertainSendException("模型响应无法解析，费用待核对，禁止自动重发", e);
+                            }
                             throw new ConflictException(ErrorCode.MODEL_ERROR, "DeepSeek 响应不是合法 JSON");
                         }
                     });
-        } catch (ConflictException e) {
+        } catch (ConflictException | UncertainSendException e) {
             throw e;
         } catch (Exception e) {
             // 读超时：请求可能已送达、响应丢失，禁止自动重发（会重复计费）；
@@ -121,11 +140,16 @@ public class ChatModelAdapter {
         }
 
         // 用量与费用：单价（元/百万 token）× tokens = 微单位费用（1 元 = 1,000,000 微）
-        int inputTokens = resp.path("usage").path("prompt_tokens").asInt(0);
-        int outputTokens = resp.path("usage").path("completion_tokens").asInt(0);
+        JsonNode prompt = resp.path("usage").path("prompt_tokens");
+        JsonNode completion = resp.path("usage").path("completion_tokens");
+        if (!validTokenCount(prompt) || !validTokenCount(completion)) {
+            throw new UncertainSendException("模型响应缺少有效用量，费用待核对，禁止自动重发");
+        }
+        int inputTokens = prompt.asInt();
+        int outputTokens = completion.asInt();
         // 单价必须两者齐全才算费用已知：缺任一方，其 token 会按 0 计费而低估费用，
         // 应落入未知费用路径（cost_micro=null），而非误记 cost_known=true。
-        boolean costKnown = inputPriceYuanPerMillion > 0 && outputPriceYuanPerMillion > 0;
+        boolean costKnown = hasPrices();
         long costMicro = Math.round(inputTokens * inputPriceYuanPerMillion
                 + outputTokens * outputPriceYuanPerMillion);
 
@@ -140,6 +164,15 @@ public class ChatModelAdapter {
         result.put("usage", usage);
         result.put("model", model);
         return result;
+    }
+
+    private boolean hasPrices() {
+        return Double.isFinite(inputPriceYuanPerMillion) && inputPriceYuanPerMillion > 0
+                && Double.isFinite(outputPriceYuanPerMillion) && outputPriceYuanPerMillion > 0;
+    }
+
+    private static boolean validTokenCount(JsonNode count) {
+        return count.isIntegralNumber() && count.canConvertToInt() && count.asInt() >= 0;
     }
 
     /** 超时判定（含连接/读取超时；连接未建立也可按保守的 UNCERTAIN 处理，避免重复计费）。 */

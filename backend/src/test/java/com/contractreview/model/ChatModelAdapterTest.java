@@ -41,7 +41,7 @@ class ChatModelAdapterTest {
 
     private ChatModelAdapter adapter(String baseUrl, Duration readTimeout) {
         return new ChatModelAdapter("test-key", baseUrl, "deepseek-chat", 1.0, 2.0,
-                Duration.ofSeconds(2), readTimeout);
+                128_000, Duration.ofSeconds(2), readTimeout);
     }
 
     private HttpServer start(int status, String body, long delayMillis) throws IOException {
@@ -117,5 +117,16 @@ class ChatModelAdapterTest {
         // 单价 1 元/百万输入 + 2 元/百万输出：100*1 + 50*2 = 200 微
         assertThat(usage.get("cost_known")).isEqualTo(true);
         assertThat(usage.get("cost_micro")).isEqualTo(200L);
+        assertThat(adapter.maximumCostMicro()).isEqualTo(256_000L);
+    }
+
+    @Test
+    void 返回成功但缺少用量时保留预留待核对() throws IOException {
+        HttpServer s = start(200, "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}", 0);
+        ChatModelAdapter adapter = adapter("http://127.0.0.1:" + s.getAddress().getPort(),
+                Duration.ofSeconds(2));
+        assertThatThrownBy(() -> adapter.call(PROFILE, List.of(), List.of()))
+                .isInstanceOf(UncertainSendException.class)
+                .hasMessageContaining("费用待核对");
     }
 }
