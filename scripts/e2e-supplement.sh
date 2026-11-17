@@ -28,7 +28,7 @@ echo "==> 1) 制造发送不明调用（SIMULATED MCP UNCERTAIN）"
 RUN_ID=$(sql "SELECT UUID()" | tr -d '\r')
 CALL_SHA=$(printf 'c%.0s' {1..64})
 sql "INSERT INTO agent_run (id,run_type,status,mode,knowledge_base_version_id,model_identifier,query_date,request_sha256) VALUES ('$RUN_ID','QUESTION','PENDING','OFFLINE','cccccccc-0000-4000-8000-000000000001','offline-dummy',CURDATE(),'$(printf 'a%.0s' {1..64})')"
-sql "INSERT INTO external_call (run_id,step_no,call_kind,provider,tool_name,request_sha256,request_summary,send_state) VALUES ('$RUN_ID',9,'LEGAL_MCP','SIMULATED','search_legal_references','$CALL_SHA','{}','UNCERTAIN')"
+sql "INSERT INTO external_call (run_id,step_no,call_kind,provider,tool_name,request_sha256,request_summary,send_state) VALUES ('$RUN_ID',9,'LEGAL_MCP','SIMULATED','search_law_articles','$CALL_SHA','{}','UNCERTAIN')"
 CALL_ID=$(sql "SELECT id FROM external_call WHERE run_id='$RUN_ID' ORDER BY id DESC LIMIT 1" | tr -d '\r')
 echo "  runId=$RUN_ID callId=$CALL_ID"
 

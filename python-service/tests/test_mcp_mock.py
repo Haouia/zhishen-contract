@@ -129,35 +129,39 @@ def _client(url, headers, timeout):
 def test_tools_list_and_search(server):
     async def run():
         names = await _list_tool_names(server.url)
-        assert names == ["search_legal_references", "get_legal_reference"], names
+        assert names == ["search_law_articles"], names
 
-        result = await _call_tool(server.url, "search_legal_references",
-                                  {"query": "违约金", "filters": None})
+        result = await _call_tool(server.url, "search_law_articles",
+                                  {"query_text": "违约金"})
         assert not result.isError, result
         payload = _payload(result)
-        assert "results" in payload
-        ids = {r["ref_id"] for r in payload["results"]}
-        assert "civil-585" in ids  # 违约金 → 民法典 585 条
+        assert "result" in payload
+        gids = {r["gid"] for r in payload["result"]}
+        assert "civil-585" in gids  # 违约金 → 民法典 585 条
 
     asyncio.run(run())
 
 
 def test_get_legal_reference_full_text(server):
     async def run():
-        result = await _call_tool(server.url, "get_legal_reference", {"ref_id": "civil-577"})
+        # get_legal_reference 复用 search_law_articles，query_text 为 gid 时精确返回单条
+        result = await _call_tool(server.url, "search_law_articles", {"query_text": "civil-577"})
         assert not result.isError, result
-        payload = _payload(result)
-        assert payload["ref_id"] == "civil-577"
-        assert payload["effect_status"] == "IN_FORCE"
-        assert "违约责任" in payload["content"]
+        hits = _payload(result)["result"]
+        assert len(hits) == 1
+        assert hits[0]["gid"] == "civil-577"
+        assert hits[0]["timeliness"] == "IN_FORCE"
+        assert "违约责任" in hits[0]["article_content"]
 
     asyncio.run(run())
 
 
 def test_get_legal_reference_missing(server):
     async def run():
-        result = await _call_tool(server.url, "get_legal_reference", {"ref_id": "nope"})
-        assert result.isError, "未知条文应返回 MCP 错误"
+        # 不存在的 gid 按搜索语义返回空结果（非 MCP 错误）
+        result = await _call_tool(server.url, "search_law_articles", {"query_text": "nope"})
+        assert not result.isError, result
+        assert _payload(result)["result"] == []
 
     asyncio.run(run())
 
@@ -178,7 +182,7 @@ def test_fault_auth_accepts_good_token():
     srv = _MockServer(token="secret")
     try:
         names = asyncio.run(_list_tool_names(srv.url, token="secret", timeout=5))
-        assert "search_legal_references" in names
+        assert "search_law_articles" in names
     finally:
         srv.close()
 
@@ -187,7 +191,7 @@ def test_fault_rate_limit_returns_error():
     srv = _MockServer(fail_mode="rate_limit")
     try:
         result = asyncio.run(
-            _call_tool(srv.url, "search_legal_references", {"query": "合同", "filters": None}))
+            _call_tool(srv.url, "search_law_articles", {"query_text": "合同"}))
         assert result.isError, "限流模式应返回 MCP 错误"
     finally:
         srv.close()
@@ -197,9 +201,9 @@ def test_fault_schema_changed():
     srv = _MockServer(fail_mode="schema_changed")
     try:
         result = asyncio.run(
-            _call_tool(srv.url, "search_legal_references", {"query": "合同", "filters": None}))
+            _call_tool(srv.url, "search_law_articles", {"query_text": "合同"}))
         payload = _payload(result)
-        assert "results" not in payload and "items" in payload, "字段名漂移为 items"
+        assert "result" not in payload and "items" in payload, "字段名漂移为 items"
         assert "reference_id" in payload["items"][0], "字段名漂移为 reference_id"
     finally:
         srv.close()
@@ -209,9 +213,9 @@ def test_fault_no_content():
     srv = _MockServer(fail_mode="no_content")
     try:
         result = asyncio.run(
-            _call_tool(srv.url, "get_legal_reference", {"ref_id": "civil-577"}))
+            _call_tool(srv.url, "search_law_articles", {"query_text": "civil-577"}))
         payload = _payload(result)
-        assert payload["content"] == "", "缺正文模式 content 应为空"
+        assert payload["result"][0]["article_content"] == "", "缺正文模式 article_content 应为空"
     finally:
         srv.close()
 
@@ -224,8 +228,8 @@ def test_fault_timeout():
                 await session.initialize()
                 # 工具阻塞 5s，客户端 1s 超时 → asyncio.TimeoutError
                 await asyncio.wait_for(
-                    session.call_tool("search_legal_references",
-                                      {"query": "合同", "filters": None}),
+                    session.call_tool("search_law_articles",
+                                      {"query_text": "合同"}),
                     timeout=1)
 
         with pytest.raises(Exception):

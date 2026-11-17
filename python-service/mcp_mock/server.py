@@ -1,10 +1,10 @@
 """模拟法律 MCP 服务（阶段⑤ T5.1）。
 
 用官方 mcp Python SDK（FastMCP）走**真实 MCP 协议**（FR-EXT-002，不得自造伪协议），
-Streamable HTTP 暴露于 127.0.0.1:8200。提供两个远端工具：
+Streamable HTTP 暴露于 127.0.0.1:8200。提供单一远端工具：
 
-- ``search_legal_references(query, filters)`` —— 按关键词检索公开法律法规条文摘录；
-- ``get_legal_reference(ref_id)`` —— 读取单条条文全文。
+- ``search_law_articles(query_text)`` —— 按关键词检索北大法宝条文；``query_text`` 为
+  条文 ``gid`` 时精确返回单条（供 ``get_legal_reference`` 复用取全文）。
 
 数据来自 ``fixtures.json``（演示夹具，公开法律法规条文摘录，非法律意见）。
 
@@ -107,7 +107,7 @@ def build_server() -> FastMCP:
 
     mcp = FastMCP(
         "legal-mcp",
-        instructions="演示法律 MCP 服务：search_legal_references / get_legal_reference。"
+        instructions="演示法律 MCP 服务：search_law_articles（北大法宝语义）。"
                      "夹具数据（公开法律法规条文摘录），非法律意见。",
         host=host,
         port=port,
@@ -118,79 +118,61 @@ def build_server() -> FastMCP:
 
     fixtures = _load_fixtures()
 
-    @mcp.tool()
-    async def search_legal_references(query: str, filters: dict | None = None) -> dict:
-        """按关键词检索公开法律法规条文摘录（演示夹具）。
+    def _pkulaw_hit(ref: dict) -> dict:
+        """单条夹具 → 北大法宝 search_law_articles 命中项（不含内部 keywords）。"""
+        return {
+            "gid": ref["gid"],
+            "law_title": ref["law_title"],
+            "article_label": ref.get("article_label"),
+            "timeliness": ref.get("timeliness"),
+            "article_content": ref.get("article_content", ""),
+            "issue_department": ref.get("issue_department"),
+            "issue_date": ref.get("issue_date"),
+            "implementation_date": ref.get("implementation_date"),
+            "citation": ref.get("citation"),
+        }
 
-        返回 ``{"results": [{ref_id, title, article_no, effect_status, snippet}]}``。
-        ``filters`` 支持 ``title``（子串）与 ``effect_status``（精确）。
+    @mcp.tool()
+    async def search_law_articles(query_text: str) -> dict:
+        """按 query_text 检索北大法宝条文（演示夹具）。
+
+        ``query_text`` 为条文 ``gid`` 时精确返回单条（供 get_legal_reference 取全文），
+        否则按关键词子串匹配多条。返回 ``{"result": [{gid, law_title, article_label,
+        timeliness, article_content, issue_department, issue_date, implementation_date,
+        citation}]}``。
         """
         await _apply_pre_fault(fail_mode)
-        filters = filters or {}
-        results = []
-        for ref in fixtures:
-            haystack = " ".join([
-                ref.get("title", ""),
-                ref.get("article_no", ""),
-                ref.get("content", ""),
-                " ".join(ref.get("keywords", [])),
-            ])
-            if query and query not in haystack:
-                continue
-            if filters.get("title") and filters["title"] not in ref.get("title", ""):
-                continue
-            if filters.get("effect_status") and filters["effect_status"] != ref.get("effect_status"):
-                continue
-            results.append({
-                "ref_id": ref["ref_id"],
-                "title": ref["title"],
-                "article_no": ref.get("article_no"),
-                "effect_status": ref.get("effect_status"),
-                "snippet": ref.get("content", "")[:100],
-            })
-        # schema_changed：字段名漂移（results→items、ref_id→reference_id、snippet→body）
+        query_text = (query_text or "").strip()
+        exact = [r for r in fixtures if r["gid"] == query_text]
+        if exact:
+            hits = exact
+        else:
+            hits = [
+                r for r in fixtures
+                if query_text in " ".join([
+                    r.get("law_title", ""),
+                    r.get("article_label", ""),
+                    r.get("article_content", ""),
+                    " ".join(r.get("keywords", [])),
+                ])
+            ]
+        # schema_changed：字段名漂移（result→items、gid→reference_id、article_content→body）
         if fail_mode == FAIL_SCHEMA_CHANGED:
             return {
                 "items": [
                     {
-                        "reference_id": r["ref_id"],
-                        "title": r["title"],
-                        "article_no": r["article_no"],
-                        "effect_status": r["effect_status"],
-                        "body": r["snippet"],
+                        "reference_id": r["gid"],
+                        "title": r["law_title"],
+                        "article_no": r.get("article_label"),
+                        "body": r.get("article_content", ""),
                     }
-                    for r in results
+                    for r in hits
                 ]
             }
-        return {"results": results}
-
-    @mcp.tool()
-    async def get_legal_reference(ref_id: str) -> dict:
-        """读取单条法律条文全文（演示夹具）。"""
-        await _apply_pre_fault(fail_mode)
-        ref = next((r for r in fixtures if r["ref_id"] == ref_id), None)
-        if ref is None:
-            raise ValueError(f"未找到条文：{ref_id}")
-        content = "" if fail_mode == FAIL_NO_CONTENT else ref.get("content", "")
-        # schema_changed：content 字段名漂移为 body
-        if fail_mode == FAIL_SCHEMA_CHANGED:
-            return {
-                "ref_id": ref["ref_id"],
-                "title": ref["title"],
-                "article_no": ref.get("article_no"),
-                "body": content,
-            }
-        return {
-            "ref_id": ref["ref_id"],
-            "title": ref["title"],
-            "article_no": ref.get("article_no"),
-            "issuer": ref.get("issuer"),
-            "issue_date": ref.get("issue_date"),
-            "effective_date": ref.get("effective_date"),
-            "effect_status": ref.get("effect_status"),
-            "effect_status_source": ref.get("effect_status_source"),
-            "content": content,
-        }
+        # no_content：缺正文（article_content 置空）
+        if fail_mode == FAIL_NO_CONTENT:
+            hits = [{**r, "article_content": ""} for r in hits]
+        return {"result": [_pkulaw_hit(r) for r in hits]}
 
     return mcp
 
