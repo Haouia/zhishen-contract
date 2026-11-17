@@ -134,15 +134,19 @@ public class ManualReviewService {
                         "manuallyConfirmedDone", true,
                         "operator", operator,
                         "vendorBasis", vendorBasis));
-                externalCallRepository.confirmDone(call.id(), payload, fingerprint.sha256Hex(payload));
+                if (externalCallRepository.confirmDone(call.id(), payload, fingerprint.sha256Hex(payload)) == 0) {
+                    throw new ConflictException(ErrorCode.CONFLICT, "调用已被处理，请刷新后核对");
+                }
                 if (reservedMicro != null) {
                     budgetService.settle(runId, call.id(), reservedMicro, null);
                     budgetReserveReleased = true;
                 }
             }
             case "CONFIRMED_NOT_SENT" -> {
-                externalCallRepository.confirmFailed(call.id(), ErrorCode.UNCERTAIN_CALL.code(),
-                        "人工核对确认未发送：" + vendorBasis);
+                if (externalCallRepository.confirmFailed(call.id(), ErrorCode.UNCERTAIN_CALL.code(),
+                        "人工核对确认未发送：" + vendorBasis) == 0) {
+                    throw new ConflictException(ErrorCode.CONFLICT, "调用已被处理，请刷新后核对");
+                }
                 if (reservedMicro != null) {
                     budgetService.release(runId, call.id(), reservedMicro);
                     budgetReserveReleased = true;

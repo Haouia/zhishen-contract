@@ -12,6 +12,8 @@ import com.contractreview.persistence.KnowledgeRepository.KnowledgeSnapshot;
 import com.contractreview.persistence.KnowledgeRepository.KnowledgeSource;
 import com.contractreview.python.PythonClient;
 import com.contractreview.python.PythonClient.KnowledgeParseResult;
+import jakarta.annotation.PostConstruct;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,6 +38,7 @@ import java.util.UUID;
  * （{@code chk_ksn_published}），因此核验通过 {@code approve} 需先有目标知识库版本。</p>
  */
 @Service
+@DependsOnDatabaseInitialization
 public class KnowledgeService {
 
     /** 来源登记结果。 */
@@ -68,6 +71,12 @@ public class KnowledgeService {
         this.idempotencyService = idempotencyService;
         this.hitResolver = hitResolver;
         this.tx = new TransactionTemplate(transactionManager);
+    }
+
+    @PostConstruct
+    void recoverInterruptedBuilds() {
+        // shortcut: 单 Java 实例在接收请求前恢复，部署多个实例时须按构建租约识别遗留任务。
+        knowledgeRepository.failInterruptedBuilds();
     }
 
     // ── 资料登记 ───────────────────────────────────────────────

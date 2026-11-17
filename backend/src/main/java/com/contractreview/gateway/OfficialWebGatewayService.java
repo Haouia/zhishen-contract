@@ -113,6 +113,12 @@ public class OfficialWebGatewayService {
         if (query.isBlank()) {
             return degradedSearch("FAILED", ErrorCode.VALIDATION_ERROR.code(), "缺少参数 query");
         }
+        List<OfficialSource> sources = knowledgeRepository.findEnabledOfficialSources().stream()
+                .filter(source -> source.searchUrl() != null && !source.searchUrl().isBlank())
+                .toList();
+        if (sources.isEmpty()) {
+            return degradedSearch("SKIPPED", "OFFICIAL_WEB_DISABLED", "未配置可搜索的官方来源");
+        }
 
         Map<String, Object> outbound = new LinkedHashMap<>();
         outbound.put("tool", "search_official_sources");
@@ -128,21 +134,31 @@ public class OfficialWebGatewayService {
         }
         try {
             List<Map<String, Object>> hits = new ArrayList<>();
-            for (OfficialSource source : knowledgeRepository.findEnabledOfficialSources()) {
-                if (source.searchUrl() == null || source.searchUrl().isBlank()) {
-                    continue;  // 无稳定搜索端点（如 SPA），仅正文直取
+            Map<String, String> sourceErrors = new LinkedHashMap<>();
+            for (OfficialSource source : sources) {
+                try {
+                    hits.addAll(scrapeSearch(source, query));
+                } catch (RuntimeException e) {
+                    sourceErrors.put(source.sourceCode(), classify(e).code());
                 }
-                hits.addAll(scrapeSearch(source, query));
             }
-            String payload = mapper.writeValueAsString(Map.of("hits", hits));
-            settleOk(r, runId, payload, hits.size() + " 条命中");
+            if (sourceErrors.size() == sources.size()) {
+                Map<String, Object> failure = settleFail(r, true, ErrorCode.OFFICIAL_WEB_UNREACHABLE,
+                        "所有官方搜索来源均失败：" + sourceErrors);
+                failure.put("sourceErrors", sourceErrors);
+                return failure;
+            }
+            String attemptStatus = hits.isEmpty() ? "INSUFFICIENT" : "SUCCEEDED";
+            String payload = mapper.writeValueAsString(Map.of("hits", hits, "sourceErrors", sourceErrors));
+            settleOk(r, attemptStatus, payload, hits.size() + " 条命中，" + sourceErrors.size() + " 个来源失败");
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("hits", hits);
+            result.put("sourceErrors", sourceErrors);
             result.put("unverified", true);
-            result.put("supplement", supplementMeta("SUCCEEDED", null, null));
+            result.put("supplement", supplementMeta(attemptStatus, null, null));
             return result;
         } catch (RuntimeException e) {
-            return settleFail(r, runId, true, classify(e), e.getMessage());
+            return settleFail(r, true, classify(e), e.getMessage());
         }
     }
 
@@ -173,7 +189,7 @@ public class OfficialWebGatewayService {
         try {
             String text = toText(get(url));
             String payload = mapper.writeValueAsString(Map.of("url", url, "text", text));
-            settleOk(r, runId, payload, text.length() + " 字符");
+            settleOk(r, "SUCCEEDED", payload, text.length() + " 字符");
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("url", url);
             result.put("source", source.sourceCode());
@@ -183,7 +199,7 @@ public class OfficialWebGatewayService {
             result.put("supplement", supplementMeta("SUCCEEDED", null, null));
             return result;
         } catch (RuntimeException e) {
-            return settleFail(r, runId, false, classify(e), e.getMessage());
+            return settleFail(r, false, classify(e), e.getMessage());
         }
     }
 
@@ -191,16 +207,7 @@ public class OfficialWebGatewayService {
     private List<Map<String, Object>> scrapeSearch(OfficialSource source, String query) {
         List<Map<String, Object>> hits = new ArrayList<>();
         String url = source.searchUrl().replace("{query}", encode(query));
-        String html;
-        try {
-            html = get(url);
-        } catch (RuntimeException e) {
-            Map<String, Object> h = new LinkedHashMap<>();
-            h.put("source", source.sourceCode());
-            h.put("error", classify(e).code());
-            hits.add(h);
-            return hits;
-        }
+        String html = get(url);
         Matcher m = LINK_PATTERN.matcher(html);
         int limit = 10;
         while (m.find() && hits.size() < limit) {
@@ -263,7 +270,7 @@ public class OfficialWebGatewayService {
                     .build();
             HttpResponse<String> resp = httpClient.send(req,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (resp.statusCode() >= 400) {
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
                 ErrorCode code = (resp.statusCode() == 401 || resp.statusCode() == 403
                         || resp.statusCode() == 429)
                         ? ErrorCode.OFFICIAL_WEB_BLOCKED : ErrorCode.OFFICIAL_WEB_UNREACHABLE;
@@ -318,17 +325,17 @@ public class OfficialWebGatewayService {
         });
     }
 
-    /** 成功结算：external_call DONE + supplement SUCCEEDED（同事务原子提交）。 */
-    private void settleOk(Reservation r, String runId, String payload, String summary) {
+    /** HTTP 有响应：external_call DONE，补查状态按有无命中结算。 */
+    private void settleOk(Reservation r, String attemptStatus, String payload, String summary) {
         tx.executeWithoutResult(status -> {
             externalCallRepository.markDone(r.callId(), payload, fingerprint.sha256Hex(payload), null,
                     null, 0L, "CNY", true, null, null);
-            supplementRepository.finish(r.attemptId(), "SUCCEEDED", summary, null);
+            supplementRepository.finish(r.attemptId(), attemptStatus, summary, null);
         });
     }
 
     /** 失败结算：external_call FAILED + supplement FAILED（同事务原子提交），并降级返回。 */
-    private Map<String, Object> settleFail(Reservation r, String runId, boolean isSearch,
+    private Map<String, Object> settleFail(Reservation r, boolean isSearch,
             ErrorCode code, String message) {
         String shortMsg = abbreviate(message);
         tx.executeWithoutResult(status -> {

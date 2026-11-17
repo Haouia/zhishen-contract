@@ -413,11 +413,26 @@ public class RunRepository {
                        review_rule_version_id, model_profile_id, model_identifier, query_date,
                        request_sha256, checkpoint_ref, queue_position, model_rounds, tool_calls,
                        structure_retries, mcp_search_count, web_search_count, mcp_fetch_count,
-                       web_fetch_count, input_tokens, output_tokens, total_tokens, elapsed_ms,
+                       web_fetch_count,
+                       COALESCE(u.input_tokens, r.input_tokens) AS input_tokens,
+                       COALESCE(u.output_tokens, r.output_tokens) AS output_tokens,
+                       COALESCE(u.input_tokens + u.output_tokens, r.total_tokens) AS total_tokens,
+                       elapsed_ms,
                        cost_estimate_micro, cost_currency, cost_known, error_code, error_message,
                        created_at, started_at, finished_at
-                  FROM agent_run
-                 WHERE id = :runId
+                  FROM agent_run r
+                  CROSS JOIN (
+                      SELECT CASE WHEN COUNT(prompt) = COUNT(*) THEN SUM(prompt) END AS input_tokens,
+                             CASE WHEN COUNT(completion) = COUNT(*) THEN SUM(completion) END AS output_tokens
+                        FROM (
+                            SELECT JSON_VALUE(usage_json, '$.input_tokens' RETURNING UNSIGNED) AS prompt,
+                                   JSON_VALUE(usage_json, '$.output_tokens' RETURNING UNSIGNED) AS completion
+                              FROM external_call
+                             WHERE run_id = :runId AND call_kind = 'MODEL' AND send_state = 'DONE'
+                               AND reused_from_call_id IS NULL
+                        ) model_usage
+                  ) u
+                 WHERE r.id = :runId
                 """)
                 .param("runId", runId)
                 .query((rs, i) -> new RunDetail(

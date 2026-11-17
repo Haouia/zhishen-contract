@@ -87,6 +87,27 @@ class RunQueryIntegrationTest {
         assertThat(run.get("runType")).isEqualTo("QUESTION");
         assertThat(run.get("status")).isEqualTo("RUNNING");
         assertThat(run.get("mode")).isEqualTo("OFFLINE");
+        assertThat(run.get("totalTokens")).isNull();
+    }
+
+    @Test
+    void 已落库的模型调用汇总用量并跳过失败调用() {
+        db.sql("""
+                UPDATE external_call SET usage_json = JSON_OBJECT('input_tokens', 120, 'output_tokens', 30)
+                 WHERE run_id = :runId AND step_no = 1
+                """).param("runId", runId).update();
+        db.sql("""
+                INSERT INTO external_call
+                    (run_id, step_no, call_kind, provider, request_sha256, send_state, response_sha256, usage_json)
+                VALUES (:runId, 2, 'MODEL', 'DEEPSEEK', REPEAT('d',64), 'DONE', REPEAT('e',64),
+                        JSON_OBJECT('input_tokens', 10, 'output_tokens', 5)),
+                       (:runId, 3, 'MODEL', 'DEEPSEEK', REPEAT('f',64), 'FAILED', NULL,
+                        JSON_OBJECT('input_tokens', 999, 'output_tokens', 999))
+                """).param("runId", runId).update();
+
+        assertThat(runQueryService.getRun(runId))
+                .containsEntry("inputTokens", 130L).containsEntry("outputTokens", 35L)
+                .containsEntry("totalTokens", 165L);
     }
 
     @Test

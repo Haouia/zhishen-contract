@@ -505,6 +505,16 @@ public class KnowledgeRepository {
                 .update();
     }
 
+    /** 将上次进程退出时中断的构建交回现有重试入口。 */
+    public int failInterruptedBuilds() {
+        return db.sql("""
+                UPDATE knowledge_base_version
+                   SET status = 'FAILED', failure_reason = '服务重启前索引构建中断，可重试'
+                 WHERE status = 'BUILDING'
+                """)
+                .update();
+    }
+
     /** 更新版本状态（乐观锁 WHERE status = from）。 */
     public int updateKbVersionStatus(String id, String fromStatus, String toStatus) {
         return db.sql("""

@@ -108,6 +108,7 @@ curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期�
 - `SQL/` 是唯一权威源，`./SQL/migrations` 只读挂载到容器 `/app/migrations`；新增迁移后重启 java 即生效，无需重建镜像。
 - 已有 dev 库升级前先备份；Flyway 只执行 `flyway_schema_history` 中未出现的版本。
 - 升级时替换原 Java 容器。V9 将遗留的 `BUILDING` 标记为可重试的 `FAILED`，并补齐草稿或失败版本缺失的已发布快照成员。已封存版本中的遗留快照可通过选入新草稿重新构建。
+- 按当前单 Java 实例部署，服务启动时会将上一次中断的 `BUILDING` 转为 `FAILED`，可在知识库页面重试构建。
 
 ### 7.3 资源建议
 

@@ -288,6 +288,12 @@ class KnowledgeApiIntegrationTest {
         assertThat(knowledgeService.getSnapshot(snapshot.snapshotId()).get("publishedKbVersionId"))
                 .isEqualTo(original.versionId());
 
+        db.sql("UPDATE knowledge_base_version SET status = 'BUILDING' WHERE id = :id")
+                .param("id", original.versionId()).update();
+        knowledgeService.recoverInterruptedBuilds();
+        assertThat(knowledgeService.getVersion(original.versionId()).get("status")).isEqualTo("FAILED");
+        assertThat(knowledgeService.getVersion(version.versionId()).get("status")).isEqualTo("DRAFT");
+
         when(pythonClient.kbBuild(anyString(), anyString(), anyString(), anyString(), anyList()))
                 .thenThrow(new ResourceAccessException("Python 服务不可达"))
                 .thenReturn(new PythonClient.KbBuildResult("kb-rebuilt", 1, false, "model", "v1"));
@@ -298,6 +304,7 @@ class KnowledgeApiIntegrationTest {
                 .isInstanceOf(ResourceAccessException.class);
         assertThat(knowledgeService.getVersion(version.versionId()).get("status")).isEqualTo("FAILED");
         assertThat(knowledgeService.buildVersion(version.versionId()).status()).isEqualTo("VALIDATED");
+        assertThat(knowledgeService.buildVersion(original.versionId()).status()).isEqualTo("VALIDATED");
     }
 
     @Test
