@@ -45,7 +45,7 @@ public class ChatModelAdapter {
             @Value("${app.deepseek.model:deepseek-chat}") String model,
             @Value("${app.deepseek.input-price-yuan-per-million:0}") double inputPriceYuanPerMillion,
             @Value("${app.deepseek.output-price-yuan-per-million:0}") double outputPriceYuanPerMillion,
-            @Value("${app.deepseek.context-tokens:1048576}") int contextTokens,
+            @Value("${app.deepseek.context-tokens:131072}") int contextTokens,
             @Value("${app.deepseek.connect-timeout:30s}") Duration connectTimeout,
             @Value("${app.deepseek.read-timeout:180s}") Duration readTimeout) {
         this.apiKey = apiKey;

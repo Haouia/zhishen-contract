@@ -39,7 +39,7 @@ app:
     # 单价（元/百万 token）用于预留和费用结算。上下文上限涵盖输入和输出。
     input-price-yuan-per-million: ${DEEPSEEK_INPUT_PRICE:0}
     output-price-yuan-per-million: ${DEEPSEEK_OUTPUT_PRICE:0}
-    context-tokens: ${DEEPSEEK_CONTEXT_TOKENS:1048576}
+    context-tokens: ${DEEPSEEK_CONTEXT_TOKENS:131072}
     # 超时：读超时按「发送结果不明」处理（UNCERTAIN → PENDING），不自动重发
     connect-timeout: ${DEEPSEEK_CONNECT_TIMEOUT:30s}
     read-timeout: ${DEEPSEEK_READ_TIMEOUT:180s}
