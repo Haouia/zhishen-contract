@@ -58,6 +58,12 @@
 | POST | `/{id}/recover` | 重启恢复（按状态分场景） |
 | POST | `/{runId}/calls/{callId}/manual-review` | 发送不明调用人工核对（三结论闭环） |
 
+人工核对请求字段为 `operator`、`vendorBasis`、`requestSha256`、`conclusion`，模型调用可另带 `modelResponse`（供应商返回的完整 JSON，含 `choices[0].message` 和 `usage`）。
+
+- `CONFIRMED_DONE` 缺少实际响应时仅记录核对依据，返回 `responseRequired: true`；调用继续 `UNCERTAIN`、运行继续 `PENDING`，保留预算预留。
+- 提交有效模型响应后才写入 `DONE`，按同一模型适配器计算用量与费用，并从检查点继续。消息须为带合法 `tool_calls` 的 assistant 消息；无效响应返回校验错误且不改变调用或预算。
+- `CONFIRMED_NOT_SENT` 释放预留并终止运行；`INCONCLUSIVE` 保持待核对。当前尚不支持回填 MCP/网页原始响应，此类缺失结果保持待核对，不使用占位内容恢复或自动重发。
+
 ## 6. 内部端点（Java → Python，`/internal/*`）
 
 | 方法 | 路径 | 说明 |

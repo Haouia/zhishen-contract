@@ -2026,9 +2026,11 @@
   const manualConclusions = $("#manualConclusions");
   const manualOperator = $("#manualOperator");
   const manualBasis = $("#manualBasis");
+  const manualResponseField = $("#manualResponseField");
+  const manualResponse = $("#manualResponse");
 
   const MANUAL_CONCLUSION_LABEL = {
-    CONFIRMED_DONE: "确认已发送",
+    CONFIRMED_DONE: "确认已完成",
     CONFIRMED_NOT_SENT: "确认未发送",
     INCONCLUSIVE: "仍不明确",
   };
@@ -2049,10 +2051,12 @@
 
   /** 待核对表单只在存在 UNCERTAIN 调用时展示；提交后由后端推进运行状态。 */
   function renderManualReview(call) {
+    if (manualResponse && manualCall?.id !== call?.id) manualResponse.value = "";
     manualCall = call || null;
     const hasCall = Boolean(manualCall);
     [manualMeta, manualOperatorField, manualBasisField, manualConclusions]
       .forEach((node) => { if (node) node.hidden = !hasCall; });
+    if (manualResponseField) manualResponseField.hidden = !hasCall || manualCall.callKind !== "MODEL";
     if (!hasCall) return;
     if (manualCallRef) manualCallRef.textContent = `#${manualCall.id} · 步骤 ${manualCall.stepNo ?? "—"}`;
     if (manualProvider) {
@@ -2068,6 +2072,15 @@
     const vendorBasis = (manualBasis?.value || "").trim();
     if (!operator) { showToast("请填写核对人。"); manualOperator?.focus(); return; }
     if (!vendorBasis) { showToast("请填写供应商核对依据。"); manualBasis?.focus(); return; }
+    let modelResponse = null;
+    if (conclusion === "CONFIRMED_DONE" && manualCall.callKind === "MODEL" && manualResponse?.value.trim()) {
+      try {
+        modelResponse = JSON.parse(manualResponse.value);
+        if (!modelResponse || typeof modelResponse !== "object" || Array.isArray(modelResponse)) throw new Error();
+      } catch {
+        showToast("模型响应必须是完整的 JSON 对象。"); manualResponse.focus(); return;
+      }
+    }
     const buttons = manualConclusions ? $$("[data-manual-conclusion]", manualConclusions) : [];
     buttons.forEach((button) => { button.disabled = true; });
     try {
@@ -2076,10 +2089,13 @@
         vendorBasis,
         requestSha256: manualCall.requestSha256,
         conclusion,
+        modelResponse,
       });
-      showToast(`核对结论已保存：${MANUAL_CONCLUSION_LABEL[conclusion] || conclusion}（运行状态 ${resp.runStatus || "—"}）。`);
+      showToast(resp.responseRequired ? "核对已记录；尚缺有效响应，继续待核对并保留预算。"
+        : `核对结论已保存：${MANUAL_CONCLUSION_LABEL[conclusion] || conclusion}（运行状态 ${resp.runStatus || "—"}）。`);
       if (manualOperator) manualOperator.value = "";
       if (manualBasis) manualBasis.value = "";
+      if (manualResponse) manualResponse.value = "";
       // 结论可能推进运行状态或触发恢复，重新拉取详情与调用列表
       await renderAuditDetailFromRun(auditRunId);
       refreshRowStatuses();

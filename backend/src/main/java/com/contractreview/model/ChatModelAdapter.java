@@ -128,6 +128,11 @@ public class ChatModelAdapter {
             throw new ConflictException(ErrorCode.MODEL_ERROR, "DeepSeek 调用异常：" + e.getMessage());
         }
 
+        return normalizeResponse(resp);
+    }
+
+    /** 正常调用与人工回填使用同一响应解析、用量校验和费用计算。 */
+    public Map<String, Object> normalizeResponse(JsonNode resp) {
         // 解析 choices[0].message → {role, content, tool_calls}
         JsonNode msgNode = resp.path("choices").path(0).path("message");
         Map<String, Object> message = new LinkedHashMap<>();

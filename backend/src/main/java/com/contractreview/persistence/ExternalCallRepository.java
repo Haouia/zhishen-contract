@@ -1,5 +1,6 @@
 package com.contractreview.persistence;
 
+import com.contractreview.agent.RunLimits;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -136,7 +137,7 @@ public class ExternalCallRepository {
                 .param("runId", runId)
                 .query(Integer.class)
                 .single();
-        return (max == null ? 0 : max) + 1;
+        return Math.max(max == null ? 0 : max, RunLimits.MODEL_ROUNDS) + 1;
     }
 
     /** 插入带 tool_name + supplement_attempt_id 的 RESERVED 调用（阶段⑤ MCP/网页补查）。 */
@@ -245,13 +246,18 @@ public class ExternalCallRepository {
                 .update();
     }
 
-    /** UNCERTAIN → DONE（人工核对 CONFIRMED_DONE）：补记响应占位，满足 chk_ec_done。 */
-    public int confirmDone(long id, String responsePayload, String responseSha256) {
+    /** UNCERTAIN → DONE：补记核对后的实际响应、用量与费用。 */
+    public int confirmDone(long id, String responsePayload, String responseSha256,
+            String usageJson, Long costMicro) {
         return db.sql("""
                 UPDATE external_call
                    SET send_state = 'DONE',
                        response_payload = :responsePayload,
                        response_sha256 = :responseSha256,
+                       usage_json = :usageJson,
+                       cost_estimate_micro = :costMicro,
+                       cost_currency = 'CNY',
+                       cost_known = :costKnown,
                        error_code = NULL,
                        error_message = NULL,
                        completed_at = CURRENT_TIMESTAMP(3)
@@ -260,6 +266,9 @@ public class ExternalCallRepository {
                 .param("id", id)
                 .param("responsePayload", responsePayload, Types.VARCHAR)
                 .param("responseSha256", responseSha256)
+                .param("usageJson", usageJson, Types.VARCHAR)
+                .param("costMicro", costMicro, Types.BIGINT)
+                .param("costKnown", costMicro != null)
                 .update();
     }
 

@@ -4,6 +4,8 @@ import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
 import com.contractreview.model.ChatModelAdapter;
 import com.contractreview.model.SampleBindingService;
+import com.contractreview.persistence.ExternalCallRepository;
+import com.contractreview.agent.RunLimits;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,9 +67,24 @@ class ModelGatewayIntegrationTest {
     @Autowired ModelGatewayService modelGatewayService;
     @Autowired SampleBindingService sampleBindingService;
     @Autowired JdbcClient db;
+    @Autowired ExternalCallRepository externalCallRepository;
     @MockitoBean ChatModelAdapter chatModelAdapter;
 
     private String contractVersionId;
+
+    @Test
+    void 补查与后续模型轮次不冲突() {
+        String runId = seedRun();
+        modelGatewayService.call(runId, 1, messages(), List.of());
+        for (String kind : List.of("LEGAL_MCP", "OFFICIAL_WEB")) {
+            int step = externalCallRepository.nextStepNo(runId);
+            assertThat(step).isGreaterThan(RunLimits.MODEL_ROUNDS);
+            externalCallRepository.insertReserved(runId, step, kind, "SIMULATED", "c".repeat(64), "{}");
+        }
+        assertThat(modelGatewayService.call(runId, 2, messages(), List.of())).containsKey("message");
+        assertThat(db.sql("SELECT COUNT(*) FROM external_call WHERE run_id = :id")
+                .param("id", runId).query(Integer.class).single()).isEqualTo(4);
+    }
 
     @BeforeEach
     void seedContract() {

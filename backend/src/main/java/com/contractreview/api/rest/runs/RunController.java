@@ -63,13 +63,13 @@ public class RunController {
 
     /** 外部调用人工核对请求（T5.3）。 */
     public record ManualReviewRequest(String operator, String vendorBasis,
-            String requestSha256, String conclusion) {}
+            String requestSha256, String conclusion, Map<String, Object> modelResponse) {}
 
     /** 提交发送结果不明调用的手工核对（T5.3）：CONFIRMED_DONE / CONFIRMED_NOT_SENT / INCONCLUSIVE。 */
     @PostMapping("/{runId}/calls/{callId}/manual-review")
     public Map<String, Object> manualReview(@PathVariable("runId") String runId,
             @PathVariable("callId") long callId, @RequestBody ManualReviewRequest request) {
         return manualReviewService.review(runId, callId, request.operator(), request.vendorBasis(),
-                request.requestSha256(), request.conclusion());
+                request.requestSha256(), request.conclusion(), request.modelResponse());
     }
 }

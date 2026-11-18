@@ -114,7 +114,7 @@
   }
 
   async function manualReview(runId, callId, payload) {
-    // payload: { operator, vendorBasis, requestSha256, conclusion }
+    // payload: { operator, vendorBasis, requestSha256, conclusion, modelResponse? }
     return request("POST", `/runs/${runId}/calls/${callId}/manual-review`, payload);
   }
 

@@ -876,13 +876,14 @@
               </div>
               <label class="field" id="manualOperatorField" hidden><span>操作人</span><input id="manualOperator" type="text" maxlength="100" placeholder="填写核对人…"></label>
               <label class="field" id="manualBasisField" hidden><span>供应商核对依据</span><textarea class="textarea small" id="manualBasis" rows="3" maxlength="500" placeholder="记录供应商后台、工单或人工核对依据…"></textarea></label>
+              <label class="field" id="manualResponseField" hidden><span>供应商原始模型响应（JSON）</span><textarea class="textarea small" id="manualResponse" rows="5" spellcheck="false" placeholder="取得实际响应后粘贴完整 JSON，包含 choices 和 usage。暂未取得可留空，任务将继续待核对。"></textarea></label>
               <div class="manual-conclusions" id="manualConclusions" hidden>
                 <span>处理结论</span>
-                <button type="button" data-manual-conclusion="CONFIRMED_DONE">确认已发送</button>
+                <button type="button" data-manual-conclusion="CONFIRMED_DONE">确认已完成</button>
                 <button type="button" data-manual-conclusion="CONFIRMED_NOT_SENT">确认未发送</button>
                 <button type="button" data-manual-conclusion="INCONCLUSIVE">仍不明确</button>
               </div>
-              <p class="side-meta-note"><svg class="icon"><use href="#i-lock"></use></svg> 仅当存在发送结果不明的外部调用时才需要人工核对，结论、操作人、时间和依据必须保存。</p>
+              <p class="side-meta-note"><svg class="icon"><use href="#i-lock"></use></svg> 核对结论与依据会保存。缺少有效响应时继续待核对并保留预算，不会自动重发。模型调用可补入原始响应后继续。</p>
             </aside>
           </div>
         </div>

@@ -4,7 +4,10 @@ import com.contractreview.agent.RunDispatcher;
 import com.contractreview.budget.BudgetService;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
+import com.contractreview.common.Json;
 import com.contractreview.gateway.RequestFingerprint;
+import com.contractreview.gateway.UncertainSendException;
+import com.contractreview.model.ChatModelAdapter;
 import com.contractreview.persistence.BudgetRepository;
 import com.contractreview.persistence.ExternalCallRepository;
 import com.contractreview.persistence.ExternalCallRepository.ExternalCall;
@@ -13,7 +16,10 @@ import com.contractreview.persistence.RunRepository.RunHeader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -25,8 +31,7 @@ import java.util.UUID;
  * <p>发送结果不明（UNCERTAIN）的调用进入 PENDING 后禁止自动重发；人工核对写
  * {@code manual_call_review}，按结论推进（单事务落库，提交后才恢复图）：</p>
  * <ul>
- *   <li>CONFIRMED_DONE：补记响应占位 → external_call DONE + 结算预留，其余无未决调用时
- *       PENDING→RUNNING 从检查点继续；</li>
+ *   <li>CONFIRMED_DONE：有有效模型响应才补记 DONE 并结算、恢复；缺少响应只留痕，保持待核对；</li>
  *   <li>CONFIRMED_NOT_SENT：external_call FAILED + 释放预留，其余无未决调用时 PENDING→FAILED；</li>
  *   <li>INCONCLUSIVE：仅留痕，保持 PENDING（不明确时保持待处理）。</li>
  * </ul>
@@ -43,18 +48,21 @@ public class ManualReviewService {
     private final BudgetService budgetService;
     private final RunDispatcher runDispatcher;
     private final RequestFingerprint fingerprint;
+    private final ChatModelAdapter chatModelAdapter;
     private final TransactionTemplate tx;
 
     public ManualReviewService(ExternalCallRepository externalCallRepository,
             RunRepository runRepository, BudgetRepository budgetRepository,
             BudgetService budgetService, RunDispatcher runDispatcher,
-            RequestFingerprint fingerprint, PlatformTransactionManager transactionManager) {
+            RequestFingerprint fingerprint, ChatModelAdapter chatModelAdapter,
+            PlatformTransactionManager transactionManager) {
         this.externalCallRepository = externalCallRepository;
         this.runRepository = runRepository;
         this.budgetRepository = budgetRepository;
         this.budgetService = budgetService;
         this.runDispatcher = runDispatcher;
         this.fingerprint = fingerprint;
+        this.chatModelAdapter = chatModelAdapter;
         this.tx = new TransactionTemplate(transactionManager);
     }
 
@@ -67,9 +75,10 @@ public class ManualReviewService {
      * @param vendorBasis  供应商依据（必填）
      * @param requestSha256 原请求指纹（须与调用记录的 request_sha256 一致）
      * @param conclusion   CONFIRMED_DONE / CONFIRMED_NOT_SENT / INCONCLUSIVE
+     * @param modelResponse 供应商原始模型响应（含 choices 和 usage）；缺失时保留待核对
      */
     public Map<String, Object> review(String runId, long callId, String operator,
-            String vendorBasis, String requestSha256, String conclusion) {
+            String vendorBasis, String requestSha256, String conclusion, Map<String, Object> modelResponse) {
         if (conclusion == null || !CONCLUSIONS.contains(conclusion)) {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR,
                     "conclusion 必须是 CONFIRMED_DONE / CONFIRMED_NOT_SENT / INCONCLUSIVE");
@@ -100,9 +109,13 @@ public class ManualReviewService {
             throw new ConflictException(ErrorCode.VALIDATION_ERROR, "request_sha256 与原请求指纹不一致");
         }
 
+        if (modelResponse != null && !"CONFIRMED_DONE".equals(conclusion)) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "仅确认完成时可回填模型响应");
+        }
+        Map<String, Object> response = modelResponse == null ? null : validateResponse(call, modelResponse);
         String reviewId = UUID.randomUUID().toString();
         boolean resume = Boolean.TRUE.equals(tx.execute(status ->
-                apply(runId, call, reviewId, operator, vendorBasis, requestSha256, conclusion)));
+                apply(runId, call, reviewId, operator, vendorBasis, requestSha256, conclusion, response)));
         if (resume) {
             // 先落库后恢复图（从检查点继续，thread_id=runId 幂等）
             runDispatcher.rerun(runId);
@@ -112,9 +125,46 @@ public class ManualReviewService {
         result.put("reviewId", reviewId);
         result.put("conclusion", conclusion);
         result.put("callId", callId);
+        result.put("responseRequired", "CONFIRMED_DONE".equals(conclusion) && response == null);
         result.put("runStatus", runRepository.findRunHeader(runId)
                 .map(RunHeader::status).orElse(null));
         return result;
+    }
+
+    private Map<String, Object> validateResponse(ExternalCall call, Map<String, Object> raw) {
+        // shortcut: 仅回填模型响应；补查需接入对应响应验证器后才可恢复，缺失时保持待核对。
+        if (!"MODEL".equals(call.callKind())) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "仅模型调用支持回填模型响应");
+        }
+        JsonNode node = Json.MAPPER.valueToTree(raw);
+        JsonNode message = node.path("choices").path(0).path("message");
+        JsonNode calls = message.path("tool_calls");
+        if (!"assistant".equals(message.path("role").asText()) || !calls.isArray() || calls.isEmpty()) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, "模型响应须包含 assistant 消息和 tool_calls");
+        }
+        Set<String> ids = new HashSet<>();
+        for (JsonNode item : calls) {
+            JsonNode function = item.path("function");
+            String id = item.path("id").asText("");
+            if (!item.path("id").isString() || id.isBlank() || !ids.add(id)
+                    || !"function".equals(item.path("type").asText()) || !function.path("name").isString()
+                    || function.path("name").asText("").isBlank() || !function.path("arguments").isString()) {
+                throw new ConflictException(ErrorCode.VALIDATION_ERROR, "模型响应的工具调用结构无效");
+            }
+            try {
+                JsonNode args = Json.MAPPER.readTree(function.path("arguments").asText());
+                if (args == null || !args.isObject()) {
+                    throw new ConflictException(ErrorCode.VALIDATION_ERROR, "工具参数须为 JSON 对象");
+                }
+            } catch (JacksonException e) {
+                throw new ConflictException(ErrorCode.VALIDATION_ERROR, "工具参数不是合法 JSON");
+            }
+        }
+        try {
+            return chatModelAdapter.normalizeResponse(node);
+        } catch (UncertainSendException e) {
+            throw new ConflictException(ErrorCode.VALIDATION_ERROR, e.getMessage());
+        }
     }
 
     /**
@@ -123,22 +173,26 @@ public class ManualReviewService {
      * @return 是否需在提交后恢复图（CONFIRMED_DONE 且无其余未决调用）
      */
     private boolean apply(String runId, ExternalCall call, String reviewId, String operator,
-            String vendorBasis, String requestSha256, String conclusion) {
+            String vendorBasis, String requestSha256, String conclusion, Map<String, Object> response) {
         Long reservedMicro = budgetRepository.findReservedMicro(call.id());
         boolean budgetReserveReleased = false;
 
         switch (conclusion) {
             case "CONFIRMED_DONE" -> {
-                // 补记响应占位（满足 chk_ec_done），结算预留（实际费用未知，单独计未知费用）
-                String payload = fingerprint.canonicalize(Map.of(
-                        "manuallyConfirmedDone", true,
-                        "operator", operator,
-                        "vendorBasis", vendorBasis));
-                if (externalCallRepository.confirmDone(call.id(), payload, fingerprint.sha256Hex(payload)) == 0) {
+                if (response == null) {
+                    externalCallRepository.insertManualReview(reviewId, call.id(), operator, vendorBasis,
+                            requestSha256, conclusion, false, "确认完成但缺少有效响应，保持待核对及预算预留");
+                    return false;
+                }
+                String payload = fingerprint.canonicalize(response);
+                Map<?, ?> usage = (Map<?, ?>) response.get("usage");
+                Long costMicro = usage.get("cost_micro") instanceof Number n ? n.longValue() : null;
+                if (externalCallRepository.confirmDone(call.id(), payload, fingerprint.sha256Hex(payload),
+                        fingerprint.canonicalize(usage), costMicro) == 0) {
                     throw new ConflictException(ErrorCode.CONFLICT, "调用已被处理，请刷新后核对");
                 }
                 if (reservedMicro != null) {
-                    budgetService.settle(runId, call.id(), reservedMicro, null);
+                    budgetService.settle(runId, call.id(), reservedMicro, costMicro);
                     budgetReserveReleased = true;
                 }
             }
@@ -159,7 +213,7 @@ public class ManualReviewService {
 
         externalCallRepository.insertManualReview(reviewId, call.id(), operator, vendorBasis,
                 requestSha256, conclusion, budgetReserveReleased,
-                "CONFIRMED_DONE".equals(conclusion) ? "确认已发送完成，补记响应" : null);
+                "CONFIRMED_DONE".equals(conclusion) ? "确认已完成，补记实际模型响应" : null);
 
         // 无其余未决调用时才推进 run；否则保持 PENDING，待其余调用逐一核对
         boolean pendingLeft = externalCallRepository.hasPendingCalls(runId);
