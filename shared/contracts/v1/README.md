@@ -59,7 +59,7 @@
 | `POST /internal/parse` | `{name, dataBase64}` | Document | FILE_TOO_LARGE / PAGE_LIMIT / TEXT_LIMIT / ENCRYPTED / SCANNED / UNSUPPORTED_REVISIONS / PARSE_ERROR |
 | `POST /internal/export-docx` | `{text}` | `{dataBase64}` | PARSE_ERROR |
 | `POST /internal/validate-review` | `{review, document, seen}` | Review | VALIDATION_ERROR |
-| `POST /internal/agent/start` | `{runId}` | 同步阻塞至 INTERRUPTED/COMPLETED/FAILED 的终态 | 见 §4 |
+| `POST /internal/agent/start` | `{runId}` | 同步返回 INTERRUPTED/COMPLETED/FAILED 或 PENDING 暂停状态；已有检查点时继续执行 | 见 §4 |
 | `POST /internal/agent/resume` | `{runId, accepted}` | 结果版本号 | 见 §4 |
 | `GET /internal/agent/status` | `?run_id=` | 运行状态 | NOT_FOUND |
 

@@ -343,7 +343,7 @@ def validate_answer_endpoint(req: ValidateAnswerRequest):
 
 @app.post("/internal/agent/start")
 def agent_start(req: AgentStartRequest):
-    """启动审查运行（同步阻塞至 INTERRUPTED/COMPLETED/FAILED，thread_id=runId 幂等）。"""
+    """启动或恢复运行（含 PENDING 暂停，thread_id=runId 幂等）。"""
     try:
         return agent.start(gateway, req.runId)
     except GatewayError as exc:

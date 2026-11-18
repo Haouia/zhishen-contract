@@ -100,6 +100,8 @@ def graph_for(gateway: GatewayClient, kind: str):
         try:
             result = gateway.model_call(state["rid"], step, messages, specs)
         except GatewayError as exc:
+            if exc.code == "UNCERTAIN_CALL":
+                raise  # 保留本节点的检查点，人工核对后复用网关响应，不从头重放工具。
             # 业务错误（UNCERTAIN_CALL / BUDGET_EXCEEDED / MODEL_DISABLED 等）：
             # run 状态已由 Java 网关据错误推进（如 PENDING），本侧终止图不再覆盖。
             return {"error": exc.message}
@@ -219,20 +221,28 @@ def graph_for(gateway: GatewayClient, kind: str):
 def _invoke(gateway: GatewayClient, kind: str, rid: str, initial: dict):
     with graph_for(gateway, kind) as graph:
         config = {"configurable": {"thread_id": rid}, "recursion_limit": 40}
+        saved = graph.get_state(config)
+        if saved.values:
+            return graph.invoke(None, config) if saved.next else saved.values
         return graph.invoke(initial, config)
 
 
 def start(gateway: GatewayClient, rid: str) -> dict:
-    """启动运行（同步阻塞至 INTERRUPTED/COMPLETED/FAILED，thread_id=rid 幂等）。
+    """启动或恢复运行（含 PENDING 暂停，thread_id=rid 幂等）。
 
     按 run_type 分派审查（review）或问答（question）流程。返回
-    ``{"status": ..., "report": ...?, "error": ...?}``：status ∈ {INTERRUPTED, COMPLETED, FAILED}；
+    ``{"status": ..., "report": ...?, "error": ...?}``：status ∈ {INTERRUPTED, COMPLETED, FAILED, PENDING}；
     INTERRUPTED 时携带 report（供人工确认）。
     """
     ctx = gateway.run_context(rid)
-    if ctx.get("runType") == "QUESTION":
-        return _start_question(gateway, rid, ctx)
-    return _start_review(gateway, rid, ctx)
+    try:
+        if ctx.get("runType") == "QUESTION":
+            return _start_question(gateway, rid, ctx)
+        return _start_review(gateway, rid, ctx)
+    except GatewayError as exc:
+        if exc.code == "UNCERTAIN_CALL":
+            return {"status": "PENDING", "error": exc.message}
+        raise
 
 
 def _start_review(gateway: GatewayClient, rid: str, ctx: dict) -> dict:

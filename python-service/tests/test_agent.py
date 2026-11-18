@@ -187,13 +187,13 @@ def test_模型未调用工具即失败():
     assert "未调用工具" in result["error"]
 
 
-def test_网关业务错误按原错误码终止():
+def test_发送结果不确定时保持暂停():
     gateway = FakeGateway(_review_ctx(),
                           [GatewayError("UNCERTAIN_CALL", "外部调用不确定，需人工核对")])
 
     result = agent.start(gateway, _rid())
 
-    assert result["status"] == "FAILED"
+    assert result["status"] == "PENDING"
     assert "外部调用不确定" in result["error"]
 
 
@@ -217,3 +217,39 @@ def test_问答题业务失败视为任务失败():
 
     assert result["status"] == "FAILED"
     assert result["error"] == "证据不足"
+
+
+def test_模型超时恢复保留轮次且不重放已完成工具():
+    rid = _rid()
+    report = {"business_status": "NEEDS_INFO", "needed_info": "补充日期"}
+    gateway = FakeGateway(_question_ctx(), [
+        _call(("search_contract_history", '{"query":"付款"}')),
+        GatewayError("UNCERTAIN_CALL", "模型响应待核对"),
+        _call(("submit_answer", "{}")),
+    ], {"submit_answer": report})
+
+    assert agent.start(gateway, rid)["status"] == "PENDING"
+    assert agent.start(gateway, rid) == {"status": "COMPLETED", "report": report}
+    assert gateway.steps == [1, 2, 2]
+    assert gateway.tools == [("search_contract_history", {"query": "付款"}), ("submit_answer", {})]
+
+
+def test_已完成运行再次启动直接复用结果():
+    rid = _rid()
+    report = {"business_status": "NEEDS_INFO"}
+    gateway = FakeGateway(_question_ctx(), [_call(("submit_answer", "{}"))],
+                          {"submit_answer": report})
+    first = agent.start(gateway, rid)
+    assert agent.start(gateway, rid) == first
+    assert gateway.steps == [1]
+    assert gateway.tools == [("submit_answer", {})]
+
+
+def test_待审批运行再次启动仍等待审批():
+    rid = _rid()
+    gateway = FakeGateway(_review_ctx(), [_call(("submit_review", "{}"))],
+                          {"submit_review": {"business_status": "PASS"}})
+    assert agent.start(gateway, rid)["status"] == "INTERRUPTED"
+    assert agent.start(gateway, rid)["status"] == "INTERRUPTED"
+    assert gateway.steps == [1]
+    assert gateway.applied is None
