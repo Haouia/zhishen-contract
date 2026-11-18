@@ -2,6 +2,7 @@ package com.contractreview.service;
 
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
+import com.contractreview.api.rest.contracts.ContractController;
 import com.contractreview.python.PythonClient;
 import com.contractreview.service.ImportService.ImportResult;
 import org.junit.jupiter.api.Test;
@@ -55,8 +56,26 @@ class ContractApiIntegrationTest {
     @Autowired ContractService contractService;
     @Autowired ApprovalService approvalService;
     @Autowired JdbcClient db;
+    @Autowired ContractController contractController;
 
     @MockitoBean PythonClient pythonClient;
+
+    @Test
+    void 确认和导出拒绝其他合同的版本且不写入() {
+        ImportResult a = importService.importFromPaste("归属检查合同甲。");
+        ImportResult b = importService.importFromPaste("归属检查合同乙。");
+        assertThatThrownBy(() -> contractController.confirm(b.contractId(), a.versionId(),
+                new ContractController.ConfirmationRequest("CONTENT", null, null, null, "tester", null)))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ConflictException) e).errorCode()).isEqualTo(ErrorCode.NOT_FOUND));
+        assertThatThrownBy(() -> contractController.export(b.contractId(), a.versionId(),
+                new ContractController.ExportRequest("tester")))
+                .isInstanceOf(ConflictException.class)
+                .satisfies(e -> assertThat(((ConflictException) e).errorCode()).isEqualTo(ErrorCode.NOT_FOUND));
+        assertThat((List<?>) contractService.getVersion(a.contractId(), a.versionId()).get("confirmations")).isEmpty();
+        assertThat(db.sql("SELECT COUNT(*) FROM contract_export WHERE contract_version_id = :id")
+                .param("id", a.versionId()).query(Integer.class).single()).isZero();
+    }
 
     @Test
     void 粘贴导入逐字快照并按行切块() {

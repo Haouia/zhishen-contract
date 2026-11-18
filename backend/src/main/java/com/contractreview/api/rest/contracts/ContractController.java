@@ -79,6 +79,7 @@ public class ContractController {
     @PostMapping("/{id}/versions/{vid}/confirmations")
     public Map<String, Object> confirm(@PathVariable("id") String contractId,
             @PathVariable("vid") String versionId, @RequestBody ConfirmationRequest request) {
+        contractService.getVersion(contractId, versionId);
         return approvalService.confirm(versionId, request.type(), request.partyName(),
                 request.partyRole(), request.partyRoleNote(), request.confirmedBy(), request.note());
     }
@@ -89,6 +90,7 @@ public class ContractController {
     @PostMapping("/{id}/versions/{vid}/export")
     public Map<String, Object> export(@PathVariable("id") String contractId,
             @PathVariable("vid") String versionId, @RequestBody ExportRequest request) {
+        contractService.getVersion(contractId, versionId);
         return exportService.exportDocx(versionId, request.exportedBy());
     }
 }
