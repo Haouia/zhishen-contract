@@ -11,12 +11,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -43,6 +46,28 @@ class RecoveryServiceTest {
         pythonClient = mock(PythonClient.class);
         recoveryService = new RecoveryService(runRepository, externalCallRepository, runDispatcher,
                 stateMachine, pythonClient, mock(DecisionRepository.class), mock(ResultRepository.class));
+    }
+
+    @Test
+    void 启动恢复不重复调度本次刚启动的排队任务() {
+        givenRun("RUNNING");
+        when(runRepository.findCheckpointRef("run-1")).thenReturn(Optional.of("run-1"));
+        when(runDispatcher.rerun("run-1")).thenReturn(true);
+        AtomicBoolean promoted = new AtomicBoolean();
+        doAnswer(invocation -> { promoted.set(true); return null; }).when(runDispatcher).promoteQueued();
+        when(runRepository.findRunIdsByStatus("RUNNING"))
+                .thenAnswer(invocation -> promoted.get() ? List.of("run-1", "new-run") : List.of("run-1"));
+        when(runRepository.findRunHeader("new-run")).thenReturn(Optional.of(new RunHeader(
+                "new-run", "QUESTION", "RUNNING", "LIVE", null, "kb-1", null,
+                "model-1", "deepseek-chat", LocalDate.now())));
+        when(runRepository.findCheckpointRef("new-run")).thenReturn(Optional.of("new-run"));
+
+        recoveryService.recoverAllOnStartup();
+
+        verify(runDispatcher).promoteQueued();
+        verify(runDispatcher).rerun("run-1");
+        verify(runDispatcher, never()).rerun("new-run");
+        verify(externalCallRepository, never()).markSendingAsUncertainByRun(eq("new-run"), anyString(), anyString());
     }
 
     @Test

@@ -58,8 +58,9 @@ public class RecoveryService {
     /** 启动时恢复：QUEUED 重回队列 + RUNNING/COMPLETED 逐条核查。 */
     @EventListener(ApplicationReadyEvent.class)
     public void recoverAllOnStartup() {
+        var interrupted = runRepository.findRunIdsByStatus("RUNNING");
         runDispatcher.promoteQueued(); // QUEUED 重回队列
-        for (String runId : runRepository.findRunIdsByStatus("RUNNING")) {
+        for (String runId : interrupted) {
             recover(runId);
         }
         for (String runId : runRepository.findRunIdsByStatus("COMPLETED")) {
