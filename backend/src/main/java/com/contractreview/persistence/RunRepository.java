@@ -293,18 +293,29 @@ public class RunRepository {
     }
 
     /**
-     * 补查搜索计数 +1（T5.3），受 {@code (mcp_search_count + web_search_count) < 2} 强制。
+     * 补查搜索计数 +1，按运行类型限制 MCP 与网页搜索合计。
      *
      * @return 是否成功（受影响行数 = 1）；false 表示已达上限，调用方须跳过补查（LIMIT_EXCEEDED）
      */
     public boolean tryIncrementMcpSearch(String runId) {
         return db.sql("""
                 UPDATE agent_run SET mcp_search_count = mcp_search_count + 1
-                 WHERE id = :runId AND (mcp_search_count + web_search_count) < :limit
+                 WHERE id = :runId AND (mcp_search_count + web_search_count)
+                     < CASE WHEN run_type = 'REVIEW' THEN :reviewLimit ELSE :questionLimit END
                 """)
                 .param("runId", runId)
-                .param("limit", com.contractreview.agent.RunLimits.SEARCHES)
+                .param("reviewLimit", com.contractreview.agent.RunLimits.REVIEW_SEARCHES)
+                .param("questionLimit", com.contractreview.agent.RunLimits.SEARCHES)
                 .update() == 1;
+    }
+
+    /** 在补查预留事务内锁定运行，避免同一审查议题被并发重复发送。 */
+    public boolean lockRunningReview(String runId) {
+        return db.sql("""
+                SELECT id FROM agent_run WHERE id = :runId AND run_type = 'REVIEW'
+                  AND mode = 'LIVE' AND status = 'RUNNING' FOR UPDATE
+                """)
+                .param("runId", runId).query(String.class).optional().isPresent();
     }
 
     /**

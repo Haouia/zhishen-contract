@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3ede2">
   <meta name="description" content="智审合同 · 证据优先的合同审查、问答与知识发布工作台。">
-  <title>智审合同 · EVIDENCE EDITION</title>
+  <title>智审合同</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151715'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23f3f1ec' stroke-width='1.2'/%3E%3Cpath d='M11.4 21.1c1.2 1.4 2.8 2.1 4.8 2.1 2.4 0 4-1.3 4-3.2 0-1.8-1.3-2.7-3.9-3.4-1.8-.5-2.7-1-2.7-2.1 0-1.1.9-1.8 2.4-1.8 1.3 0 2.5.5 3.4 1.5' fill='none' stroke='%23f3f1ec' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" as="image" href="assets/hero-contract.jpg">
   <link rel="stylesheet" href="styles.css">
@@ -49,7 +49,6 @@
         <span class="brand-mark"><svg class="icon"><use href="#i-mark"></use></svg></span>
         <span class="brand-copy">
           <strong>智审合同</strong>
-          <small>EVIDENCE EDITION</small>
         </span>
       </a>
 
@@ -65,532 +64,230 @@
         <a href="#/audit" data-nav="audit">运行审计</a>
       </nav>
 
-      <div class="header-tools">
-        <a class="icon-button" href="#/audit" aria-label="搜索历史记录">
-          <svg class="icon"><use href="#i-search"></use></svg>
-        </a>
-        <span class="queue-indicator" id="queueIndicator"><i></i>任务 —</span>
-        <span class="mode-chip" id="modeChip">offline-dummy · 默认</span>
-      </div>
+      <span class="mode-chip" id="connectionStatus" role="status" hidden>服务未连接</span>
     </div>
   </header>
 
   <main id="app">
-    <!-- =====================================================================
-         HOME
-    ====================================================================== -->
     <section class="view" data-view="home">
       <section class="hero">
-        <img class="hero-media" src="assets/hero-contract.jpg" alt="纪实摄影：一只手正在文件上签字">
+        <img class="hero-media" src="assets/hero-contract.jpg" alt="">
         <div class="hero-shade"></div>
-
         <div class="hero-copy">
-          <p class="eyebrow light">CONTRACT INTELLIGENCE / 合同智能审阅</p>
-          <h1>把每一份合同，<br><span>读到没有盲区。</span></h1>
-          <p class="hero-lede">五项检查，逐条证据，人工决定。以可定位的原文块为单位，把合同审查从“结论”还原为“依据”。</p>
+          <h1>合同审查<br><span>与修订工作台</span></h1>
+          <p class="hero-lede">逐条核对原文证据与法律资料，确认修改后导出。</p>
           <div class="hero-actions">
-            <a class="btn btn-invert" href="#/import">开始合同审查 <svg class="icon"><use href="#i-arrow"></use></svg></a>
-            <a class="btn btn-ghost-light" href="#/review" id="homeReviewLink" hidden>查看审查结果</a>
+            <a class="btn btn-invert" href="#/import">导入合同 <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a class="btn btn-ghost-light" href="#/review" id="homeReviewLink" hidden>查看上次审查</a>
           </div>
         </div>
 
-        <aside class="hero-specimen" aria-label="五项检查示例">
-          <div class="specimen-head">
-            <span>FIVE CHECKS</span>
-            <span class="mono">SAMPLE / 001</span>
-          </div>
-          <div class="specimen-title">技术服务合同 · 五项检查</div>
-          <ol class="specimen-list">
-            <li><span class="specimen-num">01</span><span>付款条件</span><i class="legend-mark risk"></i></li>
-            <li><span class="specimen-num">02</span><span>交付范围</span><i class="legend-mark noissue"></i></li>
-            <li><span class="specimen-num">03</span><span>验收机制</span><i class="legend-mark uncertain"></i></li>
-            <li><span class="specimen-num">04</span><span>知识产权</span><i class="legend-mark missing"></i></li>
-            <li><span class="specimen-num">05</span><span>责任限制</span><i class="legend-mark risk"></i></li>
-          </ol>
-          <p class="specimen-foot">不评分 · 不推断 · 不伪造</p>
+        <aside class="hero-specimen" aria-labelledby="specimenTitle">
+          <h2 class="specimen-title" id="specimenTitle">技术服务合同检查项</h2>
+          <ul class="specimen-list">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>付款条件</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>交付范围</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>验收机制</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>知识产权</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>责任限制</li>
+          </ul>
         </aside>
-
-        <div class="hero-foot">
-          <span>证据优先的合同审阅系统</span>
-          <span class="hide-small">LOCAL-FIRST / 2026.11</span>
-          <span class="hide-small">31°13′N 121°28′E · 档案室</span>
-        </div>
       </section>
 
-      <section class="editorial container">
-        <div class="section-head">
-          <div>
-            <p class="kicker">CURATED WORKFLOW / 三条工作流</p>
-            <h2>把判断，<br>留在证据之后。</h2>
-          </div>
-          <p class="section-copy">从合同的第一个块开始，到一次可复核的修改决定。每一页都保留版本、引用和人工确认的痕迹。</p>
-        </div>
-
+      <section class="editorial container" aria-labelledby="workflowTitle">
+        <h2 id="workflowTitle">工作入口</h2>
         <div class="workflow-grid">
           <a class="workflow-card" href="#/import">
-            <div class="card-media">
-              <img src="assets/review-desk.jpg" alt="纪实摄影：桌面上的文件与工作记录">
-              <span class="card-index">01</span>
-              <span class="card-label">REVIEW</span>
-            </div>
+            <div class="card-media"><img src="assets/review-desk.jpg" alt="" loading="lazy"></div>
             <div class="card-body">
-              <div>
-                <h3>合同审查</h3>
-                <p>导入 · 证据 · 修改决定</p>
-              </div>
-              <span class="round-arrow"><svg class="icon"><use href="#i-up-right"></use></svg></span>
+              <div><h3>合同审查</h3><p>导入合同，审查并确认修改</p></div>
+              <span class="round-arrow" aria-hidden="true"><svg class="icon"><use href="#i-up-right"></use></svg></span>
             </div>
-            <div class="card-foot"><span>P01 — P03</span><span>五项检查 / 逐条引用</span></div>
           </a>
-
           <a class="workflow-card" href="#/ask">
-            <div class="card-media">
-              <img src="assets/writing.jpg" alt="纪实摄影：纸上的书写与批注">
-              <span class="card-index">02</span>
-              <span class="card-label">ASK</span>
-            </div>
+            <div class="card-media"><img src="assets/writing.jpg" alt="" loading="lazy"></div>
             <div class="card-body">
-              <div>
-                <h3>合同问答</h3>
-                <p>范围 · 引用 · 补查状态</p>
-              </div>
-              <span class="round-arrow"><svg class="icon"><use href="#i-up-right"></use></svg></span>
+              <div><h3>合同问答</h3><p>围绕当前合同提问、查看引用</p></div>
+              <span class="round-arrow" aria-hidden="true"><svg class="icon"><use href="#i-up-right"></use></svg></span>
             </div>
-            <div class="card-foot"><span>P04</span><span>有范围 / 有边界</span></div>
           </a>
-
           <a class="workflow-card" href="#/knowledge">
-            <div class="card-media">
-              <img src="assets/library.jpg" alt="纪实摄影：图书馆书架">
-              <span class="card-index">03</span>
-              <span class="card-label">KNOWLEDGE</span>
-            </div>
+            <div class="card-media"><img src="assets/library.jpg" alt="" loading="lazy"></div>
             <div class="card-body">
-              <div>
-                <h3>知识资料</h3>
-                <p>核验 · 发布 · 索引切换</p>
-              </div>
-              <span class="round-arrow"><svg class="icon"><use href="#i-up-right"></use></svg></span>
+              <div><h3>知识资料</h3><p>管理资料来源、快照与索引</p></div>
+              <span class="round-arrow" aria-hidden="true"><svg class="icon"><use href="#i-up-right"></use></svg></span>
             </div>
-            <div class="card-foot"><span>P05</span><span>资料先核验 / 再发布</span></div>
           </a>
-        </div>
-      </section>
-
-      <section class="manifesto">
-        <div class="container manifesto-grid">
-          <div class="manifesto-lead">
-            <p class="kicker light">THE EVIDENCE RULE / 证据规则</p>
-            <blockquote>“先有可定位的<em>证据</em>，<br>再有可执行的<em>判断</em>。”</blockquote>
-          </div>
-          <div class="principles">
-            <div class="principle">
-              <span>01</span>
-              <div><h3>可定位</h3><p>每一条结论回到合同原文的块、段落和位置。</p></div>
-            </div>
-            <div class="principle">
-              <span>02</span>
-              <div><h3>可追溯</h3><p>版本、引用、确认、决定和导出都留下记录。</p></div>
-            </div>
-            <div class="principle">
-              <span>03</span>
-              <div><h3>不伪装</h3><p>失败、待处理、空知识库和模拟模式如实展示。</p></div>
-            </div>
-            <div class="principle">
-              <span>04</span>
-              <div><h3>人决定</h3><p>修改不自动生效，由用户逐条接受或拒绝。</p></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="recent container">
-        <div class="section-head compact">
-          <div>
-            <p class="kicker">RECENT RUNS / 最近运行</p>
-            <h2 class="serif-heading">工作台的现在。</h2>
-          </div>
-          <a class="text-link" href="#/audit">全部记录 <svg class="icon"><use href="#i-arrow"></use></svg></a>
-        </div>
-
-        <div class="recent-list">
-          <a class="recent-row" href="#/review">
-            <span class="recent-id mono">R-014</span>
-            <span class="recent-main"><strong>技术服务合同 · v2</strong><small>审查 · 五项检查已完成</small></span>
-            <span class="badge outline">等待人工确认</span>
-            <span class="recent-time">01:42</span>
-            <span class="recent-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></span>
-          </a>
-          <a class="recent-row" href="#/ask">
-            <span class="recent-id mono">Q-008</span>
-            <span class="recent-main"><strong>付款条件如何确定？</strong><small>问答 · 2 条可定位引用</small></span>
-            <span class="badge answered">已完成</span>
-            <span class="recent-time">00:18</span>
-            <span class="recent-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></span>
-          </a>
-          <a class="recent-row" href="#/audit">
-            <span class="recent-id mono">R-013</span>
-            <span class="recent-main"><strong>采购框架协议 · v1</strong><small>审查 · 模型调用失败</small></span>
-            <span class="badge failed">失败</span>
-            <span class="recent-time">00:06</span>
-            <span class="recent-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></span>
-          </a>
-        </div>
-      </section>
-
-      <section class="closing container">
-        <div class="closing-line"></div>
-        <div class="closing-grid">
-          <p class="kicker">A QUIET WORKSPACE</p>
-          <p class="closing-copy">没有评分卡，没有“一键法律意见”。只有一个可以慢慢读完、逐条核对的合同工作台。</p>
-          <a class="btn btn-dark" href="#/import">从一份合同开始 <svg class="icon"><use href="#i-arrow"></use></svg></a>
         </div>
       </section>
     </section>
 
-    <!-- =====================================================================
-         P01 IMPORT
-    ====================================================================== -->
     <section class="view" data-view="import" hidden>
       <div class="container page">
-        <header class="page-head">
-          <div class="page-head-copy">
-            <p class="kicker">P01 / IMPORT &amp; CONFIRM</p>
-            <h1>把输入，<br>变成可审阅的事实。</h1>
-            <p class="lede">导入合同，核对原文与提取正文，确认我方主体，然后固定这次审查的版本。</p>
-          </div>
-          <div class="page-visual">
-            <img src="assets/hero-contract.jpg" alt="纪实摄影：合同签署">
-            <p><span>INPUT / 01</span><span>示例合同 · 技术服务</span></p>
-          </div>
+        <header class="page-head compact-head import-heading">
+          <h1>导入合同</h1>
+          <div class="page-visual"><img src="assets/hero-contract.jpg" alt="" loading="lazy"></div>
         </header>
-
-        <ol class="step-rail" id="importSteps">
-          <li class="is-active" data-step="1"><span class="step-num">01</span><div><strong>输入与校验</strong><small>格式 · 大小 · 可提取</small></div></li>
-          <li data-step="2"><span class="step-num">02</span><div><strong>提取预览</strong><small>块 · 位置 · 警告</small></div></li>
-          <li data-step="3"><span class="step-num">03</span><div><strong>确认与创建</strong><small>正文 · 主体 · 版本</small></div></li>
+        <ol class="step-rail" id="importSteps" aria-label="审查准备进度">
+          <li class="is-active" aria-current="step"><span class="step-num" aria-hidden="true">1</span><strong>导入合同</strong></li>
+          <li><span class="step-num" aria-hidden="true">2</span><strong>核对正文与主体</strong></li>
+          <li><span class="step-num" aria-hidden="true">3</span><strong>开始审查</strong></li>
         </ol>
 
-        <div class="workspace-grid">
+        <div class="workspace-grid import-workspace">
           <div class="workspace-main">
-            <section class="panel">
-              <div class="panel-head">
-                <div><p class="panel-kicker">01 / INPUT</p><h2>输入与校验</h2></div>
-                <span class="badge outline">DOCX · PDF · 粘贴</span>
-              </div>
+            <section class="panel" aria-label="合同输入">
+              <div id="importControls">
+                <div class="segmented" role="group" aria-label="输入方式">
+                  <button class="segmented-item is-active" data-import-tab="file" type="button" aria-pressed="true">上传文件</button>
+                  <button class="segmented-item" data-import-tab="paste" type="button" aria-pressed="false">粘贴正文</button>
+                </div>
 
-              <div class="segmented" role="tablist" aria-label="输入方式">
-                <button class="segmented-item is-active" data-import-tab="file" type="button" role="tab" aria-selected="true">文件上传</button>
-                <button class="segmented-item" data-import-tab="paste" type="button" role="tab" aria-selected="false">粘贴文本</button>
-              </div>
-
-              <div class="import-pane" data-import-pane="file">
-                <div class="import-top">
+                <div class="import-pane" data-import-pane="file">
                   <div class="dropzone" id="dropzone">
-                    <svg class="icon drop-icon"><use href="#i-upload"></use></svg>
-                    <strong>拖入 DOCX 或文字 PDF</strong>
-                    <p>单文件 ≤ 10 MiB · PDF ≤ 30 页 · 正文 ≤ 20,000 字符</p>
+                    <svg class="icon drop-icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    <strong>拖放合同文件</strong>
+                    <p>DOCX 或文字 PDF · 10 MiB 以内</p>
                     <button class="btn btn-small btn-outline" id="pickFile" type="button">选择文件</button>
                     <input id="fileInput" type="file" accept=".docx,.pdf" hidden>
                   </div>
-                  <div class="file-card">
-                    <div class="file-card-top">
-                      <span class="file-icon"><svg class="icon"><use href="#i-file"></use></svg></span>
-                      <div><strong id="fileName">尚未选择文件</strong><small id="fileMeta">选择文件后自动上传并解析</small></div>
-                      <span class="badge outline">待导入</span>
-                    </div>
-                    <div class="file-facts" id="fileFacts">
-                      <span><strong>—</strong> 文档块</span>
-                      <span><strong>—</strong> 字符</span>
-                      <span><strong>—</strong> 加密</span>
-                      <span><strong>—</strong> 修订</span>
-                    </div>
-                    <p class="file-note" id="fileNote"><svg class="icon"><use href="#i-check"></use></svg> 上传后由后端解析并生成不可变版本快照。</p>
-                  </div>
                 </div>
-                <div class="check-strip">
-                  <div><svg class="icon"><use href="#i-check"></use></svg><span>文件类型</span><small>DOCX</small></div>
-                  <div><svg class="icon"><use href="#i-check"></use></svg><span>可提取文本</span><small>是</small></div>
-                  <div><svg class="icon"><use href="#i-check"></use></svg><span>未加密</span><small>通过</small></div>
-                  <div><svg class="icon"><use href="#i-check"></use></svg><span>无未处理修订</span><small>通过</small></div>
+
+                <div class="import-pane" data-import-pane="paste" hidden>
+                  <label class="field-label" for="pasteText">合同正文</label>
+                  <textarea id="pasteText" class="textarea" rows="6" placeholder="在这里粘贴合同正文"></textarea>
+                  <div class="textarea-foot"><span id="pasteCount">0 / 20,000</span></div>
+                  <button class="btn btn-dark" id="parsePaste" type="button" disabled>导入正文</button>
                 </div>
               </div>
 
-              <div class="import-pane" data-import-pane="paste" hidden>
-                <label class="field-label" for="pasteText">粘贴合同正文</label>
-                <textarea id="pasteText" class="textarea" rows="8" placeholder="粘贴合同正文；系统会保留逐字快照并单独生成规范化正文。"></textarea>
-                <div class="textarea-foot"><span>逐字快照与提取正文分开保存</span><span id="pasteCount">0 / 20,000</span></div>
-                <button class="btn btn-outline" id="parsePaste" type="button">解析并预览 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+              <div class="import-overview" id="importOverview" hidden>
+                <p class="flow-note" id="importStatus" role="status"></p>
+                <button class="btn btn-small btn-outline" id="replaceImport" type="button" hidden>更换合同</button>
               </div>
             </section>
 
-            <section class="panel">
+            <section class="panel import-preview" id="importPreview" hidden>
               <div class="panel-head">
-                <div><p class="panel-kicker">02 / EXTRACT</p><h2>提取预览</h2></div>
-                <div class="panel-meta" id="extractMeta"><span>0 块</span><span>0 字</span></div>
+                <h2>正文预览</h2>
+                <span class="flow-meta" id="extractMeta"></span>
               </div>
-
-              <div class="warning-note" id="warningNote" hidden>
-                <svg class="icon"><use href="#i-alert"></use></svg>
-                <div><strong id="warningTitle"></strong><span id="warningBody"></span></div>
-              </div>
-
-              <div class="preview-layout">
-                <div class="block-list" id="blockList" aria-label="文档块列表">
-                  <p class="block-empty">尚未解析。导入合同后在此显示后端解析出的文档块。</p>
-                </div>
-
-                <div class="doc-sheet" id="docSheet">
-                  <div class="doc-sheet-head"><span id="docSheetTitle">合同正文</span><span class="doc-stamp">待导入</span></div>
-                  <p class="doc-footnote">导入后在此显示规范化正文；未覆盖块不会参与审查。</p>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-head">
-                <div><p class="panel-kicker">03 / CONFIRM</p><h2>正文与主体确认</h2></div>
-                <span class="badge outline" id="confirmState">待确认</span>
-              </div>
-
-              <label class="check-row" id="contentConfirmRow">
-                <input id="confirmContent" type="checkbox">
-                <span class="check-box"><svg class="icon"><use href="#i-check"></use></svg></span>
-                <span class="check-copy"><strong>确认提取正文</strong><small>我已核对原文快照与提取正文；确认后绑定当前合同版本，不可原地修改。</small></span>
-                <span class="check-state">未确认</span>
-              </label>
-
-              <div class="party-block">
-                <div class="party-grid">
-                  <label class="field">
-                    <span>我方主体名称</span>
-                    <input id="partyName" type="text" value="" autocomplete="off">
-                    <small>名称必须出现在原文中；不按“甲方/乙方”自动推断。</small>
-                  </label>
-                  <div class="field">
-                    <span>我方角色</span>
-                    <div class="role-group" role="radiogroup" aria-label="我方角色">
-                      <button type="button" data-role="SERVICE_PROVIDER">服务提供方</button>
-                      <button type="button" data-role="SERVICE_CLIENT">委托方</button>
-                      <button type="button" data-role="OTHER">其他</button>
-                    </div>
-                    <small id="roleNote">请选择角色；系统不会默认乙方就是我方。</small>
-                  </div>
-                </div>
-                <div class="validation-line">
-                  <svg class="icon"><use href="#i-check"></use></svg>
-                  <span id="nameCheck">名称已在原文中出现 1 次</span>
-                  <span class="mono">MATCH / 1</span>
-                </div>
-                <label class="check-row compact-row" id="partyConfirmRow">
-                  <input id="confirmParty" type="checkbox" disabled>
-                  <span class="check-box"><svg class="icon"><use href="#i-check"></use></svg></span>
-                  <span class="check-copy"><strong>确认我方主体</strong><small>主体名称与角色将写入不可变确认记录，并冻结到本次审查任务。</small></span>
-                  <span class="check-state">未确认</span>
-                </label>
-              </div>
+              <details class="compact-details" id="warningNote" hidden>
+                <summary>提取提醒</summary>
+                <p id="warningBody"></p>
+              </details>
+              <div class="doc-sheet" id="docSheet" tabindex="0" aria-label="提取后的合同正文"></div>
             </section>
           </div>
 
-          <aside class="workspace-side">
-            <div class="side-sticky">
-              <section class="panel dark snapshot-panel">
-                <div class="snapshot-head">
-                  <p class="panel-kicker light">TASK SNAPSHOT / 版本快照</p>
-                  <span class="badge inverse">P01</span>
-                </div>
-                <h2>审查任务将固定<br>以下版本。</h2>
-                <div class="snapshot-list" id="snapshotList">
-                  <div><span>合同版本</span><strong>尚未导入</strong></div>
-                  <div><span>知识库</span><strong>kb-bootstrap-empty-v1</strong></div>
-                  <div><span>审查规则</span><strong>service-provider-v1</strong></div>
-                  <div><span>模型标识</span><strong id="snapshotModel">offline-dummy <em>默认</em></strong></div>
-                  <div><span>查询日期</span><strong id="snapshotDate">—</strong></div>
-                </div>
-                <div class="snapshot-note">
-                  <svg class="icon"><use href="#i-lock"></use></svg>
-                  <p>任务创建后不可切换版本。离线替身（默认）为确定性脚本，仅对内置演示样本产出结果；审查真实合同请选 DeepSeek（真实 LIVE，需真实 API Key）。</p>
-                </div>
-                <div class="model-select" id="modelSelectRow">
-                  <span>审查模型</span>
-                  <select id="modelSelect">
-                    <option value="">离线替身（默认 · 演示样本）</option>
-                    <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek（真实 LIVE）</option>
-                  </select>
-                </div>
-                <button class="btn btn-invert full" id="createTask" type="button" disabled>创建审查任务 <svg class="icon"><use href="#i-arrow"></use></svg></button>
-                <p class="side-hint" id="createHint">请先完成正文与主体确认</p>
-              </section>
-
-              <section class="panel side-meta">
-                <div class="side-meta-row"><span>活动任务</span><strong id="activeTaskCount">—</strong></div>
-                <div class="side-meta-row"><span>排队</span><strong id="queuedCount">—</strong></div>
-                <div class="side-meta-row"><span>运行模式</span><strong id="runMode">OFFLINE</strong></div>
-                <div class="side-meta-row"><span>模型</span><strong id="sideModel">offline-dummy</strong></div>
-                <p class="side-meta-note"><svg class="icon"><use href="#i-alert"></use></svg> 导入合同并确认后即可创建审查；模型可选离线替身或真实 DeepSeek。</p>
-              </section>
-            </div>
+          <aside class="workspace-side" id="importConfirm" hidden>
+            <section class="panel side-sticky import-confirm">
+              <div class="panel-head"><h2>审查设置</h2></div>
+              <label class="check-row" id="contentConfirmRow">
+                <input id="confirmContent" type="checkbox">
+                <span class="check-box" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+                <span class="check-copy"><strong>已核对正文</strong></span>
+              </label>
+              <label class="field">
+                <span>我方主体名称</span>
+                <input id="partyName" type="text" autocomplete="off" aria-describedby="nameCheck">
+              </label>
+              <p class="flow-note" id="nameCheck" hidden></p>
+              <label class="field">
+                <span>我方角色</span>
+                <select id="partyRole">
+                  <option value="">选择角色</option>
+                  <option value="SERVICE_PROVIDER">服务提供方</option>
+                  <option value="SERVICE_CLIENT">委托方</option>
+                  <option value="OTHER">其他</option>
+                </select>
+              </label>
+              <label class="check-row" id="partyConfirmRow">
+                <input id="confirmParty" type="checkbox" disabled>
+                <span class="check-box" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+                <span class="check-copy"><strong>已确认我方主体</strong></span>
+              </label>
+              <label class="field">
+                <span>审查模型</span>
+                <select id="modelSelect" aria-describedby="reviewModelNote">
+                  <option value="">离线演示（内置样本）</option>
+                  <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek 在线</option>
+                </select>
+              </label>
+              <p class="flow-note" id="reviewModelNote" hidden>DeepSeek 接收审查所需的合同内容。法律 MCP 接收法律议题词。</p>
+              <button class="btn btn-dark full" id="createTask" type="button" disabled>开始审查 <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+              <p class="side-hint" id="createHint">请先确认正文与主体</p>
+            </section>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         P02 REVIEW
-    ====================================================================== -->
     <section class="view" data-view="review" hidden>
       <div class="container page">
         <header class="page-head compact-head">
           <div class="page-head-copy">
-            <p class="kicker" id="reviewKicker">P02 / REVIEW</p>
-            <h1>五项结果，<br>逐条证据。</h1>
-            <p class="lede">这不是评分卡，而是一张证据对照台。每一项结论都能回到合同原文的块与位置。</p>
+            <h1>审查结果</h1>
+            <p class="flow-meta" id="reviewContract" hidden></p>
           </div>
           <div class="page-head-actions">
-            <span class="badge outline" id="reviewBadge">等待确认</span>
-            <a class="btn btn-dark" href="#/decide">进入修改确认 <svg class="icon"><use href="#i-arrow"></use></svg></a>
-            <a class="text-link" href="#/audit">查看运行记录</a>
+            <span class="badge outline" id="reviewBadge" role="status" hidden></span>
+            <a class="text-link" href="#/import">导入合同</a>
+            <a class="btn btn-dark" id="reviewDecisionLink" href="#/decide" hidden>确认修改</a>
           </div>
         </header>
 
-        <div class="run-strip" id="reviewRunStrip">
-          <div><span>任务</span><strong class="mono" id="rsRunId">—</strong></div>
-          <div><span>合同</span><strong id="rsContract">—</strong></div>
-          <div><span>知识库</span><strong>kb-bootstrap-empty-v1</strong></div>
-          <div><span>规则</span><strong>service-provider-v1</strong></div>
-          <div><span>模型</span><strong id="rsModel">—</strong></div>
-          <div><span>状态</span><strong id="rsStatus">—</strong></div>
+        <div class="panel flow-message" id="reviewNotice" role="status" hidden>
+          <p id="reviewMessage"></p>
+          <a class="text-link" id="reviewAuditLink" href="#/audit" hidden>查看运行记录</a>
         </div>
-
-        <div class="metric-grid" id="reviewMetrics">
-          <div class="metric"><strong id="mFindings">—</strong><span>五项检查</span><small>每项规则恰好一次</small></div>
-          <div class="metric"><strong id="mRevisions">—</strong><span>修改候选</span><small>待人工确认</small></div>
-          <div class="metric"><strong id="mEvidence">—</strong><span>引用可定位</span><small>原文片段校验通过</small></div>
-          <div class="metric"><strong id="mStatus">—</strong><span>运行状态</span><small>真实运行</small></div>
-        </div>
-
-        <div class="review-layout">
+        <div class="review-layout" id="reviewLayout" hidden>
           <section class="panel findings-panel">
-            <div class="panel-head">
-              <div><p class="panel-kicker">FINDINGS / 五项检查</p><h2>审查项</h2></div>
-              <span class="mono muted">5 ITEMS</span>
-            </div>
-            <div class="finding-legend">
-              <span><i class="legend-mark risk"></i>风险</span>
-              <span><i class="legend-mark missing"></i>缺失</span>
-              <span><i class="legend-mark noissue"></i>未见问题</span>
-              <span><i class="legend-mark uncertain"></i>不确定</span>
-            </div>
-
-            <div class="finding-list" id="findingList">
-              <p class="knowledge-empty">正在加载审查结果…</p>
-            </div>
-
-            <div class="findings-foot">
-              <span><svg class="icon"><use href="#i-shield"></use></svg> 全部通过结构与引用校验</span>
-              <span class="mono">VALIDATED</span>
-            </div>
+            <div class="panel-head"><h2>检查项</h2></div>
+            <div class="finding-list" id="findingList"></div>
           </section>
-
-          <section class="panel detail-panel" id="findingDetail" aria-live="polite">
-            <!-- rendered by app.js -->
-          </section>
+          <section class="panel detail-panel" id="findingDetail" aria-live="polite"></section>
         </div>
-
-        <div class="bottom-grid">
-          <section class="panel">
-            <div class="panel-head"><div><p class="panel-kicker">VALIDATION / 校验</p><h2>提交前检查</h2></div><span class="badge inverse">全部通过</span></div>
-            <div class="validation-list">
-              <div><span>结构校验</span><strong id="vFindings">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>修改候选</span><strong id="vRevisions">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>原文引用</span><strong id="vEvidence">—</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>决定状态</span><strong id="vDecision">未决定</strong><i class="check-mark"><svg class="icon"><use href="#i-check"></use></svg></i></div>
-              <div><span>模型内部推理</span><strong>不展示</strong><i class="lock-mark"><svg class="icon"><use href="#i-lock"></use></svg></i></div>
-            </div>
-          </section>
-
-          <section class="panel coverage-panel">
-            <div class="panel-head"><div><p class="panel-kicker">COVERAGE / 全文覆盖</p><h2>没有跳读。</h2></div><strong class="big-number" id="covPct">—</strong></div>
-            <div class="progress"><span id="covBar" style="width:0%"></span></div>
-            <p class="coverage-copy" id="covCopy">参考检索不能替代全文覆盖；未覆盖块不能输出“缺失”或“未见问题”。</p>
-            <div class="coverage-foot"><span><i class="legend-mark noissue"></i>已覆盖</span><span id="covUncovered">— 个未覆盖块</span></div>
-          </section>
-
-          <section class="panel next-panel">
-            <p class="panel-kicker">NEXT / 下一步</p>
-            <h2>逐条决定，<br>再生成版本。</h2>
-            <p>报告已通过校验。修改候选不会自动生效，需要你逐条接受或拒绝。</p>
-            <a class="btn btn-dark full" href="#/decide">进入修改确认 <svg class="icon"><use href="#i-arrow"></use></svg></a>
-            <a class="text-link" href="#/audit">查看运行与费用记录</a>
-          </section>
-        </div>
+        <section class="panel review-legal" id="reviewLegal" hidden>
+          <div class="panel-head">
+            <h2><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>逐条法律资料</h2>
+          </div>
+          <div id="reviewLegalList"></div>
+        </section>
       </div>
     </section>
 
-    <!-- =====================================================================
-         P03 DECISION
-    ====================================================================== -->
     <section class="view" data-view="decide" hidden>
       <div class="container page">
         <header class="page-head compact-head">
-          <div class="page-head-copy">
-            <p class="kicker">P03 / DECISION &amp; EXPORT</p>
-            <h1>把每一条修改，<br>变成一次明确决定。</h1>
-            <p class="lede">逐条接受或拒绝候选，在同一事务中生成新版本，再导出经过一致性校验的 DOCX。</p>
-          </div>
-          <div class="page-head-actions">
-            <span class="badge outline" id="decisionPageBadge">待决定 · 0 / 0</span>
-            <a class="text-link" href="#/review">返回审查结果</a>
-          </div>
+          <h1>修改与导出</h1>
+          <a class="text-link" href="#/review">返回审查结果</a>
         </header>
 
         <div class="decision-layout">
           <div class="candidate-list" id="candidateList"></div>
-
           <aside class="workspace-side">
             <div class="side-sticky">
-              <section class="panel decision-side" id="decisionSide">
-                <div class="panel-head"><div><p class="panel-kicker">LEDGER / 决定台账</p><h2>本次确认</h2></div><span class="mono muted" id="decisionTotal">0 / 0</span></div>
+              <section class="panel decision-side" id="decisionSide" hidden>
+                <div class="panel-head"><h2>修改决定</h2></div>
                 <div class="decision-stats">
                   <div><strong id="acceptedCount">0</strong><span>接受</span></div>
                   <div><strong id="rejectedCount">0</strong><span>拒绝</span></div>
                   <div><strong id="pendingCount">0</strong><span>待决定</span></div>
                 </div>
                 <div class="validation-mini">
-                  <div><span>候选有效性</span><strong>—</strong><svg class="icon"><use href="#i-check"></use></svg></div>
-                  <div><span>锚点原文摘要</span><strong>全部匹配</strong><svg class="icon"><use href="#i-check"></use></svg></div>
-                  <div><span>冲突检查</span><strong>0 个冲突</strong><svg class="icon"><use href="#i-check"></use></svg></div>
-                  <div><span>幂等键</span><strong>提交时冻结</strong><svg class="icon"><use href="#i-lock"></use></svg></div>
+                  <div role="status" id="decisionConflictRow" hidden><span>冲突检查</span><strong id="decisionConflictCount">0 处冲突</strong><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
                 </div>
-                <button class="btn btn-dark full" id="submitDecision" type="button" disabled>提交决定 <svg class="icon"><use href="#i-arrow"></use></svg></button>
-                <p class="side-hint" id="decisionHint">请先完成审查并加载候选</p>
-                <button class="text-button muted-text" id="resetDecisions" type="button">重置决定</button>
+                <button class="btn btn-dark full" id="submitDecision" type="button" disabled>提交决定 <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+                <p class="side-hint" id="decisionHint"></p>
+                <button class="text-button muted-text" id="resetDecisions" type="button" hidden>重置决定</button>
               </section>
 
               <section class="panel applied-panel" id="appliedPanel" hidden>
-                <div class="applied-mark"><svg class="icon"><use href="#i-check"></use></svg></div>
-                <p class="panel-kicker">APPLIED / 已应用</p>
-                <h2>新版本已生成。</h2>
-                <div class="applied-meta">
-                  <div><span>新版本</span><strong>技术服务合同 · v3</strong></div>
-                  <div><span>决定记录</span><strong class="mono">D-20261103-006</strong></div>
-                  <div><span>正文摘要</span><strong class="mono truncate">9f2c7b1e…a4d8</strong></div>
-                  <div><span>事务</span><strong>确认记录 + 新版本</strong></div>
-                </div>
-                <button class="btn btn-dark full" id="exportDocx" type="button">导出 DOCX 并校验 <svg class="icon"><use href="#i-download"></use></svg></button>
-                <div class="export-result" id="exportResult" hidden>
-                  <div><svg class="icon"><use href="#i-check"></use></svg><span>一致性校验通过</span></div>
-                  <p class="mono">SHA-256 · 3b7d9e2a…c81f</p>
-                  <small>逐块比对 24 / 24，无差异。导出记录已写入审计。</small>
-                </div>
-              </section>
-
-              <section class="panel side-meta">
-                <div class="side-meta-row"><span>任务</span><strong class="mono">R-014</strong></div>
-                <div class="side-meta-row"><span>合同版本</span><strong>v2</strong></div>
-                <div class="side-meta-row"><span>确认后版本</span><strong>待生成</strong></div>
-                <div class="side-meta-row"><span>导出对象</span><strong>确认后的版本</strong></div>
-                <p class="side-meta-note"><svg class="icon"><use href="#i-alert"></use></svg> 未确认时不会生成“已修改”版本，也不提供导出。</p>
+                <h2 id="appliedTitle">决定已保存</h2>
+                <p class="flow-note" id="appliedVersion" hidden></p>
+                <button class="btn btn-dark full" id="exportDocx" type="button">导出 DOCX <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
+                <p class="flow-note" id="exportResult" role="status" hidden>导出校验通过</p>
               </section>
             </div>
           </aside>
@@ -598,128 +295,65 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         P04 ASK
-    ====================================================================== -->
     <section class="view" data-view="ask" hidden>
       <div class="container page">
-        <header class="page-head compact-head">
-          <div class="page-head-copy">
-            <p class="kicker">P04 / CONTRACT Q&amp;A</p>
-            <h1>有范围，<br>有引用，有边界。</h1>
-            <p class="lede">只在选定的合同版本与已发布资料范围内回答。证据不足时明确说明，不把“未检索到”改写成“合同中不存在”。</p>
-          </div>
-          <div class="page-head-actions">
-            <span class="badge outline" id="qaBadge">PENDING</span>
-            <a class="text-link" href="#/audit">查看问答运行记录</a>
-          </div>
-        </header>
+        <header class="page-head compact-head"><h1>合同问答</h1></header>
 
-        <div class="qa-layout">
-          <aside class="scope-panel panel">
-            <div class="panel-head"><div><p class="panel-kicker">SCOPE / 检索范围</p><h2>合同版本</h2></div><span class="mono muted" id="scopeCount">0 / 0</span></div>
-            <div class="scope-list" id="scopeList"></div>
-            <p class="scope-note"><svg class="icon"><use href="#i-lock"></use></svg> 未选合同不会被检索、引用或泄露。</p>
-            <div class="scope-meta">
-              <div><span>知识库</span><strong>kb-bootstrap-empty-v1 <em>空</em></strong></div>
-              <div><span>查询日期</span><strong>固定于提问时刻</strong></div>
-              <div><span>运行</span><strong class="mono" id="qaRunId">—</strong></div>
+        <section class="panel flow-message" id="qaEmpty">
+          <p>导入合同并开始审查后即可提问。</p>
+          <a class="text-link" href="#/import">导入合同</a>
+        </section>
+        <div class="qa-main" id="qaWorkspace" hidden>
+          <section class="panel question-panel">
+            <div class="panel-head"><h2>提问</h2><span class="flow-meta" id="qaScope"></span></div>
+            <label class="field">
+              <span>问题</span>
+              <textarea id="questionInput" class="textarea" rows="3" placeholder="输入要核对的合同问题"></textarea>
+            </label>
+            <div class="question-toolbar">
+              <label class="field">
+                <span>问答模型</span>
+                <select id="qaModelSelect" aria-describedby="qaModelNote">
+                  <option value="">离线演示（内置样本）</option>
+                  <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek 在线</option>
+                </select>
+              </label>
+              <button class="btn btn-dark" id="askButton" type="button">提问 <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
             </div>
-            <div class="model-select" id="qaModelSelectRow">
-              <span>问答模型</span>
-              <select id="qaModelSelect">
-                <option value="">离线替身（默认 · 演示样本）</option>
-                <option value="aaaaaaaa-0000-4000-8000-000000000003">DeepSeek（真实 LIVE）</option>
-              </select>
-            </div>
-          </aside>
+            <p class="flow-note" id="qaModelNote" hidden>在线问答会将问题和所需合同内容发送给 DeepSeek。</p>
+          </section>
 
-          <div class="qa-main">
-            <section class="panel question-panel">
-              <div class="panel-head"><div><p class="panel-kicker">QUESTION / 提问</p><h2>问这份合同。</h2></div><span class="mono muted">01</span></div>
-              <div class="question-box">
-                <textarea id="questionInput" rows="2" aria-label="追问合同的问题" placeholder="例如：如果甲方延迟验收，付款时间如何确定？"></textarea>
-                <div class="question-tools">
-                  <div class="suggestions">
-                    <button type="button" data-suggestion="付款期限是什么？">付款期限</button>
-                    <button type="button" data-suggestion="合同约定了哪些知识产权许可方式？">知识产权</button>
-                    <button type="button" data-suggestion="合同签订时适用的增值税税率是多少？">税率适用</button>
-                  </div>
-                  <div class="question-submit"><span class="mono muted">2026-11-03</span><button class="btn btn-small btn-dark" id="askButton" type="button">提问 <svg class="icon"><use href="#i-arrow"></use></svg></button></div>
-                </div>
-              </div>
-            </section>
+          <section class="answer-card" id="answerCard" aria-live="polite" hidden></section>
 
-            <section class="answer-card" id="answerCard">
-              <p class="knowledge-empty">尚未提问。在下方输入问题，只在选定的合同范围内检索并给出带引用的回答。</p>
-            </section>
-
-            <section class="panel supplement-panel">
-              <div class="panel-head"><div><p class="panel-kicker">SUPPLEMENT / 补查状态</p><h2>从哪里找过。</h2></div><span class="badge outline">本地优先</span></div>
-              <div class="supplement-list" id="supplementList"></div>
-              <p class="supplement-note"><svg class="icon"><use href="#i-alert"></use></svg> 补查失败、超限或未启用时，本地问答仍可用；不会把未完成显示成成功。</p>
-            </section>
-
-            <div class="qa-actions">
-              <button class="btn btn-outline" type="button" id="supplementButton" aria-pressed="false" disabled>补充信息</button>
-              <button class="btn btn-outline" type="button" id="newQuestionButton">新建问题</button>
-              <a class="text-link" href="#/audit">查看运行详情 <svg class="icon"><use href="#i-arrow"></use></svg></a>
-            </div>
+          <div class="qa-actions" id="qaActions" hidden>
+            <button class="btn btn-outline" type="button" id="supplementButton" aria-pressed="false" hidden>补充信息</button>
+            <button class="text-button" type="button" id="newQuestionButton">新建问题</button>
+            <a class="text-link" id="qaAuditLink" href="#/audit" hidden>查看调用记录 <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         P05 KNOWLEDGE
-    ====================================================================== -->
     <section class="view" data-view="knowledge" hidden>
       <div class="container page">
         <header class="page-head compact-head">
-          <div class="page-head-copy">
-            <p class="kicker">P05 / KNOWLEDGE &amp; PUBLISHING</p>
-            <h1>资料先核验，<br>索引再切换。</h1>
-            <p class="lede">管理资料快照从发现、核验到发布和索引切换的全过程。发布状态与法律效力状态始终分开。</p>
-          </div>
+          <h1>知识资料</h1>
           <div class="page-head-actions">
-            <span class="badge outline" id="activeKbBadge">加载中…</span>
-            <button class="btn btn-outline" type="button" id="importSnapshotButton">导入快照 <svg class="icon"><use href="#i-plus"></use></svg></button>
-            <button class="btn btn-dark" type="button" id="registerSourceButton">登记来源 <svg class="icon"><use href="#i-plus"></use></svg></button>
+            <button class="btn btn-outline" type="button" id="registerSourceButton">登记来源</button>
+            <button class="btn btn-dark" type="button" id="importSnapshotButton" hidden>导入快照 <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>
           </div>
         </header>
 
-        <section class="kb-hero">
-          <div class="kb-hero-main">
-            <p class="kicker light">ACTIVE KNOWLEDGE BASE / 当前有效版本</p>
-            <h2 id="activeKbLabel">—</h2>
-            <p id="activeKbDesc">—</p>
-            <div class="kb-tags" id="activeKbTags"></div>
-          </div>
-          <div class="kb-stats">
-            <div><strong id="activeSnapshotCount">0</strong><span>活动版本快照</span></div>
-            <div><strong id="activeChunkCount">0</strong><span>活动版本分块</span></div>
-            <div><strong id="kbVersionCount">0</strong><span>知识库版本总数</span></div>
-          </div>
-          <div class="kb-side">
-            <span class="badge inverse" id="activeKbStatusBadge">—</span>
-            <p>来源监测<br><strong>关闭</strong></p>
-            <p>嵌入模型<br><strong id="activeEmbedModel">—</strong></p>
-          </div>
-        </section>
-
-        <div class="notice" id="kbNotice">
-          <svg class="icon"><use href="#i-alert"></use></svg>
-          <p><strong>当前为空知识库：</strong>登记来源并导入资料快照，核验后构建、激活索引，审查与问答即可引用。</p>
-        </div>
+        <p class="flow-note" id="kbSummary" role="status">正在读取知识库…</p>
 
         <section class="panel" id="kbForms" hidden>
           <div class="panel-head">
-            <div><p class="panel-kicker">FORMS / 资料操作</p><h2 id="kbFormTitle">登记来源</h2></div>
+            <h2 id="kbFormTitle">登记来源</h2>
             <button class="btn btn-small btn-outline" id="kbFormClose" type="button">收起</button>
           </div>
           <div class="kb-form-grid" id="registerSourceForm">
-            <label class="field"><span>来源编码 sourceCode</span><input id="srcCode" type="text" placeholder="如 my-guide-2026" autocomplete="off"></label>
-            <label class="field"><span>标题</span><input id="srcTitle" type="text" placeholder="资料标题" autocomplete="off"></label>
+            <label class="field"><span>来源编码</span><input id="srcCode" type="text" placeholder="如 my-guide-2026" autocomplete="off"></label>
+            <label class="field"><span>标题</span><input id="srcTitle" type="text" autocomplete="off"></label>
             <label class="field"><span>来源类型</span>
               <select id="srcType">
                 <option value="COMMERCIAL_HANDBOOK">商业手册</option>
@@ -730,7 +364,7 @@
                 <option value="OTHER">其他</option>
               </select>
             </label>
-            <label class="field"><span>发布机关（可选）</span><input id="srcAuthority" type="text" autocomplete="off"></label>
+            <label class="field"><span>发布机关（选填）</span><input id="srcAuthority" type="text" autocomplete="off"></label>
             <label class="field"><span>辖区</span><input id="srcJurisdiction" type="text" value="中国大陆" autocomplete="off"></label>
             <label class="field"><span>来源归属</span>
               <select id="srcOrigin">
@@ -742,182 +376,116 @@
           </div>
           <div class="kb-form-grid" id="importSnapshotForm" hidden>
             <label class="field"><span>所属来源</span><select id="snapSource"></select></label>
-            <label class="field"><span>标题（可选，缺省用来源标题）</span><input id="snapTitle" type="text" autocomplete="off"></label>
-            <label class="field kb-form-wide"><span>资料正文</span><textarea id="snapContent" rows="6" placeholder="粘贴资料正文…"></textarea></label>
+            <label class="field"><span>标题（选填）</span><input id="snapTitle" type="text" autocomplete="off"></label>
+            <label class="field kb-form-wide"><span>资料正文</span><textarea id="snapContent" rows="6"></textarea></label>
             <div class="kb-form-actions"><button class="btn btn-dark" id="snapSubmit" type="button">导入快照</button></div>
           </div>
           <div class="kb-form-grid" id="createVersionForm" hidden>
-            <label class="field"><span>版本标签 versionLabel</span><input id="kbVersionLabel" type="text" placeholder="如 kb-2026-11" autocomplete="off"></label>
-            <div class="kb-form-actions"><button class="btn btn-dark" id="versionSubmit" type="button">创建 DRAFT 版本</button></div>
-            <p class="kb-form-hint">创建版本时自动把全部「待审核」快照核验通过并纳入；随后构建索引，验证通过后可激活切换。</p>
+            <label class="field"><span>版本标签</span><input id="kbVersionLabel" type="text" placeholder="如 kb-2026-11" autocomplete="off"></label>
+            <div class="kb-form-actions"><button class="btn btn-dark" id="versionSubmit" type="button">创建版本</button></div>
+            <p class="kb-form-hint">新版本将纳入全部待审核快照。</p>
           </div>
         </section>
-
-        <div class="knowledge-tabs" role="tablist" aria-label="资料状态筛选">
-          <button class="knowledge-tab is-active" data-kstatus="ALL" type="button">全部 <span>0</span></button>
-          <button class="knowledge-tab" data-kstatus="PENDING_VERIFICATION" type="button">待核验 <span>0</span></button>
-          <button class="knowledge-tab" data-kstatus="PENDING_REVIEW" type="button">待审核 <span>0</span></button>
-          <button class="knowledge-tab" data-kstatus="PUBLISHED" type="button">已发布 <span>0</span></button>
-          <button class="knowledge-tab" data-kstatus="REJECTED" type="button">已拒绝 <span>0</span></button>
-        </div>
 
         <div class="knowledge-layout">
           <section class="panel knowledge-list-panel">
             <div class="panel-head">
-              <div><p class="panel-kicker">SNAPSHOTS / 资料快照</p><h2>核验队列</h2></div>
-              <div class="kb-head-actions">
-                <span class="mono muted" id="knowledgeCount">0 ITEMS</span>
-                <button class="btn btn-small btn-outline" id="createVersionButton" type="button">创建版本</button>
-              </div>
+              <h2>资料快照</h2>
+              <select id="knowledgeFilter" aria-label="按发布状态筛选" hidden>
+                <option value="ALL">全部状态</option>
+                <option value="PENDING_VERIFICATION">待核验</option>
+                <option value="PENDING_REVIEW">待审核</option>
+                <option value="PUBLISHED">已发布</option>
+                <option value="REJECTED">已拒绝</option>
+              </select>
             </div>
-            <div class="knowledge-list" id="knowledgeList"><!-- rendered by app.js --></div>
+            <div class="knowledge-list" id="knowledgeList"></div>
           </section>
-
-          <section class="panel knowledge-detail" id="knowledgeDetail" aria-live="polite"><!-- rendered by app.js --></section>
+          <section class="panel knowledge-detail" id="knowledgeDetail" aria-live="polite" hidden></section>
         </div>
 
-        <section class="panel index-panel">
-          <div class="panel-head"><div><p class="panel-kicker">INDEX / 索引切换</p><h2>发布不等于上线。</h2></div><span class="badge outline" id="indexBadge">加载中…</span></div>
-          <div class="index-flow">
-            <div class="index-step"><span>01</span><strong>快照</strong><small id="stepSnapshot">—</small></div>
-            <div class="index-step"><span>02</span><strong>核验</strong><small id="stepReview">—</small></div>
-            <div class="index-step"><span>03</span><strong>构建</strong><small id="stepBuild">—</small></div>
-            <div class="index-step"><span>04</span><strong>切换</strong><small id="stepActivate">—</small></div>
+        <details class="panel index-panel compact-details">
+          <summary>索引管理</summary>
+          <div class="index-actions">
+            <button class="btn btn-small btn-outline" id="createVersionButton" type="button" hidden>创建版本</button>
+            <button class="btn btn-small btn-outline" type="button" id="checkSourcesButton">检查来源</button>
           </div>
-          <div class="kb-version-list" id="kbVersionList"><!-- rendered by app.js --></div>
+          <div class="kb-version-list" id="kbVersionList"></div>
           <div class="kb-retrieve">
             <div class="kb-retrieve-row">
-              <input id="kbQuery" type="text" placeholder="检索验证：输入检索词（如 验收标准），在当前 ACTIVE 版本上执行">
-              <button class="btn btn-dark" id="kbRetrieveButton" type="button">检索</button>
+              <input id="kbQuery" type="search" aria-label="检索验证关键词" placeholder="输入检索词">
+              <button class="btn btn-dark" id="kbRetrieveButton" type="button">检索当前版本</button>
             </div>
             <div id="kbRetrieveResult" class="kb-retrieve-result" hidden></div>
           </div>
-          <div class="index-foot"><p>构建或验证失败时保留旧版本，已创建任务继续固定原知识库版本。</p><button class="btn btn-outline" type="button" id="checkSourcesButton">检查来源</button></div>
-        </section>
+        </details>
       </div>
     </section>
 
-    <!-- =====================================================================
-         P06 AUDIT
-    ====================================================================== -->
     <section class="view" data-view="audit" hidden>
       <div class="container page">
         <header class="page-head compact-head">
-          <div class="page-head-copy">
-            <p class="kicker">P06 / HISTORY &amp; AUDIT</p>
-            <h1>每一条记录，<br>都能回到它的起点。</h1>
-            <p class="lede">合同版本、任务、结果、确认、外部调用和待处理核对，串成一条可复核的审计链。</p>
-          </div>
-          <div class="page-head-actions">
-            <span class="badge outline">本机记录</span>
-            <button class="btn btn-dark" type="button" id="exportAuditButton">导出本页摘要 <svg class="icon"><use href="#i-download"></use></svg></button>
-          </div>
+          <h1>运行审计</h1>
+          <button class="btn btn-outline" type="button" id="exportAuditButton" hidden>导出运行摘要 <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
         </header>
 
-        <div class="audit-stats">
-          <div><strong id="auditActiveCount">0</strong><span>运行记录</span><small>本机会话内</small></div>
-          <div><strong id="auditQueuedCount">0</strong><span>排队任务</span><small>重启后保持排队</small></div>
-          <div><strong id="auditPendingCalls">—</strong><span>待核对调用</span><small>不得自动重发</small></div>
-          <div><strong id="auditFixedVersions">0</strong><span>已固定版本</span><small>本机会话内</small></div>
-        </div>
-
-        <div class="audit-toolbar">
-          <div class="search-field"><svg class="icon"><use href="#i-search"></use></svg><input id="auditSearch" type="search" placeholder="搜索合同、任务编号或状态…" aria-label="搜索审计记录"></div>
-          <select aria-label="任务类型"><option>全部类型</option><option>审查</option><option>问答</option></select>
-          <select aria-label="任务状态"><option>全部状态</option><option>等待人工确认</option><option>已完成</option><option>失败</option><option>待处理</option></select>
-          <select aria-label="时间范围"><option>最近 7 天</option><option>最近 30 天</option></select>
-          <button class="icon-button bordered" type="button" aria-label="筛选" data-toast="仅展示本机会话内的运行记录"><svg class="icon"><use href="#i-filter"></use></svg></button>
-        </div>
-
-        <div class="audit-tabs" role="tablist" aria-label="审计视图">
-          <button class="audit-tab is-active" data-audit-tab="tasks" type="button">任务</button>
-          <button class="audit-tab" data-audit-tab="calls" type="button">外部调用 <span id="callsTabCount">0</span></button>
-          <button class="audit-tab" data-audit-tab="chain" type="button">版本链</button>
+        <div class="audit-tabs" role="group" aria-label="审计视图">
+          <button class="audit-tab is-active" data-audit-tab="tasks" type="button" aria-pressed="true">运行记录</button>
+          <button class="audit-tab" data-audit-tab="calls" id="auditCallsTab" type="button" aria-pressed="false" hidden>外部调用</button>
         </div>
 
         <div class="audit-pane" data-audit-pane="tasks">
+          <div class="audit-toolbar" id="auditToolbar" hidden>
+            <div class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="auditSearch" type="search" placeholder="搜索任务" aria-label="搜索运行记录"></div>
+          </div>
           <div class="audit-layout">
             <section class="panel audit-list-panel">
               <div class="data-table-wrap">
-                <table class="data-table" id="taskTable">
-                  <thead><tr><th>任务</th><th>类型</th><th>状态</th><th>版本</th><th>耗时</th><th>费用</th><th>时间</th></tr></thead>
+                <table class="data-table" id="taskTable" aria-label="运行记录">
+                  <thead><tr><th>任务</th><th>类型</th><th>状态</th><th>时间</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
             </section>
-
-            <aside class="panel audit-detail" id="auditDetail"><!-- rendered by app.js --></aside>
+            <aside class="panel audit-detail" id="auditDetail" hidden></aside>
           </div>
         </div>
 
         <div class="audit-pane" data-audit-pane="calls" hidden>
           <div class="audit-layout">
             <section class="panel audit-list-panel">
-              <div class="panel-head"><div><p class="panel-kicker">EXTERNAL CALLS / 外部调用</p><h2>调用与去重</h2></div><span class="badge outline" id="callsPendingBadge">0 条待核对</span></div>
               <div class="data-table-wrap">
-                <table class="data-table calls-table">
-                  <thead><tr><th>步骤</th><th>类型</th><th>供应商</th><th>发送状态</th><th>请求指纹</th><th>复用</th></tr></thead>
-                  <tbody id="callsTableBody">
-                    <tr><td colspan="6" class="knowledge-empty">选择左侧一条运行后，可查看该运行的外部调用（模型 / MCP / 网页）。</td></tr>
-                  </tbody>
+                <table class="data-table calls-table" aria-label="外部调用记录">
+                  <thead><tr><th>调用</th><th>供应商</th><th>状态</th><th>错误</th></tr></thead>
+                  <tbody id="callsTableBody"></tbody>
                 </table>
               </div>
-              <p class="table-note"><svg class="icon"><use href="#i-alert"></use></svg> 同一任务/步骤同内容可复用；不同内容拒绝并保留冲突证据。发送不明禁止自动重发或切换供应商。</p>
             </section>
 
-            <aside class="panel manual-review">
-              <p class="panel-kicker">MANUAL REVIEW / 待核对</p>
-              <h2 id="manualReviewTitle">没有待核对的调用</h2>
-              <div class="manual-meta" id="manualMeta" hidden>
-                <div><span>调用</span><strong class="mono" id="manualCallRef">—</strong></div>
-                <div><span>供应商</span><strong id="manualProvider">—</strong></div>
-                <div><span>请求指纹</span><strong class="mono" id="manualSha">—</strong></div>
-                <div><span>发送状态</span><strong>UNCERTAIN · 禁止自动重发</strong></div>
+            <aside class="panel manual-review" id="manualReviewPanel" hidden>
+              <h2>人工核对</h2>
+              <div class="manual-meta">
+                <div><span>调用</span><strong class="mono" id="manualCallRef"></strong></div>
+                <div><span>供应商</span><strong id="manualProvider"></strong></div>
+                <div><span>请求指纹</span><strong class="mono" id="manualSha"></strong></div>
               </div>
-              <label class="field" id="manualOperatorField" hidden><span>操作人</span><input id="manualOperator" type="text" maxlength="100" placeholder="填写核对人…"></label>
-              <label class="field" id="manualBasisField" hidden><span>供应商核对依据</span><textarea class="textarea small" id="manualBasis" rows="3" maxlength="500" placeholder="记录供应商后台、工单或人工核对依据…"></textarea></label>
-              <label class="field" id="manualResponseField" hidden><span>供应商原始模型响应（JSON）</span><textarea class="textarea small" id="manualResponse" rows="5" spellcheck="false" placeholder="取得实际响应后粘贴完整 JSON，包含 choices 和 usage。暂未取得可留空，任务将继续待核对。"></textarea></label>
-              <div class="manual-conclusions" id="manualConclusions" hidden>
-                <span>处理结论</span>
+              <label class="field"><span>操作人</span><input id="manualOperator" type="text" maxlength="100"></label>
+              <label class="field"><span>核对依据</span><textarea class="textarea small" id="manualBasis" rows="3" maxlength="500"></textarea></label>
+              <label class="field" id="manualResponseField" hidden><span>原始模型响应（JSON）</span><textarea class="textarea small" id="manualResponse" rows="5" spellcheck="false"></textarea></label>
+              <div class="manual-conclusions" id="manualConclusions">
                 <button type="button" data-manual-conclusion="CONFIRMED_DONE">确认已完成</button>
                 <button type="button" data-manual-conclusion="CONFIRMED_NOT_SENT">确认未发送</button>
                 <button type="button" data-manual-conclusion="INCONCLUSIVE">仍不明确</button>
               </div>
-              <p class="side-meta-note"><svg class="icon"><use href="#i-lock"></use></svg> 核对结论与依据会保存。缺少有效响应时继续待核对并保留预算，不会自动重发。模型调用可补入原始响应后继续。</p>
             </aside>
           </div>
-        </div>
-
-        <div class="audit-pane" data-audit-pane="chain" hidden>
-          <section class="panel chain-panel">
-            <div class="panel-head"><div><p class="panel-kicker">VERSION CHAIN / 版本链</p><h2>从确认到导出。</h2></div><span class="badge outline">按合同版本查询</span></div>
-            <div class="version-chain">
-              <p class="knowledge-empty">版本链需按合同与版本 id 单查。完成一次审查并在「修改确认」中提交决定后，会生成确认后的新版本。</p>
-            </div>
-          </section>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <span class="brand-mark inverse-mark"><svg class="icon"><use href="#i-mark"></use></svg></span>
-        <div><strong>智审合同</strong><small>EVIDENCE EDITION / 2026</small></div>
-      </div>
-      <p class="footer-copy">一个证据优先的合同工作台。五项检查，逐条引用，人工决定。<br>合同、法规与运行记录均来自后端真实运行，不构成法律意见。</p>
-      <div class="footer-links">
-        <a href="#/import">新建审查</a>
-        <a href="#/ask">合同问答</a>
-        <a href="#/knowledge">知识资料</a>
-        <a href="#/audit">运行审计</a>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <span>NOT LEGAL ADVICE · 不构成法律意见</span>
-      <span>MySQL · Redis · Chroma · DeepSeek · 本机单用户</span>
-    </div>
+    <div class="container">智审合同 · 审查与问答结果不构成法律意见</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -33,6 +33,8 @@
 | `NGINX_HTTP_PORT` | `80` | nginx 宿主回环端口，80 被占用时可设为 8088 |
 | `JAVA_TOOL_OPTIONS` | `-Xmx768m` | JVM 内存（4核8G 建议 `-Xmx1536m`） |
 
+在线审查的逐条法律资料需要同时更新 Java、Python 和 `UI/`，数据库由 Flyway 执行 `V10`。用真实服务时在部署环境设置 `MCP_ENABLED=true`、`MCP_BASE_URL`、`MCP_ENDPOINT` 和 `MCP_TOKEN`。使用已启用的 DeepSeek 在线模型新建审查后，Java 按固定议题词检索，同一任务每个议题检索一次，最多 16 次。
+
 ## 3. 本机启动步骤
 
 ```bash
@@ -104,7 +106,7 @@ curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1/actuator/health   # 期�
 
 ### 7.2 数据库迁移
 
-- 容器内 Java 以 prod profile 启动，Flyway `baseline-on-migrate=false`。全新空库执行 V1–V9。
+- 容器内 Java 以 prod profile 启动，Flyway `baseline-on-migrate=false`。全新空库执行 V1–V10。
 - `SQL/` 是唯一权威源，`./SQL/migrations` 只读挂载到容器 `/app/migrations`；新增迁移后重启 java 即生效，无需重建镜像。
 - 已有 dev 库升级前先备份；Flyway 只执行 `flyway_schema_history` 中未出现的版本。
 - 升级时替换原 Java 容器。V9 将遗留的 `BUILDING` 标记为可重试的 `FAILED`，并补齐草稿或失败版本缺失的已发布快照成员。已封存版本中的遗留快照可通过选入新草稿重新构建。

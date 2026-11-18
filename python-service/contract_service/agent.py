@@ -248,18 +248,24 @@ def start(gateway: GatewayClient, rid: str) -> dict:
 def _start_review(gateway: GatewayClient, rid: str, ctx: dict) -> dict:
     document = ctx.get("document") or {}
     blocks = document.get("blocks") or []
-    user_content = json.dumps({
+    content = {
         "block_ids": [b.get("id") for b in blocks],
         "document_sha256": document.get("sha256"),
         "document_name": document.get("name"),
-    }, ensure_ascii=False)
+    }
+    system = SYSTEM
+    if legal_review := ctx.get("legalReview"):
+        content["legal_clause_catalog"] = legal_review
+        system += ("根据读到的原文，为 legal_clause_catalog 中的每条 clauses 选择最相关的法律议题。"
+                   "在 submit_review 的 clause_topics 中填写条款 id 到 topics 中议题代码的映射。"
+                   "程序将用固定议题词检索法律 MCP。不要编造法律文献或引用。")
 
     initial = {
         "rid": rid,
         "limits": ctx.get("limits") or {},
         "messages": [
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": user_content},
+            {"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(content, ensure_ascii=False)},
         ],
         "seen": [],
         "rounds": 0,

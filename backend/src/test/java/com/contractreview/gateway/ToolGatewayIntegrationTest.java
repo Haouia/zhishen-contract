@@ -4,7 +4,11 @@ import com.contractreview.agent.AgentStateMachine;
 import com.contractreview.agent.AgentStateMachine.RunStatus;
 import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
+import com.contractreview.mcp.McpGatewayService;
+import com.contractreview.persistence.RunRepository;
 import com.contractreview.python.PythonClient;
+import com.contractreview.service.ReviewClauseLegalService;
+import com.contractreview.service.ReviewService;
 import com.contractreview.service.RunQueryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
@@ -28,6 +33,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -60,11 +67,15 @@ class ToolGatewayIntegrationTest {
 
     @Autowired ToolGatewayService toolGatewayService;
     @Autowired AgentStateMachine stateMachine;
+    @Autowired ReviewClauseLegalService clauseLegal;
+    @Autowired ReviewService reviewService;
     @Autowired RunQueryService runQueryService;
+    @Autowired RunRepository runs;
     @Autowired JdbcClient db;
 
     /** Python 快校验在离线测试中由 mock 顶替（P0：无外部服务也能跑测试）。 */
     @MockitoBean PythonClient pythonClient;
+    @MockitoBean McpGatewayService mcp;
 
     private final JsonMapper mapper = JsonMapper.builder().build();
 
@@ -169,6 +180,68 @@ class ToolGatewayIntegrationTest {
                 finding("PAYMENT"), finding("DELIVERY"), finding("ACCEPTANCE"),
                 finding("IP"), finding("LIABILITY")));
         assertThat(toolGatewayService.execute(runId, "submit_review", review)).isEqualTo(review);
+    }
+
+    @Test
+    void 在线审查按条款保存法律资料并复用同一议题() {
+        db.sql("UPDATE agent_run SET mode = 'LIVE' WHERE id = :id").param("id", runId).update();
+        insertBlock("p0004", 4, "第一条 付款方式。按月转账。", 4);
+        String continuation = "应提供付款凭证。";
+        insertBlock("p0005", 5, continuation, 5);
+        insertBlock("p0006", 6, "第二条 尾款结算。以书面清单为准。", 6);
+        insertBlock("p0007", 7, "第三条 保密义务。双方保护商业秘密。", 7);
+        insertBlock("p0008", 8, "第四条 违约责任。双方另行约定。", 8);
+        toolGatewayService.execute(runId, "read_contract_blocks", Map.of("block_ids",
+                List.of("p0001", "p0003", "p0004", "p0005", "p0006", "p0007", "p0008")));
+
+        var report = Map.of("findings", List.of(
+                        Map.of("rule_id", "PAYMENT", "status", "RISK", "explanation", "付款口径待明确",
+                                "evidence", List.of(Map.of("block_id", "p0005", "quote", continuation))),
+                        finding("DELIVERY"), finding("ACCEPTANCE"), finding("IP"), finding("LIABILITY")),
+                "revisions", List.of(Map.of("id", "rev-payment", "rule_id", "PAYMENT", "operation", "replace",
+                        "block_id", "p0005", "original", continuation, "replacement", "付款后提供转账记录。",
+                        "reason", "明确凭证", "source_sha256", "f".repeat(64))),
+                "clause_topics", Map.of("p0004", "PAYMENT", "p0006", "PAYMENT", "p0007", "任意原文"));
+        assertThat(toolGatewayService.execute(runId, "submit_review", report)).doesNotContainKey("clause_topics");
+
+        var sample = Map.of("title", "测试法规", "articleNo", "第一条", "snippet", "测试资料正文。",
+                "sourceUrl", "https://example.test/law");
+        var empty = Map.of("supplement", Map.of("status", "SUCCEEDED"), "results", List.of());
+        when(mcp.searchReviewTopic(runId, "合同订立")).thenReturn(empty);
+        when(mcp.searchReviewTopic(runId, "价款")).thenReturn(Map.of(
+                "supplement", Map.of("status", "SUCCEEDED"), "results", List.of(sample)));
+        when(mcp.searchReviewTopic(runId, "保密义务")).thenReturn(Map.of(
+                "supplement", Map.of("status", "FAILED", "errorCode", "MCP_UNAVAILABLE"), "results", List.of()));
+
+        assertThat(clauseLegal.lookupBeforeApproval(runId)).isTrue();
+        assertThat(clauseLegal.lookupBeforeApproval(runId)).isTrue();
+        JsonNode result = mapper.valueToTree(reviewService.getResult(runId));
+        assertThat(result.at("/report/findings").size()).isEqualTo(5);
+        assertThat(result.at("/revisions/0/anchorBlockId").asText()).isEqualTo("p0005");
+        assertThat(result.at("/clauseLegal/clauses").size()).isEqualTo(5);
+        assertThat(result.at("/clauseLegal/clauses/1/blockIds").toString()).isEqualTo("[\"p0004\",\"p0005\"]");
+        assertThat(result.at("/clauseLegal/clauses/2/topic").asText()).isEqualTo("PAYMENT");
+        assertThat(result.at("/clauseLegal/topics/PAYMENT/references/0/sourceUrl").asText())
+                .isEqualTo("https://example.test/law");
+        assertThat(result.at("/clauseLegal/topics/FORMATION/status").asText()).isEqualTo("NO_MATCH");
+        assertThat(result.at("/clauseLegal/topics/CONFIDENTIALITY/status").asText()).isEqualTo("FAILED");
+        assertThat(result.at("/clauseLegal/topics/LIABILITY/status").asText()).isEqualTo("SKIPPED");
+        verify(mcp).searchReviewTopic(runId, "合同订立");
+        verify(mcp).searchReviewTopic(runId, "价款");
+        verify(mcp).searchReviewTopic(runId, "保密义务");
+        verifyNoMoreInteractions(mcp);
+    }
+
+    @Test
+    void 审查与问答使用各自搜索上限() {
+        for (int i = 0; i < 16; i++) assertThat(runs.tryIncrementMcpSearch(runId)).isTrue();
+        assertThat(runs.tryIncrementMcpSearch(runId)).isFalse();
+
+        db.sql("UPDATE agent_run SET run_type = 'QUESTION', mcp_search_count = 0 WHERE id = :id")
+                .param("id", runId).update();
+        assertThat(runs.tryIncrementMcpSearch(runId)).isTrue();
+        assertThat(runs.tryIncrementMcpSearch(runId)).isTrue();
+        assertThat(runs.tryIncrementMcpSearch(runId)).isFalse();
     }
 
     private static Map<String, Object> finding(String ruleId) {

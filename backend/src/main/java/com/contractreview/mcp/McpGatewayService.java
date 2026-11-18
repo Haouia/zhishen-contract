@@ -6,6 +6,7 @@ import com.contractreview.common.ConflictException;
 import com.contractreview.common.ErrorCode;
 import com.contractreview.gateway.RequestFingerprint;
 import com.contractreview.persistence.ExternalCallRepository;
+import com.contractreview.persistence.ExternalCallRepository.ExternalCall;
 import com.contractreview.persistence.LegalReferenceRepository;
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.SupplementRepository;
@@ -137,7 +138,12 @@ public class McpGatewayService {
     public Map<String, Object> searchLegalReferences(String runId, Map<String, Object> arguments) {
         Map<String, Object> outbound = new LinkedHashMap<>();
         outbound.put("query_text", strArg(arguments, "query", ""));
-        return invoke(runId, "search_law_articles", outbound, true);
+        return invoke(runId, "search_law_articles", outbound, true, false);
+    }
+
+    /** 审查服务传入固定议题词，同一任务恢复时复用报文。 */
+    public Map<String, Object> searchReviewTopic(String runId, String query) {
+        return invoke(runId, "search_law_articles", Map.of("query_text", query), true, true);
     }
 
     /** {@code get_legal_reference(ref_id)}：检索单条条文全文（search_law_articles 已返回全文）。 */
@@ -148,7 +154,7 @@ public class McpGatewayService {
         }
         Map<String, Object> outbound = new LinkedHashMap<>();
         outbound.put("query_text", refId);
-        return invoke(runId, "search_law_articles", outbound, false);
+        return invoke(runId, "search_law_articles", outbound, false, false);
     }
 
     /**
@@ -156,7 +162,7 @@ public class McpGatewayService {
      * 远端调用 → 结构化为 legal_reference（或降级空结果）。
      */
     private Map<String, Object> invoke(String runId, String toolName,
-            Map<String, Object> outbound, boolean isSearch) {
+            Map<String, Object> outbound, boolean isSearch, boolean reviewTopic) {
         if (!enabled) {
             return isSearch ? degradedSearch("DISABLED", null, "法律 MCP 未启用")
                     : degradedReference("DISABLED", null, "法律 MCP 未启用");
@@ -170,12 +176,10 @@ public class McpGatewayService {
         String requestSummary = fingerprint.canonicalize(outbound);
         int searchCount = isSearch ? 1 : 0;
         int fetchCount = isSearch ? 0 : 1;
-        String attemptId = UUID.randomUUID().toString();
-
-        long callId;
+        Attempt attempt;
         try {
-            callId = reserveAttempt(runId, toolName, requestSha, requestSummary, attemptId,
-                    isSearch, searchCount, fetchCount);
+            attempt = reserveAttempt(runId, toolName, requestSha, requestSummary,
+                    isSearch, searchCount, fetchCount, reviewTopic);
         } catch (ConflictException e) {
             if (e.errorCode() == ErrorCode.LIMIT_EXCEEDED) {
                 return isSearch ? degradedSearch("SKIPPED", ErrorCode.LIMIT_EXCEEDED.code(), e.getMessage())
@@ -183,21 +187,29 @@ public class McpGatewayService {
             }
             throw e;
         }
+        if (attempt == null) return degradedSearch("IN_PROGRESS", null, null);
+        if (attempt.previous() != null) return replaySearch(attempt.previous());
 
         McpSchema.CallToolResult result;
         try {
             result = callRemoteTool(runId, toolName, outbound);
         } catch (RuntimeException e) {
-            return handleRemoteFailure(callId, attemptId, runId, toolName, isSearch, e);
+            return handleRemoteFailure(attempt.callId(), attempt.id(), runId, toolName, isSearch, e);
         }
-        return parseResult(callId, attemptId, runId, toolName, isSearch, result);
+        return parseResult(attempt.callId(), attempt.id(), runId, toolName, isSearch, result);
     }
 
-    /** ① 事务：补查计数预算（≤2 搜索/≤3 获取）→ attempt STARTED + external_call RESERVED→SENDING。 */
-    private long reserveAttempt(String runId, String toolName, String requestSha,
-            String requestSummary, String attemptId, boolean isSearch,
-            int searchCount, int fetchCount) {
+    private record Attempt(long callId, String id, ExternalCall previous) {}
+
+    /** ① 事务：复用审查议题或预留补查计数，再标记发送。 */
+    private Attempt reserveAttempt(String runId, String toolName, String requestSha,
+            String requestSummary, boolean isSearch, int searchCount, int fetchCount, boolean reviewTopic) {
         return tx.execute(status -> {
+            if (reviewTopic) {
+                if (!runRepository.lockRunningReview(runId)) return null;
+                var previous = externalCallRepository.findLegalSearch(runId, requestSha);
+                if (previous.isPresent()) return new Attempt(0, null, previous.get());
+            }
             boolean counted = isSearch
                     ? runRepository.tryIncrementMcpSearch(runId)
                     : runRepository.tryIncrementMcpFetch(runId);
@@ -205,14 +217,30 @@ public class McpGatewayService {
                 throw new ConflictException(ErrorCode.LIMIT_EXCEEDED,
                         isSearch ? "补查搜索次数已达上限" : "补查获取次数已达上限");
             }
+            String attemptId = UUID.randomUUID().toString();
             int attemptNo = supplementRepository.nextAttemptNo(runId, STAGE);
             supplementRepository.insertStarted(attemptId, runId, STAGE, attemptNo, searchCount, fetchCount);
             int stepNo = externalCallRepository.nextStepNo(runId);
             long id = externalCallRepository.insertReserved(runId, stepNo, CALL_KIND, PROVIDER,
                     toolName, attemptId, requestSha, requestSummary);
             externalCallRepository.markSending(id);
-            return id;
+            return new Attempt(id, attemptId, null);
         });
+    }
+
+    private Map<String, Object> replaySearch(ExternalCall call) {
+        return switch (call.sendState()) {
+            case "DONE" -> {
+                JsonNode saved = parseJson(call.responsePayload());
+                if (saved == null || (!saved.path("result").isArray() && !saved.path("notFound").asBoolean(false))) {
+                    yield degradedSearch("FAILED", ErrorCode.MCP_NO_CONTENT.code(), "调用记录缺少报文");
+                }
+                yield searchResult(searchHits(saved.path("result")));
+            }
+            case "FAILED" -> degradedSearch("FAILED", call.errorCode(), call.errorMessage());
+            case "UNCERTAIN" -> degradedSearch("UNCERTAIN", call.errorCode(), call.errorMessage());
+            default -> degradedSearch("IN_PROGRESS", null, null);
+        };
     }
 
     /** ② 远端调用异常：超时按 UNCERTAIN 待人工核对，其余按失败落库并降级返回。 */
@@ -277,25 +305,34 @@ public class McpGatewayService {
             return degradedSearch("FAILED", ErrorCode.MCP_SCHEMA_CHANGED.code(), "缺少 result 字段");
         }
 
-        List<Map<String, Object>> hits = new ArrayList<>();
-        for (JsonNode r : results) {
-            Map<String, Object> h = new LinkedHashMap<>();
-            h.put("refId", text(r, "gid"));
-            h.put("title", text(r, "law_title"));
-            h.put("articleNo", text(r, "article_label"));
-            h.put("effectStatus", text(r, "timeliness"));
-            h.put("snippet", text(r, "article_content"));
-            hits.add(h);
-        }
-
-        String summary = writeJson(Map.of("hitCount", hits.size()));
+        List<Map<String, Object>> hits = searchHits(results);
         succeedAttempt(callId, attemptId, runId, "search_law_articles", node.toString(),
                 "检索命中 " + hits.size() + " 条");
+        return searchResult(hits);
+    }
 
+    private Map<String, Object> searchResult(List<Map<String, Object>> hits) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("results", hits);
         result.put("supplement", supplementMeta("SUCCEEDED", null, null));
         return result;
+    }
+
+    private static List<Map<String, Object>> searchHits(JsonNode results) {
+        List<Map<String, Object>> hits = new ArrayList<>();
+        for (JsonNode row : results) {
+            Map<String, Object> hit = new LinkedHashMap<>();
+            hit.put("refId", text(row, "gid"));
+            hit.put("title", text(row, "law_title"));
+            hit.put("articleNo", text(row, "article_label"));
+            hit.put("effectStatus", text(row, "timeliness"));
+            hit.put("snippet", text(row, "article_content"));
+            hit.put("sourceUrl", text(row, "citation"));
+            hit.put("provider", PROVIDER);
+            hit.put("verificationStatus", "UNVERIFIED");
+            hits.add(hit);
+        }
+        return hits;
     }
 
     /** 全文读取：search_law_articles 已返回全文，取 result[0] 结构化为 legal_reference 落库。 */

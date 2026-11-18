@@ -24,6 +24,9 @@ public final class RunLimits {
     /** MCP/网页搜索合计上限：至多 2 次。 */
     public static final int SEARCHES = 2;
 
+    /** 逐条款审查按议题去重，每次审查最多检索 16 个议题。 */
+    public static final int REVIEW_SEARCHES = 16;
+
     /** 补查获取合计上限：至多 3 次。 */
     public static final int FETCHES = 3;
 

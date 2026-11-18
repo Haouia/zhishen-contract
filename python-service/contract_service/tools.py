@@ -29,6 +29,11 @@ class RuleArgs(Strict):
     rule_ids: list[RuleId] = Field(min_length=1, max_length=5)
 
 
+class ReviewSubmission(Review):
+    clause_topics: dict[str, str] = Field(default_factory=dict, max_length=1000,
+                                         description="在线审查的条款 ID 到法律议题代码的映射")
+
+
 class RetrieveArgs(Strict):
     query: str = Field(min_length=1, max_length=100)
     top_k: int = Field(default=5, ge=1, le=20)
@@ -60,7 +65,7 @@ ARGUMENTS = {
     "read_contract_blocks": ReadArgs,
     "search_contract": SearchArgs,
     "get_review_rules": RuleArgs,
-    "submit_review": Review,
+    "submit_review": ReviewSubmission,
     "retrieve_knowledge": RetrieveArgs,
     "search_contract_history": RetrieveArgs,
     "read_reference": ReadReferenceArgs,

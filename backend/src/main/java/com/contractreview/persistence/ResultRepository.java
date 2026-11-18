@@ -41,6 +41,11 @@ public class ResultRepository {
             String ruleVersionId, String validationStatus, boolean fullTextCovered,
             int coverageBlockCount, int totalBlockCount, String reportJson) {}
 
+    public void updateReviewReport(String resultId, String reportJson) {
+        db.sql("UPDATE review_result SET report_json = :reportJson WHERE id = :resultId")
+                .param("reportJson", reportJson).param("resultId", resultId).update();
+    }
+
     /** 插入审查结果头。 */
     public int insertReviewResult(String id, String runId, String contractVersionId,
             String ruleVersionId, String validationStatus, String validationDetailsJson,

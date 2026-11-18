@@ -148,7 +148,10 @@ public class ReviewService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("runId", runId);
         m.put("status", run.status());
-        m.put("report", parseJson(result.reportJson()));
+        Map<String, Object> report = new LinkedHashMap<>(parseJson(result.reportJson()));
+        Object clauseLegal = report.remove("clauseLegal");
+        m.put("report", report);
+        if (clauseLegal != null) m.put("clauseLegal", clauseLegal);
 
         // 修改候选（含 candidateId，人工确认/决定以 candidateId 为键）
         Map<String, String> idToCandidate = new HashMap<>();

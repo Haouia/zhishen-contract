@@ -103,6 +103,19 @@ public class ExternalCallRepository {
                 .optional();
     }
 
+    /** 在同一次审查内复用相同议题的供应商报文。 */
+    public Optional<ExternalCall> findLegalSearch(String runId, String requestSha256) {
+        return db.sql("""
+                SELECT step_no FROM external_call
+                 WHERE run_id = :runId AND call_kind = 'LEGAL_MCP'
+                   AND tool_name = 'search_law_articles' AND request_sha256 = :requestSha256
+                 ORDER BY step_no DESC LIMIT 1
+                """)
+                .param("runId", runId).param("requestSha256", requestSha256)
+                .query(Integer.class).optional()
+                .flatMap(step -> findByRunAndStep(runId, step));
+    }
+
     /** 插入 RESERVED 记录，返回自增 id。 */
     public long insertReserved(String runId, int stepNo, String callKind, String provider,
             String requestSha256, String requestSummaryJson) {

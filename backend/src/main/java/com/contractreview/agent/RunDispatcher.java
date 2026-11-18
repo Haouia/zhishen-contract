@@ -5,6 +5,7 @@ import com.contractreview.common.ErrorCode;
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.python.PythonClient;
 import com.contractreview.python.PythonClient.AgentResult;
+import com.contractreview.service.ReviewClauseLegalService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,7 @@ public class RunDispatcher {
     private final AgentStateMachine stateMachine;
     private final RunRepository runRepository;
     private final PythonClient pythonClient;
+    private final ReviewClauseLegalService clauseLegal;
 
     /** 后台执行线程池，容量与执行槽一致（daemon，不阻止 JVM 退出）。 */
     private final ExecutorService executor = Executors.newFixedThreadPool(
@@ -44,11 +46,12 @@ public class RunDispatcher {
             });
 
     public RunDispatcher(ExecutionSlotManager slotManager, AgentStateMachine stateMachine,
-            RunRepository runRepository, PythonClient pythonClient) {
+            RunRepository runRepository, PythonClient pythonClient, ReviewClauseLegalService clauseLegal) {
         this.slotManager = slotManager;
         this.stateMachine = stateMachine;
         this.runRepository = runRepository;
         this.pythonClient = pythonClient;
+        this.clauseLegal = clauseLegal;
     }
 
     /**
@@ -172,6 +175,7 @@ public class RunDispatcher {
             // 乐观锁：updated==0 表示状态已被并发侧修改（如网关转 PENDING），
             // 调用方必须放弃推进，避免覆盖他人的状态迁移。
             case "INTERRUPTED" -> {
+                if (!clauseLegal.lookupBeforeApproval(runId)) return;
                 boolean moved = stateMachine.transition(runId,
                         AgentStateMachine.RunStatus.RUNNING, AgentStateMachine.RunStatus.AWAITING_APPROVAL,
                         "Agent 提交修改候选，等待人工确认");

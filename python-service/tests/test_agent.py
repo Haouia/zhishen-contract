@@ -5,6 +5,7 @@
 全部用假网关，不连 Java/Python 服务，不需要 Docker。
 """
 
+import json
 import uuid
 
 import pytest
@@ -98,6 +99,24 @@ def test_审查提交后进入人工确认():
     assert result["status"] == "INTERRUPTED"
     assert result["report"] == report
     assert gateway.steps == [1]
+
+
+def test_在线审查将条款议题交给Java(monkeypatch):
+    legal_review = {"clauses": [{"id": "p0001"}], "topics": {"PAYMENT": "合同付款"}}
+    choices = {"p0001": "PAYMENT"}
+    gateway = FakeGateway({**_review_ctx(), "legalReview": legal_review}, [],
+                          {"submit_review": {"findings": []}})
+
+    def classify(rid, step, messages, specs):
+        assert "clause_topics" in messages[0]["content"]
+        assert json.loads(messages[1]["content"])["legal_clause_catalog"] == legal_review
+        submit = next(s["function"] for s in specs if s["function"]["name"] == "submit_review")
+        assert "clause_topics" in submit["parameters"]["properties"]
+        return _call(("submit_review", json.dumps({"clause_topics": choices})))
+
+    monkeypatch.setattr(gateway, "model_call", classify)
+    assert agent.start(gateway, _rid())["status"] == "INTERRUPTED"
+    assert gateway.tools == [("submit_review", {"clause_topics": choices})]
 
 
 def test_人工确认后经网关落库并完成():

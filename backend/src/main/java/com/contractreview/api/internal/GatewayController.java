@@ -14,6 +14,7 @@ import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.RunRepository.RunHeader;
 import com.contractreview.service.ApprovalService;
 import com.contractreview.service.KnowledgeReferenceResolver;
+import com.contractreview.service.ReviewClauseLegalService;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -92,7 +93,14 @@ public class GatewayController {
         if ("REVIEW".equals(run.runType())) {
             ContractVersion version = contractRepository.findVersionById(run.contractVersionId())
                     .orElseThrow(() -> new ConflictException(ErrorCode.NOT_FOUND, "合同版本不存在"));
-            response.put("document", buildDocument(version));
+            List<ContractBlock> blocks = contractRepository.findBlocksByVersion(version.id());
+            response.put("document", buildDocument(version, blocks));
+            if ("LIVE".equals(run.mode())) {
+                response.put("legalReview", ReviewClauseLegalService.plan(blocks, null));
+                Map<String, Object> limits = new LinkedHashMap<>(LIMITS);
+                limits.put("searches", RunLimits.REVIEW_SEARCHES);
+                response.put("limits", limits);
+            }
         } else {
             Map<String, Object> question = new LinkedHashMap<>();
             runRepository.findQuestionTask(runId).ifPresent(q -> {
@@ -106,13 +114,13 @@ public class GatewayController {
         return response;
     }
 
-    private Map<String, Object> buildDocument(ContractVersion version) {
+    private Map<String, Object> buildDocument(ContractVersion version, List<ContractBlock> contractBlocks) {
         String title = contractRepository.findContractTitle(version.contractId()).orElse("");
         Map<String, Object> document = new LinkedHashMap<>();
         document.put("name", title);
         document.put("format", version.sourceFormat().toLowerCase());
         List<Map<String, Object>> blocks = new ArrayList<>();
-        for (ContractBlock b : contractRepository.findBlocksByVersion(version.id())) {
+        for (ContractBlock b : contractBlocks) {
             Map<String, Object> block = new LinkedHashMap<>();
             block.put("id", b.blockId());
             block.put("text", b.text());

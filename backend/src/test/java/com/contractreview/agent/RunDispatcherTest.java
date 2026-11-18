@@ -2,6 +2,7 @@ package com.contractreview.agent;
 
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.python.PythonClient;
+import com.contractreview.service.ReviewClauseLegalService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -37,7 +38,8 @@ class RunDispatcherTest {
         stateMachine = mock(AgentStateMachine.class);
         runRepository = mock(RunRepository.class);
         pythonClient = mock(PythonClient.class);
-        dispatcher = new RunDispatcher(slots, stateMachine, runRepository, pythonClient);
+        dispatcher = new RunDispatcher(slots, stateMachine, runRepository, pythonClient,
+                mock(ReviewClauseLegalService.class));
     }
 
     @Test

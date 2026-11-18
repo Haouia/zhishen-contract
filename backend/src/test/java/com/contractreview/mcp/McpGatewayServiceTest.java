@@ -3,6 +3,7 @@ package com.contractreview.mcp;
 import com.contractreview.agent.AgentStateMachine;
 import com.contractreview.gateway.RequestFingerprint;
 import com.contractreview.persistence.ExternalCallRepository;
+import com.contractreview.persistence.ExternalCallRepository.ExternalCall;
 import com.contractreview.persistence.LegalReferenceRepository;
 import com.contractreview.persistence.RunRepository;
 import com.contractreview.persistence.SupplementRepository;
@@ -17,6 +18,7 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,6 +27,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -152,6 +155,27 @@ class McpGatewayServiceTest {
         assertThat(supplement(result).get("status")).isEqualTo("SUCCEEDED");
         verify(runRepository).tryIncrementMcpSearch(RUN);
         verify(supplementRepository).finish(anyString(), eq("SUCCEEDED"), contains("2 条"), isNull());
+    }
+
+    @Test
+    void 恢复审查议题复用实际返回资料() {
+        ExternalCall previous = mock(ExternalCall.class);
+        String payload = """
+                {"result":[{"gid":"test-ref","law_title":"测试法规","article_label":"第一条",
+                  "article_content":"测试资料正文。","citation":"https://example.test/law"}]}
+                """;
+        when(previous.sendState()).thenReturn("DONE");
+        when(previous.responsePayload()).thenReturn(payload);
+        when(runRepository.lockRunningReview(RUN)).thenReturn(true);
+        when(externalCallRepository.findLegalSearch(RUN, "req-sha")).thenReturn(Optional.empty(), Optional.of(previous));
+        when(client.callTool(any())).thenReturn(textResult(payload, false));
+
+        var first = service.searchReviewTopic(RUN, "价款");
+        assertThat(supplement(first).get("status")).isEqualTo("SUCCEEDED");
+        assertThat(first.get("results").toString()).contains("https://example.test/law", "测试资料正文。");
+        assertThat(service.searchReviewTopic(RUN, "价款")).isEqualTo(first);
+        verify(runRepository).tryIncrementMcpSearch(RUN);
+        verify(client).callTool(argThat(req -> req.arguments().equals(Map.of("query_text", "价款"))));
     }
 
     @Test

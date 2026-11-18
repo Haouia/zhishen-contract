@@ -23,6 +23,7 @@ import com.contractreview.python.PythonClient.RetrieveHit;
 import com.contractreview.python.PythonClient.RetrieveResponse;
 import com.contractreview.service.KnowledgeHitResolver;
 import com.contractreview.service.KnowledgeReferenceResolver;
+import com.contractreview.service.ReviewClauseLegalService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -480,14 +482,16 @@ public class ToolGatewayService {
         List<String> seen = resultRepository.findCoveredBlockIds(run.id());
 
         // Python 快校验（结构/覆盖/引用/占位），失败抛 VALIDATION_ERROR
-        JsonNode validated = pythonClient.validateReview(arguments, document, seen);
+        Map<String, Object> review = new LinkedHashMap<>(arguments);
+        Object clauseTopics = review.remove("clause_topics");
+        JsonNode validated = pythonClient.validateReview(review, document, seen);
 
         // Java 权威落库复验（防伪造覆盖的最后闸门），同事务写结果族表
-        return tx.execute(status -> persistReview(run, version, validated, seen));
+        return tx.execute(status -> persistReview(run, version, validated, seen, clauseTopics));
     }
 
     private Map<String, Object> persistReview(RunHeader run, ContractVersion version,
-            JsonNode validated, List<String> seen) {
+            JsonNode validated, List<String> seen, Object clauseTopics) {
         String versionId = version.id();
         List<ContractBlock> allBlocks = contractRepository.findBlocksByVersion(versionId);
         Map<String, String> blockTextById = allBlocks.stream()
@@ -501,9 +505,14 @@ public class ToolGatewayService {
 
         // 落库：review_result → finding + citation + finding_citation → revision
         String resultId = UUID.randomUUID().toString();
+        ObjectNode storedReport = ((ObjectNode) validated).deepCopy();
+        if ("LIVE".equals(run.mode())) {
+            storedReport.set("clauseLegal", mapper.valueToTree(Map.of(
+                    "clauses", ReviewClauseLegalService.plan(allBlocks, clauseTopics).clauses())));
+        }
         resultRepository.insertReviewResult(resultId, run.id(), versionId, run.reviewRuleVersionId(),
                 "PASSED", null, fullTextCovered, seen.size(), allBlocks.size(),
-                validated.toString());
+                storedReport.toString());
         persistFindings(resultId, findings, allBlocks, versionId);
         persistRevisions(resultId, revisions, versionId);
 
